@@ -1,9 +1,12 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
-import { isAllowedProfile } from "@/lib/auth-domain";
+import { adminEmail, canSignIn, recheckToken } from "@/lib/auth-access";
+import { getRedis } from "@/lib/ti/cache";
 
 /**
- * One provider, one domain, no database.
+ * One provider (Google), Gmail accounts only, no database. Who may sign in is
+ * decided in lib/auth-access.ts: the ADMIN_EMAIL account, plus any Gmail
+ * account the admin has approved at /admin.
  *
  * Sessions are JWTs in a signed cookie: with fewer than twenty people and no
  * per-user state to keep, a session table would be a database to run for the
@@ -23,7 +26,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     // Who may sign in at all. Returning false sends the visitor to
     // `pages.error`, which is the page that explains the refusal in words.
     signIn({ profile }) {
-      return isAllowedProfile(profile, process.env.ALLOWED_GOOGLE_HD);
+      return canSignIn(profile, adminEmail(), getRedis());
+    },
+
+    // On sign-in, stamp the check time. Afterwards, re-check approval every few
+    // minutes so a revoked account is signed out; returning null ends it.
+    jwt({ token, profile }) {
+      if (profile) return { ...token, checkedAt: Date.now() };
+      return recheckToken(token, Date.now(), adminEmail(), getRedis());
     },
 
     // What the proxy enforces on every request. This callback is what makes

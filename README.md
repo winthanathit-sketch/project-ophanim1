@@ -138,17 +138,19 @@ permalink at `/check/<indicator>`.
 
 ### Sign-in
 
-The app is behind a Google sign-in restricted to one Google Workspace domain,
-so the four `AUTH_*` / `ALLOWED_GOOGLE_HD` values in `.env.example` are the one
-part that is not optional. Generate `AUTH_SECRET` with `openssl rand -base64 33`,
-create an OAuth client in Google Cloud Console (**APIs & Services > Credentials
-> OAuth client ID > Web application**, redirect URI
+The app is behind a Google sign-in restricted to Gmail accounts, so the four
+`AUTH_*` / `ADMIN_EMAIL` values in `.env.example` are the one part that is not
+optional. Generate `AUTH_SECRET` with `openssl rand -base64 33`, create an OAuth
+client in Google Cloud Console (**APIs & Services > Credentials > OAuth client
+ID > Web application**, redirect URI
 `http://localhost:3000/api/auth/callback/google`) for `AUTH_GOOGLE_ID` and
-`AUTH_GOOGLE_SECRET`, and set `ALLOWED_GOOGLE_HD` to your domain.
+`AUTH_GOOGLE_SECRET`, and set `ADMIN_EMAIL` to the admin's Gmail address.
 
-Sign-in is matched against Google's `hd` claim, which only Workspace accounts
-carry, so personal Gmail accounts are refused. With `ALLOWED_GOOGLE_HD` unset,
-everyone is refused rather than everyone admitted.
+The admin can always sign in. Any other Gmail account that tries is refused and
+listed as a pending request at `/admin`, where the admin approves, rejects, or
+later revokes it (or approves an address directly). Approvals are stored in the
+Upstash Redis, so without Redis only the admin can sign in. Non-Gmail accounts
+are always refused, and with `ADMIN_EMAIL` unset everyone is refused.
 
 If you reach the app through a tunnel or reverse proxy (ngrok, for example)
 rather than on `localhost` or Vercel, also set `AUTH_TRUST_HOST=true`, and add
