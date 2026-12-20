@@ -19,8 +19,8 @@ export default function AuthErrorPage() {
           Not authorized
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          That Google account is not on the organisation&apos;s Workspace
-          domain, so it cannot sign in here. Try again with your work account.
+          This account is not an authorized personal Gmail account. Try again
+          with a verified Gmail address on the access list.
         </p>
         <Button
           variant="outline"

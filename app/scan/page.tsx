@@ -1,3 +1,4 @@
+import { requirePageSession } from "@/lib/require-page-session";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -19,7 +20,8 @@ export const metadata: Metadata = {
  * switch in the banner works before anything has been typed, and "the scanner"
  * is a link someone can be sent.
  */
-export default function ScanHome() {
+export default async function ScanHome() {
+  await requirePageSession();
   return (
     <main className="relative flex min-h-full flex-1 flex-col">
       <ScanSearch

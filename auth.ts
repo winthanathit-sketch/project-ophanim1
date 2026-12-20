@@ -1,9 +1,9 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
-import { isAllowedProfile } from "@/lib/auth-domain";
+import { isAllowedEmail, isAllowedProfile } from "@/lib/auth-domain";
 
 /**
- * One provider, one domain, no database.
+ * One provider, an explicit Gmail allowlist, no database.
  *
  * Sessions are JWTs in a signed cookie: with fewer than twenty people and no
  * per-user state to keep, a session table would be a database to run for the
@@ -23,7 +23,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     // Who may sign in at all. Returning false sends the visitor to
     // `pages.error`, which is the page that explains the refusal in words.
     signIn({ profile }) {
-      return isAllowedProfile(profile, process.env.ALLOWED_GOOGLE_HD);
+      return isAllowedProfile(profile, process.env.ALLOWED_GMAIL_EMAILS);
     },
 
     // What the proxy enforces on every request. This callback is what makes
@@ -31,7 +31,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     // `auth` as the proxy without this would read the session, authorize
     // everyone, and protect nothing.
     authorized({ request, auth: session }) {
-      if (session?.user) return true;
+      // Recheck the current list on every request, including existing JWTs.
+      if (isAllowedEmail(session?.user?.email, process.env.ALLOWED_GMAIL_EMAILS)) return true;
 
       // A caller of /api wants a status it can branch on, not a login page in
       // its JSON parser. Everything else gets the redirect, which carries a

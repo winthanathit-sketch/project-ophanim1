@@ -71,13 +71,8 @@ export const spamhausDblSource: TiSource = {
       const result = classifyDbl(addrs);
 
       if (!result.listed) {
-        return {
-          status: "ok",
-          score: 0,
-          summary: result.refused
-            ? "Query refused (open-resolver limit)"
-            : "Not listed",
-        };
+        if (result.refused) return { status: "error", error: "Query refused (open-resolver limit)" };
+        return { status: "ok", score: 0, summary: "Not listed" };
       }
 
       return {

@@ -1,30 +1,29 @@
+const GMAIL_ADDRESS = /^[a-z0-9]+(?:\.[a-z0-9]+)*@gmail\.com$/;
+
 /**
- * Whether a Google profile belongs to the one Workspace domain allowed in.
- *
- * The check is on Google's `hd` ("hosted domain") claim rather than on the
- * email's suffix. `hd` is set by Google only for Workspace accounts and states
- * which domain the account is administered by, so it answers "is this one of
- * ours" directly. An email suffix is a string that merely looks like an answer.
- *
- * Fails closed on every uncertainty: no profile, no claim, a claim that is not
- * a string, or no configured domain all return false. A deployment that forgot
- * to set ALLOWED_GOOGLE_HD locks everyone out, which is visible in a way that
- * silently admitting the whole internet is not.
- *
- * `profile` is `unknown` rather than a shape so this file does not depend on
- * Auth.js's `Profile` type, and so the call site is not caught by TypeScript's
- * weak-type check.
+ * Only explicitly listed personal Gmail addresses are admitted. The list is
+ * comma-separated, case-insensitive, and fails closed when missing, empty, or
+ * containing a non-Gmail address. Match Google's returned address exactly;
+ * do not expand dots, plus aliases, or other domains.
  */
-export function isAllowedProfile(
-  profile: unknown,
-  allowedHd: string | undefined,
-): boolean {
-  const allowed = allowedHd?.trim().toLowerCase();
-  if (!allowed) return false;
+export function isAllowedEmail(email: unknown, allowedEmails: string | undefined): boolean {
+  if (typeof email !== "string") return false;
+  const normalized = email.trim().toLowerCase();
+  if (!GMAIL_ADDRESS.test(normalized)) return false;
+  if (!allowedEmails) return false;
 
+  const allowed = allowedEmails.split(",").map((entry) => entry.trim().toLowerCase());
+  if (!allowed.every((entry) => GMAIL_ADDRESS.test(entry))) return false;
+  return allowed.includes(normalized);
+}
+
+/** Google must verify the address; Workspace and incomplete profiles fail closed. */
+export function isAllowedProfile(profile: unknown, allowedEmails: string | undefined): boolean {
   if (typeof profile !== "object" || profile === null) return false;
-  const hd = (profile as { hd?: unknown }).hd;
-  if (typeof hd !== "string") return false;
-
-  return hd.trim().toLowerCase() === allowed;
+  const { email, email_verified, hd } = profile as {
+    email?: unknown;
+    email_verified?: unknown;
+    hd?: unknown;
+  };
+  return email_verified === true && hd === undefined && isAllowedEmail(email, allowedEmails);
 }

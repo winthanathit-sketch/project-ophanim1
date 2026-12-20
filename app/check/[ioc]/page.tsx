@@ -1,3 +1,4 @@
+import { requirePageSession } from "@/lib/require-page-session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { cache, Suspense } from "react";
@@ -51,6 +52,7 @@ const fetchCached = cache(async (decoded: string): Promise<CachedPage> => {
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
+  await requirePageSession();
   const { ioc } = await params;
   const decoded = decodeURIComponent(ioc);
 
@@ -78,6 +80,7 @@ async function CachedChecker({ decoded }: Readonly<{ decoded: string }>) {
 }
 
 export default async function CheckPage({ params }: Readonly<PageProps>) {
+  await requirePageSession();
   const { ioc } = await params;
   const decoded = decodeURIComponent(ioc);
   // A URL has no passive reading. Old links to one land on its scan page, which

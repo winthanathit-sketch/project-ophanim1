@@ -13,7 +13,7 @@
  *
  * `--env-file` is what supplies AUTH_SECRET, which is needed to mint a session
  * cookie: every route sits behind proxy.ts, and a browser login is not an
- * option here (the hd-claim allowlist refuses this account).
+ * option here. Use a disposable local AUTH_SECRET and Gmail allowlist.
  */
 import { chromium } from "playwright";
 import { encode } from "next-auth/jwt";
@@ -28,9 +28,13 @@ mkdirSync(OUT, { recursive: true });
 const COOKIE_NAME = "authjs.session-token";
 const secret = process.env.AUTH_SECRET;
 if (!secret) throw new Error("AUTH_SECRET missing; run with --env-file=.env.local");
+// Local production-build smoke tests need a member of the local allowlist.
+// Never use production credentials for these scripts.
+const email = process.env.ALLOWED_GMAIL_EMAILS?.split(",")[0]?.trim();
+if (!email) throw new Error("Set ALLOWED_GMAIL_EMAILS in the local test environment");
 
 const token = await encode({
-  token: { name: "verify", email: "verify@example.test", sub: "verify" },
+  token: { name: "verify", email, sub: "verify" },
   secret,
   salt: COOKIE_NAME,
   maxAge: 60 * 30,

@@ -1,10 +1,12 @@
+import { requirePageSession } from "@/lib/require-page-session";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Checker from "@/components/Checker";
 import { SourceRail, SourceRailSkeleton } from "@/components/Home/source-rail";
 import { HEALTH_GROUPS, readHealth } from "@/lib/ti/health-store";
 
-export default function Home() {
+export default async function Home() {
+  await requirePageSession();
   return (
     <main className="relative flex min-h-full flex-1 flex-col">
       <Checker

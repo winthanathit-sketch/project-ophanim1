@@ -78,6 +78,8 @@ export const rdapSource: TiSource = {
     requiresKey: false,
     // Age is a soft signal, not authoritative - low weight.
     weight: 0.4,
+    // The bootstrap service redirects to the authoritative registry.
+    timeoutMs: 15_000,
   },
   isEnabled: () => true,
   async check(domain, signal): Promise<SourceFinding> {
