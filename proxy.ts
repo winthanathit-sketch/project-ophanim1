@@ -26,6 +26,6 @@ export const config = {
   // them would redirect the sign-in page to itself), Next's build output, and
   // static files served from public/.
   matcher: [
-    "/((?!api/auth|sign-in|auth-error|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|svg|ico|webp|txt|xml|webmanifest)$).*)",
+    "/((?!api/auth|sign-in|auth-error|privacy|_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|svg|ico|webp|txt|xml|webmanifest)$).*)",
   ],
 };
