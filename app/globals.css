@@ -6,7 +6,7 @@
 @theme inline {
     --color-background: var(--background);
     --color-foreground: var(--foreground);
-    /* --font-sans is IBM Plex Sans (loaded by next/font in app/layout.tsx,
+    /* --font-sans is Inter (loaded by next/font in app/layout.tsx,
        falling back to the system stack) and drives all prose + headings;
        --font-mono is the native system stack and carries the data tokens
        (IPs, hashes, scores, timings). The --heading / --hand aliases
@@ -14,7 +14,7 @@
        `font-hand` usages need no per-component edits. */
     --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui,
         -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code",
+    --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code",
         Menlo, Consolas, monospace;
     --font-heading: var(--font-sans);
     --font-hand: var(--font-sans);
@@ -59,86 +59,84 @@
     --radius-4xl: 18px;
 }
 
-/* CHECK theme: a security console. Cool slate surfaces, hairline rules, and
-   one brand hue (cyan) for identity, focus and primary actions. The threat
-   verdict keeps its own red/amber/green scale, which the brand never borrows,
-   so a cyan element never reads as a verdict. */
+/* CHECK theme, "Enterprise Dark": graphite surfaces, hairline rules, Inter
+   for text, mono for data, and one electric-blue accent for identity, focus
+   and primary actions. The threat verdict keeps its own red/amber/green
+   scale, which the accent never borrows. */
 :root {
-    --brand: oklch(0.56 0.12 215);
-    --brand-foreground: oklch(0.99 0 0);
-    --background: oklch(0.985 0.004 240);
-    --foreground: oklch(0.22 0.025 255);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.22 0.025 255);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.22 0.025 255);
+    --brand: #2563eb;
+    --brand-foreground: #ffffff;
+    --background: #f6f7f9;
+    --foreground: #11141a;
+    --card: #ffffff;
+    --card-foreground: #11141a;
+    --popover: #ffffff;
+    --popover-foreground: #11141a;
     --primary: var(--brand);
     --primary-foreground: var(--brand-foreground);
-    --secondary: oklch(0.95 0.008 240);
-    --secondary-foreground: oklch(0.22 0.025 255);
-    --muted: oklch(0.96 0.006 240);
-    --muted-foreground: oklch(0.46 0.02 250);
-    --accent: oklch(0.95 0.015 215);
-    --accent-foreground: oklch(0.22 0.025 255);
-    --destructive: oklch(0.55 0.2 27);
-    --border: oklch(0.9 0.01 240);
-    --input: oklch(0.88 0.012 240);
+    --secondary: #eef0f4;
+    --secondary-foreground: #11141a;
+    --muted: #f0f2f5;
+    --muted-foreground: #5b6474;
+    --accent: #e8effd;
+    --accent-foreground: #11141a;
+    --destructive: #dc2626;
+    --border: #e1e4ea;
+    --input: #d7dbe3;
     --ring: var(--brand);
-    --chart-1: oklch(0.56 0.12 215);
-    --chart-2: oklch(0.46 0.02 250);
-    --chart-3: oklch(0.62 0.015 250);
-    --chart-4: oklch(0.74 0.01 250);
-    --chart-5: oklch(0.84 0.008 250);
+    --chart-1: #2563eb;
+    --chart-2: #5b6474;
+    --chart-3: #8a93a3;
+    --chart-4: #b4bbc7;
+    --chart-5: #d4d9e1;
     --radius: 0.5rem;
-    --sidebar: oklch(1 0 0);
-    --sidebar-foreground: oklch(0.22 0.025 255);
+    --sidebar: #ffffff;
+    --sidebar-foreground: #11141a;
     --sidebar-primary: var(--brand);
     --sidebar-primary-foreground: var(--brand-foreground);
-    --sidebar-accent: oklch(0.95 0.015 215);
-    --sidebar-accent-foreground: oklch(0.22 0.025 255);
-    --sidebar-border: oklch(0.9 0.01 240);
+    --sidebar-accent: #e8effd;
+    --sidebar-accent-foreground: #11141a;
+    --sidebar-border: #e1e4ea;
     --sidebar-ring: var(--brand);
-    --grid-line: color-mix(in oklch, var(--foreground) 5%, transparent);
-    --elev-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 6%, transparent);
+    --elev-shadow: 0 1px 2px rgba(17, 20, 26, 0.06);
 }
 
-/* Dark (the default): deep navy console, cyan signal. */
+/* Dark (the default). */
 .dark {
-    --brand: oklch(0.82 0.13 205);
-    --brand-foreground: oklch(0.17 0.03 255);
-    --background: oklch(0.16 0.025 258);
-    --foreground: oklch(0.95 0.01 240);
-    --card: oklch(0.2 0.03 258);
-    --card-foreground: oklch(0.95 0.01 240);
-    --popover: oklch(0.2 0.03 258);
-    --popover-foreground: oklch(0.95 0.01 240);
+    --brand: #3b82f6;
+    --brand-foreground: #ffffff;
+    --background: #0f1115;
+    --foreground: #eef1f6;
+    --card: #16191f;
+    --card-foreground: #eef1f6;
+    --popover: #16191f;
+    --popover-foreground: #eef1f6;
     --primary: var(--brand);
     --primary-foreground: var(--brand-foreground);
-    --secondary: oklch(0.25 0.03 258);
-    --secondary-foreground: oklch(0.95 0.01 240);
-    --muted: oklch(0.24 0.03 258);
-    --muted-foreground: oklch(0.74 0.025 245);
-    --accent: oklch(0.28 0.04 230);
-    --accent-foreground: oklch(0.95 0.01 240);
-    --destructive: oklch(0.64 0.19 26);
-    --border: oklch(0.32 0.035 255);
-    --input: oklch(0.36 0.035 255);
+    --secondary: #1c2028;
+    --secondary-foreground: #eef1f6;
+    --muted: #1b1f26;
+    --muted-foreground: #9aa3b2;
+    --accent: #1d2635;
+    --accent-foreground: #eef1f6;
+    --destructive: #ef4444;
+    --border: #262b34;
+    --input: #2e343f;
     --ring: var(--brand);
-    --chart-1: oklch(0.82 0.13 205);
-    --chart-2: oklch(0.74 0.025 245);
-    --chart-3: oklch(0.6 0.025 250);
-    --chart-4: oklch(0.48 0.03 252);
-    --chart-5: oklch(0.38 0.03 255);
-    --sidebar: oklch(0.18 0.028 258);
-    --sidebar-foreground: oklch(0.95 0.01 240);
+    --chart-1: #3b82f6;
+    --chart-2: #9aa3b2;
+    --chart-3: #6f7889;
+    --chart-4: #4b5363;
+    --chart-5: #343a46;
+    --sidebar: #13161b;
+    --sidebar-foreground: #eef1f6;
     --sidebar-primary: var(--brand);
     --sidebar-primary-foreground: var(--brand-foreground);
-    --sidebar-accent: oklch(0.28 0.04 230);
-    --sidebar-accent-foreground: oklch(0.95 0.01 240);
-    --sidebar-border: oklch(0.32 0.035 255);
+    --sidebar-accent: #1d2635;
+    --sidebar-accent-foreground: #eef1f6;
+    --sidebar-border: #262b34;
     --sidebar-ring: var(--brand);
-    --grid-line: color-mix(in oklch, var(--brand) 6%, transparent);
-    --elev-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px color-mix(in oklch, var(--brand) 4%, transparent);
+    --elev-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 @layer base {
@@ -147,12 +145,6 @@
     }
     body {
         @apply bg-background text-foreground;
-        /* A faint console grid behind everything; cards sit on solid fills. */
-        background-image:
-            linear-gradient(var(--grid-line) 1px, transparent 1px),
-            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-        background-size: 40px 40px;
-        background-attachment: fixed;
     }
     ::selection {
         background: color-mix(in oklch, var(--brand) 35%, transparent);

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -7,15 +7,19 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Banner } from "@/components/Banner";
 import { SignOutButton } from "@/components/SignOutButton";
 
-// The sans is IBM Plex Sans, the sibling of the summary's Plex Serif, so the
-// page's labels and the hero's prose read as one family. It is the variable
-// cut, one file for every weight, and `next/font` serves it from this app's
-// own origin. Mono stays the native system stack (see --font-mono in
-// globals.css).
-const plexSans = IBM_Plex_Sans({
+// The sans is Inter (variable cut, served from this app's origin by next/font).
+// The CSS variable keeps its old name so nothing that reads it needs editing.
+// Mono stays the native system stack (see --font-mono in globals.css).
+const plexSans = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-plex-sans",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-jetbrains",
 });
 
 export const metadata: Metadata = {
@@ -35,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${plexSans.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${plexSans.variable} ${jetbrainsMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <ThemeProvider
           attribute="class"
