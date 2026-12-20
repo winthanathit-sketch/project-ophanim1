@@ -11,7 +11,7 @@ import {
 import type { Verdict } from "@/lib/ti/types";
 
 export const runtime = "nodejs";
-export const alt = "Project Ophanim threat-intel report";
+export const alt = "Check threat-intel report";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -70,33 +70,40 @@ export default async function Image({
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px",
-          backgroundColor: "#FFFDF6",
+          backgroundColor: "#0b1220",
           backgroundImage:
-            "radial-gradient(rgba(73,73,73,0.10) 1.5px, transparent 1.5px)",
-          backgroundSize: "32px 32px",
+            "linear-gradient(rgba(34,211,238,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.07) 1px, transparent 1px)",
+          backgroundSize: "40px 40px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
-          <svg width="64" height="64" viewBox="0 0 32 32">
-            <rect width="32" height="32" rx="8" fill="#2b2b2b" />
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <rect width="64" height="64" rx="14" fill="#0b1220" />
             <path
-              d="M4 16 C 9 8.5, 23 8.5, 28 16 C 23 23.5, 9 23.5, 4 16 Z"
+              d="M32 7 52 14.5v15.5c0 13.2-8.5 22.4-20 26.4-11.5-4-20-13.2-20-26.4V14.5Z"
               fill="none"
-              stroke="#FFFDF6"
-              strokeWidth="2.2"
+              stroke="#e6f1ff"
+              strokeWidth="4"
               strokeLinejoin="round"
             />
-            <circle cx="16" cy="16" r="5" fill="#f59e0b" />
-            <circle cx="16" cy="16" r="1.9" fill="#2b2b2b" />
+            <path
+              d="M21 32.5l8 8L44 25.5"
+              fill="none"
+              stroke="#22d3ee"
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <circle cx="44" cy="25.5" r="3.8" fill="#22d3ee" />
           </svg>
-          <span style={{ fontSize: "40px", fontWeight: 700, color: "#353535" }}>
-            Project Ophanim
+          <span style={{ fontSize: "40px", fontWeight: 700, color: "#e6f1ff" }}>
+            CHECK
           </span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           <span
-            style={{ fontSize: "28px", letterSpacing: "2px", color: "#6b7280" }}
+            style={{ fontSize: "28px", letterSpacing: "2px", color: "#94a3b8" }}
           >
             {kind ? KIND_LABEL[kind] : "INDICATOR"}
           </span>
@@ -104,7 +111,7 @@ export default async function Image({
             style={{
               fontSize: value.length > 44 ? "44px" : "64px",
               fontWeight: 700,
-              color: "#353535",
+              color: "#e6f1ff",
               wordBreak: "break-all",
             }}
           >
@@ -129,12 +136,12 @@ export default async function Image({
               >
                 {v.label}
               </span>
-              <span style={{ fontSize: "34px", color: "#353535" }}>
+              <span style={{ fontSize: "34px", color: "#e6f1ff" }}>
                 {result?.riskScore}/100 risk
               </span>
             </>
           ) : (
-            <span style={{ fontSize: "32px", color: "#6b7280" }}>
+            <span style={{ fontSize: "32px", color: "#94a3b8" }}>
               Threat-intelligence report across multiple sources
             </span>
           )}

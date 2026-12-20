@@ -25,7 +25,12 @@ function fakeStore(): AccessStore & { sets: Map<string, Set<string>> } {
   return {
     sets,
     sismember: async (k, m) => (get(k).has(m) ? 1 : 0),
-    sadd: async (k, m) => get(k).add(m),
+    sadd: async (k, m) => {
+      const set = get(k);
+      const had = set.has(m);
+      set.add(m);
+      return had ? 0 : 1;
+    },
     srem: async (k, m) => get(k).delete(m),
     smembers: async (k) => [...get(k)],
   };
@@ -102,6 +107,20 @@ describe("canSignIn", () => {
     const store = fakeStore();
     expect(await canSignIn(gmail("a@gmail.com"), ADMIN, store)).toBe(false);
     expect([...store.sets.get(PENDING_KEY)!]).toEqual(["a@gmail.com"]);
+  });
+
+  it("notifies once per new request and ignores notification failures", async () => {
+    const store = fakeStore();
+    const notify = vi.fn().mockResolvedValue(undefined);
+    await canSignIn(gmail("a@gmail.com"), ADMIN, store, notify);
+    await canSignIn(gmail("a@gmail.com"), ADMIN, store, notify);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith("a@gmail.com");
+
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const failing = vi.fn().mockRejectedValue(new Error("smtp down"));
+    expect(await canSignIn(gmail("b@gmail.com"), ADMIN, store, failing)).toBe(false);
+    expect([...store.sets.get(PENDING_KEY)!].sort()).toEqual(["a@gmail.com", "b@gmail.com"]);
   });
 
   it("refuses non-admins when Redis is missing or failing", async () => {

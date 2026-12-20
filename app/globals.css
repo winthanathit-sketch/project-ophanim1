@@ -47,6 +47,8 @@
     --color-popover: var(--popover);
     --color-card-foreground: var(--card-foreground);
     --color-card: var(--card);
+    --color-brand: var(--brand);
+    --color-brand-foreground: var(--brand-foreground);
     /* Sharp, technical radius scale — crisp corners, not soft pills. */
     --radius-sm: 3px;
     --radius-md: 4px;
@@ -57,81 +59,86 @@
     --radius-4xl: 18px;
 }
 
-/* Light: neutral grayscale — off-white surface, near-black ink, hairline rules.
-   Chroma is held at 0 throughout; color is reserved exclusively for the
-   threat verdict (verdict hero, consensus bar, source rails/pills, score bars). */
+/* CHECK theme: a security console. Cool slate surfaces, hairline rules, and
+   one brand hue (cyan) for identity, focus and primary actions. The threat
+   verdict keeps its own red/amber/green scale, which the brand never borrows,
+   so a cyan element never reads as a verdict. */
 :root {
-    --background: oklch(0.985 0 0);
-    --foreground: oklch(0.205 0 0);
+    --brand: oklch(0.56 0.12 215);
+    --brand-foreground: oklch(0.99 0 0);
+    --background: oklch(0.985 0.004 240);
+    --foreground: oklch(0.22 0.025 255);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.205 0 0);
+    --card-foreground: oklch(0.22 0.025 255);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.205 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.95 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.96 0 0);
-    --muted-foreground: oklch(0.44 0 0);
-    --accent: oklch(0.95 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.22 0.025 255);
+    --primary: var(--brand);
+    --primary-foreground: var(--brand-foreground);
+    --secondary: oklch(0.95 0.008 240);
+    --secondary-foreground: oklch(0.22 0.025 255);
+    --muted: oklch(0.96 0.006 240);
+    --muted-foreground: oklch(0.46 0.02 250);
+    --accent: oklch(0.95 0.015 215);
+    --accent-foreground: oklch(0.22 0.025 255);
     --destructive: oklch(0.55 0.2 27);
-    --border: oklch(0.9 0 0);
-    --input: oklch(0.9 0 0);
-    /* Neutral focus ring — no brand hue; the only color belongs to the verdict. */
-    --ring: oklch(0.55 0 0);
-    --chart-1: oklch(0.205 0 0);
-    --chart-2: oklch(0.44 0 0);
-    --chart-3: oklch(0.62 0 0);
-    --chart-4: oklch(0.74 0 0);
-    --chart-5: oklch(0.84 0 0);
+    --border: oklch(0.9 0.01 240);
+    --input: oklch(0.88 0.012 240);
+    --ring: var(--brand);
+    --chart-1: oklch(0.56 0.12 215);
+    --chart-2: oklch(0.46 0.02 250);
+    --chart-3: oklch(0.62 0.015 250);
+    --chart-4: oklch(0.74 0.01 250);
+    --chart-5: oklch(0.84 0.008 250);
     --radius: 0.5rem;
     --sidebar: oklch(1 0 0);
-    --sidebar-foreground: oklch(0.205 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.95 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.9 0 0);
-    --sidebar-ring: oklch(0.55 0 0);
-    /* Flat report: a single whisper-soft shadow; separation comes from borders. */
-    --elev-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 5%, transparent);
+    --sidebar-foreground: oklch(0.22 0.025 255);
+    --sidebar-primary: var(--brand);
+    --sidebar-primary-foreground: var(--brand-foreground);
+    --sidebar-accent: oklch(0.95 0.015 215);
+    --sidebar-accent-foreground: oklch(0.22 0.025 255);
+    --sidebar-border: oklch(0.9 0.01 240);
+    --sidebar-ring: var(--brand);
+    --grid-line: color-mix(in oklch, var(--foreground) 5%, transparent);
+    --elev-shadow: 0 1px 2px color-mix(in oklch, var(--foreground) 6%, transparent);
 }
 
-/* Dark: neutral charcoal — deep gray surface, off-white ink, hairline rules. */
+/* Dark (the default): deep navy console, cyan signal. */
 .dark {
-    --background: oklch(0.2 0 0);
-    --foreground: oklch(0.97 0 0);
-    --card: oklch(0.24 0 0);
-    --card-foreground: oklch(0.97 0 0);
-    --popover: oklch(0.24 0 0);
-    --popover-foreground: oklch(0.97 0 0);
-    --primary: oklch(0.97 0 0);
-    --primary-foreground: oklch(0.24 0 0);
-    --secondary: oklch(0.3 0 0);
-    --secondary-foreground: oklch(0.97 0 0);
-    --muted: oklch(0.29 0 0);
-    --muted-foreground: oklch(0.77 0 0);
-    --accent: oklch(0.33 0 0);
-    --accent-foreground: oklch(0.97 0 0);
-    --destructive: oklch(0.62 0.19 26);
-    --border: oklch(0.37 0 0);
-    --input: oklch(0.4 0 0);
-    --ring: oklch(0.77 0 0);
-    --chart-1: oklch(0.96 0 0);
-    --chart-2: oklch(0.8 0 0);
-    --chart-3: oklch(0.66 0 0);
-    --chart-4: oklch(0.52 0 0);
-    --chart-5: oklch(0.4 0 0);
-    --sidebar: oklch(0.22 0 0);
-    --sidebar-foreground: oklch(0.97 0 0);
-    --sidebar-primary: oklch(0.97 0 0);
-    --sidebar-primary-foreground: oklch(0.24 0 0);
-    --sidebar-accent: oklch(0.33 0 0);
-    --sidebar-accent-foreground: oklch(0.97 0 0);
-    --sidebar-border: oklch(0.37 0 0);
-    --sidebar-ring: oklch(0.77 0 0);
-    --elev-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --brand: oklch(0.82 0.13 205);
+    --brand-foreground: oklch(0.17 0.03 255);
+    --background: oklch(0.16 0.025 258);
+    --foreground: oklch(0.95 0.01 240);
+    --card: oklch(0.2 0.03 258);
+    --card-foreground: oklch(0.95 0.01 240);
+    --popover: oklch(0.2 0.03 258);
+    --popover-foreground: oklch(0.95 0.01 240);
+    --primary: var(--brand);
+    --primary-foreground: var(--brand-foreground);
+    --secondary: oklch(0.25 0.03 258);
+    --secondary-foreground: oklch(0.95 0.01 240);
+    --muted: oklch(0.24 0.03 258);
+    --muted-foreground: oklch(0.74 0.025 245);
+    --accent: oklch(0.28 0.04 230);
+    --accent-foreground: oklch(0.95 0.01 240);
+    --destructive: oklch(0.64 0.19 26);
+    --border: oklch(0.32 0.035 255);
+    --input: oklch(0.36 0.035 255);
+    --ring: var(--brand);
+    --chart-1: oklch(0.82 0.13 205);
+    --chart-2: oklch(0.74 0.025 245);
+    --chart-3: oklch(0.6 0.025 250);
+    --chart-4: oklch(0.48 0.03 252);
+    --chart-5: oklch(0.38 0.03 255);
+    --sidebar: oklch(0.18 0.028 258);
+    --sidebar-foreground: oklch(0.95 0.01 240);
+    --sidebar-primary: var(--brand);
+    --sidebar-primary-foreground: var(--brand-foreground);
+    --sidebar-accent: oklch(0.28 0.04 230);
+    --sidebar-accent-foreground: oklch(0.95 0.01 240);
+    --sidebar-border: oklch(0.32 0.035 255);
+    --sidebar-ring: var(--brand);
+    --grid-line: color-mix(in oklch, var(--brand) 6%, transparent);
+    --elev-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px color-mix(in oklch, var(--brand) 4%, transparent);
 }
 
 @layer base {
@@ -140,6 +147,15 @@
     }
     body {
         @apply bg-background text-foreground;
+        /* A faint console grid behind everything; cards sit on solid fills. */
+        background-image:
+            linear-gradient(var(--grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: 40px 40px;
+        background-attachment: fixed;
+    }
+    ::selection {
+        background: color-mix(in oklch, var(--brand) 35%, transparent);
     }
     html {
         @apply font-sans;
@@ -158,7 +174,7 @@
 
 /* Highlighter → a restrained neutral underline accent (no brand hue). */
 @utility highlighter {
-    box-shadow: inset 0 -0.1em 0 color-mix(in oklch, var(--foreground) 16%, transparent);
+    box-shadow: inset 0 -0.12em 0 color-mix(in oklch, var(--brand) 45%, transparent);
 }
 
 /* Clean, even corners. */

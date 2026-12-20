@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy · Project Ophanim",
+  title: "Privacy · Check",
 };
 
 /**
@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         Privacy
       </h1>
       <p className="mt-4">
-        Project Ophanim uses Google sign-in only to confirm who you are. It
+        Check uses Google sign-in only to confirm who you are. It
         reads your name, email address and profile picture from Google and
         uses them solely to decide whether your account is allowed in and to
         show who is signed in.

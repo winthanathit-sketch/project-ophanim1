@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import {
   adminEmail,
@@ -26,6 +27,7 @@ async function adminStore() {
 export async function approveAction(formData: FormData) {
   await approveEmail(await adminStore(), formData.get("email"));
   revalidatePath("/admin");
+  redirect("/admin");
 }
 
 export async function revokeAction(formData: FormData) {
@@ -36,4 +38,5 @@ export async function revokeAction(formData: FormData) {
 export async function rejectAction(formData: FormData) {
   await rejectEmail(await adminStore(), formData.get("email"));
   revalidatePath("/admin");
+  redirect("/admin");
 }

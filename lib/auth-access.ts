@@ -66,12 +66,15 @@ async function isApproved(store: AccessStore, email: string): Promise<boolean> {
 
 /**
  * The sign-in decision. Records a refused Gmail account as pending so the
- * admin can approve it.
+ * admin can approve it, and calls `onNewRequest` the first time an address
+ * lands there (that is what emails the admin). A failure to notify never
+ * changes the decision.
  */
 export async function canSignIn(
   profile: unknown,
   admin: string | null,
   store: AccessStore | null,
+  onNewRequest?: (email: string) => Promise<void>,
 ): Promise<boolean> {
   const email = verifiedGmail(profile);
   if (!email || !admin) return false;
@@ -79,7 +82,12 @@ export async function canSignIn(
   if (!store) return false;
   try {
     if (await isApproved(store, email)) return true;
-    await store.sadd(PENDING_KEY, email);
+    const added = await store.sadd(PENDING_KEY, email);
+    if (added === 1 && onNewRequest) {
+      await onNewRequest(email).catch((err: unknown) =>
+        console.error("[auth] access request notification failed:", err),
+      );
+    }
     return false;
   } catch (err) {
     console.error("[auth] access check failed:", err);

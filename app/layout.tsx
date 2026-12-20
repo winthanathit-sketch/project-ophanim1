@@ -22,9 +22,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.VERCEL_PROJECT_PRODUCTION_URL
       ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "https://project-ophanim.vercel.app",
+      : "https://check.vercel.app",
   ),
-  title: "Project Ophanim",
+  title: "Check",
   description:
     "Check an IP, domain, or file hash against multiple threat-intelligence sources.",
 };
@@ -39,7 +39,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <ThemeProvider
           attribute="class"
-          defaultTheme="light"
+          defaultTheme="dark"
           enableSystem={false}
           disableTransitionOnChange
         >

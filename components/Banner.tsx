@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ModeSwitch } from "@/components/ModeSwitch";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { iocFromPath } from "@/lib/ioc";
+import { Logo } from "@/components/Logo";
 
 // Checker owns the URL on the passive result page: it reflects each lookup with
 // history.pushState (so a result is shareable) and never remounts — Back/Forward
@@ -36,7 +37,7 @@ function handleHomeClick(e: React.MouseEvent<HTMLAnchorElement>) {
   // The in-place reset doesn't re-run Next's route metadata, so a permalink's
   // "<ioc>, <verdict>" tab title would linger. Restore the home title (matches
   // app/layout.tsx metadata); browser Back to the permalink re-sets it.
-  document.title = "Project Ophanim";
+  document.title = "Check";
 }
 
 /**
@@ -49,19 +50,22 @@ function handleHomeClick(e: React.MouseEvent<HTMLAnchorElement>) {
  */
 export function Banner({ signOut }: Readonly<{ signOut?: React.ReactNode }>) {
   return (
-    <header className="relative border-b border-border bg-background">
+    <header className="relative border-b border-border bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:py-4">
         <Link
           href="/"
           onClick={handleHomeClick}
-          aria-label="Project Ophanim: start a new search"
-          className="group inline-flex min-w-0 flex-col leading-none"
+          aria-label="Check: start a new search"
+          className="group inline-flex min-w-0 items-center gap-3 leading-none"
         >
-          <span className="font-mono text-lg font-bold tracking-[0.06em] whitespace-nowrap transition-colors group-hover:text-primary sm:text-xl">
-            PROJECT OPHANIM
-          </span>
-          <span className="font-mono mt-1.5 hidden text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase sm:inline">
-            Threat Intelligence · IOC Lookup
+          <Logo className="size-9 shrink-0 transition-transform group-hover:scale-105 sm:size-10" />
+          <span className="inline-flex min-w-0 flex-col">
+            <span className="font-mono text-lg font-bold tracking-[0.2em] whitespace-nowrap transition-colors group-hover:text-brand sm:text-xl">
+              CHECK<span className="text-brand">_</span>
+            </span>
+            <span className="font-mono mt-1.5 hidden text-[11px] font-medium tracking-[0.18em] text-muted-foreground uppercase sm:inline">
+              Threat Intelligence · IOC Lookup
+            </span>
           </span>
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
