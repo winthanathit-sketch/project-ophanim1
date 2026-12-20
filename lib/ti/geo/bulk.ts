@@ -116,7 +116,7 @@ export async function fetchFreeIpApiGeo(
   await mapLimit(ips, concurrency, async (ip) => {
     try {
       const { ok, data } = await getJson<FreeIpApiResponse>(
-        `https://freeipapi.com/api/json/${ip}`,
+        `https://free.freeipapi.com/api/v1/json/${ip}`,
         signal,
       );
       if (ok && data && (data.countryCode || data.countryName)) {

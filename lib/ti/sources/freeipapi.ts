@@ -46,12 +46,13 @@ export const freeIpApiSource: TiSource = {
     requiresKey: false,
     weight: 0,
     families: [4, 6],
+    timeoutMs: 12_000,
   },
   isEnabled: () => true,
   async check(ip, signal): Promise<SourceFinding> {
     try {
       const { ok, data } = await getJson<FreeIpApiResponse>(
-        `https://freeipapi.com/api/json/${ip}`,
+        `https://free.freeipapi.com/api/v1/json/${ip}`,
         signal,
       );
       if (!ok || !data || (!data.countryCode && !data.countryName)) {

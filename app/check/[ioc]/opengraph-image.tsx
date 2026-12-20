@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/require-session";
 import { ImageResponse } from "next/og";
 import { detectIOC } from "@/lib/ioc";
 import { parseIPv4 } from "@/lib/ip";
@@ -54,6 +55,8 @@ export default async function Image({
 }: {
   params: Promise<{ ioc: string }>;
 }) {
+  const refusal = await requireSession();
+  if (refusal) return refusal;
   const { ioc } = await params;
   const value = decodeURIComponent(ioc);
   const { kind, result } = await lookup(value);

@@ -1,3 +1,4 @@
+import { requirePageSession } from "@/lib/require-page-session";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -15,6 +16,7 @@ interface PageProps {
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
+  await requirePageSession();
   const { indicator } = await params;
   const decoded = decodeURIComponent(indicator);
   return {
@@ -32,6 +34,7 @@ export async function generateMetadata({
  * something a page load performs on the analyst's behalf.
  */
 export default async function ScanPage({ params }: Readonly<PageProps>) {
+  await requirePageSession();
   const { indicator } = await params;
   const decoded = decodeURIComponent(indicator);
   const kind = detectIOC(decoded);

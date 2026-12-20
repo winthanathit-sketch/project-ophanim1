@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth, signIn } from "@/auth";
+import { isAllowedEmail } from "@/lib/auth-domain";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
  */
 export default async function SignInPage() {
   const session = await auth();
-  if (session?.user) redirect("/");
+  if (isAllowedEmail(session?.user?.email, process.env.ALLOWED_GMAIL_EMAILS)) redirect("/");
 
   return (
     <main className="flex flex-1 items-center justify-center px-4 py-16">
@@ -34,8 +35,7 @@ export default async function SignInPage() {
           Sign in
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          This tool is limited to accounts on the organisation&apos;s Google
-          Workspace domain.
+          Sign in with a verified personal Gmail account on the access list.
         </p>
         <form
           className="mt-6"
@@ -45,7 +45,7 @@ export default async function SignInPage() {
           }}
         >
           <Button type="submit" className="w-full">
-            Continue with Google
+            Continue with Gmail
           </Button>
         </form>
       </div>

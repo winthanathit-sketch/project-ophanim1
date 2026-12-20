@@ -1,3 +1,5 @@
+import { isAllowedEmail } from "@/lib/auth-domain";
+
 /**
  * The API-side half of the gate.
  *
@@ -23,7 +25,7 @@ export async function requireSession(): Promise<Response | null> {
 
   const { auth } = await import("@/auth");
   const session = await auth();
-  if (session?.user) return null;
+  if (isAllowedEmail(session?.user?.email, process.env.ALLOWED_GMAIL_EMAILS)) return null;
 
   return Response.json({ error: "Unauthorized" }, { status: 401 });
 }

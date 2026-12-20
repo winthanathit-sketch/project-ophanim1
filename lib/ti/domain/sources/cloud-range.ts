@@ -41,6 +41,7 @@ export const cloudRangeSource: TiSource = {
     category: "context",
     requiresKey: false,
     weight: 0,
+    timeoutMs: 20_000,
   },
   isEnabled: () => true,
   async check(domain, signal): Promise<SourceFinding> {

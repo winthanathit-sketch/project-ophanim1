@@ -89,7 +89,7 @@ describe("spamhausDblSource.check", () => {
       score: 80,
       summary: "Listed on Spamhaus DBL: phishing domain",
     });
-    expect((await check(["127.0.1.255"])).summary).toBe("Query refused (open-resolver limit)");
+    expect(await check(["127.0.1.255"])).toMatchObject({ status: "error", error: "Query refused (open-resolver limit)" });
     expect((await check([])).summary).toBe("Not listed");
     expect((await check(dnsError("ENOTFOUND"))).summary).toBe("Not listed");
     expect((await check(dnsError("ENODATA"))).summary).toBe("Not listed");

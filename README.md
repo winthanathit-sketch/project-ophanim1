@@ -138,17 +138,50 @@ permalink at `/check/<indicator>`.
 
 ### Sign-in
 
-The app is behind a Google sign-in restricted to one Google Workspace domain,
-so the four `AUTH_*` / `ALLOWED_GOOGLE_HD` values in `.env.example` are the one
-part that is not optional. Generate `AUTH_SECRET` with `openssl rand -base64 33`,
-create an OAuth client in Google Cloud Console (**APIs & Services > Credentials
-> OAuth client ID > Web application**, redirect URI
-`http://localhost:3000/api/auth/callback/google`) for `AUTH_GOOGLE_ID` and
-`AUTH_GOOGLE_SECRET`, and set `ALLOWED_GOOGLE_HD` to your domain.
+The app requires Google sign-in with an explicitly authorized personal Gmail
+account. Configure `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, and
+`ALLOWED_GMAIL_EMAILS` from `.env.example`.
 
-Sign-in is matched against Google's `hd` claim, which only Workspace accounts
-carry, so personal Gmail accounts are refused. With `ALLOWED_GOOGLE_HD` unset,
-everyone is refused rather than everyone admitted.
+1. Generate `AUTH_SECRET` with `openssl rand -base64 33`.
+2. In Google Cloud Console, configure the OAuth application with an **External**
+   audience. Create an OAuth web application client under Credentials; use its
+   client ID and secret for `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
+3. Register the exact callback URIs for your environments:
+   `http://localhost:3000/api/auth/callback/google` and
+   `https://<production-domain>/api/auth/callback/google`. If the OAuth app is
+   in Testing mode, add the permitted Gmail accounts as Google test users.
+4. Set `ALLOWED_GMAIL_EMAILS` to a comma-separated list of the exact Gmail
+   addresses returned by Google, for example `owner@gmail.com,teammate@gmail.com`.
+   The check requires Google's `email_verified` claim, rejects Workspace accounts,
+   and fails closed when the list is unset, empty or invalid. It also rechecks
+   the list on page, metadata, and API requests, so removed accounts lose access.
+5. For Vercel, add these four variables to the deployment environment you use,
+   remove the obsolete `ALLOWED_GOOGLE_HD` variable, and redeploy. Rotate
+   `AUTH_SECRET` during migration to invalidate all pre-migration sessions.
+   Keep real OAuth secrets and email allowlists out of the Git repository.
+
+### Deployment readiness
+
+Use a Vercel project connected to this repository. Install with
+`bun install --frozen-lockfile --ignore-scripts`, run `bun run typecheck`,
+`bun run lint`, `bun run test`, and `bun run build`. Set the four required
+environment variables in Vercel **before** merging or deploying; a blank allowlist
+denies everyone. Run `bun run check:deploy-env` with the intended environment
+(or `bun --env-file=.env.local scripts/check-deploy-env.mjs`) to check configuration
+without printing credentials. This checks presence and shape only, not OAuth validity.
+
+API credential names and provider signup links are in [.env.example](.env.example).
+Use your own credentials and observe each provider's terms, quotas and permissions.
+A keyless deployment can still perform public-source IP, domain and hash lookups;
+credential-gated providers are skipped until configured. API failures, access
+denials and timeouts must be treated as unavailable, not as evidence an indicator
+is safe. The DNS-based blocklists may not permit queries from shared/serverless
+resolvers; test them from the actual deployed host. Quad9 uses its official
+HTTPS DNS endpoint rather than requiring outbound port 53.
+
+After deploying, verify Google sign-in from an allowed and a non-allowed account,
+test IP/domain/hash lookups, and check source status in `/api/sources`. Do not
+make the project public merely to work around OAuth or unavailable providers.
 
 If you reach the app through a tunnel or reverse proxy (ngrok, for example)
 rather than on `localhost` or Vercel, also set `AUTH_TRUST_HOST=true`, and add

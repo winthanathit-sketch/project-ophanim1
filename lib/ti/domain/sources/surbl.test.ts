@@ -59,7 +59,8 @@ describe("surblSource.check", () => {
       score: 65,
       summary: "Listed on SURBL: phishing, malware",
     });
-    expect((await check(["127.0.0.255"])).summary).toBe("Not listed");
+    expect((await check(["127.0.0.255"])).status).toBe("error");
+    expect((await check(["8.8.8.8"])).status).toBe("error");
     expect((await check(dnsError("ENOTFOUND"))).summary).toBe("Not listed");
     expect((await check(dnsError("ENODATA"))).summary).toBe("Not listed");
   });

@@ -1,72 +1,70 @@
-import { describe, expect, it, vi } from "vitest";
-import { quad9Source, quad9Verdict } from "./quad9";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { dnsQuestion, jsonOutcome, quad9Source, quad9Verdict, wireOutcome } from "./quad9";
+import { dohQuery } from "../../dns/doh";
 
-// Answers keyed by the first server the resolver was pointed at.
-const answers = vi.hoisted(() => new Map<string, string[] | Error>());
+vi.mock("../../dns/doh", () => ({ RESOLVERS: { cloudflare: "https://cloudflare-dns.com/dns-query" }, dohQuery: vi.fn() }));
 
-vi.mock("node:dns/promises", () => ({
-  Resolver: class {
-    private server = "";
-    setServers(servers: string[]) {
-      this.server = servers[0];
-    }
-    async resolve4(): Promise<string[]> {
-      const a = answers.get(this.server) ?? [];
-      if (Array.isArray(a)) return a;
-      throw a;
-    }
-  },
-}));
+const answer = Buffer.from([0xc0, 0x0c, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 8, 8, 8, 8]);
+function packet(flags: number, hasAnswer = false): Buffer {
+  const base = dnsQuestion("example.com");
+  base.writeUInt16BE(flags, 2);
+  base.writeUInt16BE(hasAnswer ? 1 : 0, 6);
+  return hasAnswer ? Buffer.concat([base, answer]) : base;
+}
 
-const dnsError = (code: string) => Object.assign(new Error(code), { code });
+const signal = new AbortController().signal;
+afterEach(() => { vi.unstubAllGlobals(); vi.mocked(dohQuery).mockReset(); });
+
+describe("Quad9 wire format", () => {
+  it("encodes a canonical IN/A question and rejects invalid names", () => {
+    expect(dnsQuestion("example.com").toString("base64url")).toBe("AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE");
+    expect(() => dnsQuestion("invalid..com")).toThrow();
+    expect(() => dnsQuestion(`${"x".repeat(63)}.${"y".repeat(63)}.${"z".repeat(63)}.${"a".repeat(63)}`)).toThrow();
+  });
+  it("distinguishes A answers, NXDOMAIN, NODATA and resolver failures", () => {
+    expect(wireOutcome(packet(0x8180, true))).toBe("resolves");
+    expect(wireOutcome(packet(0x8183))).toBe("nxdomain");
+    expect(wireOutcome(packet(0x8180))).toBe("nodata");
+    expect(wireOutcome(packet(0x8182))).toBe("error");
+    expect(wireOutcome(packet(0x8380, true))).toBe("error");
+    expect(wireOutcome(Buffer.from([0]))).toBe("error");
+    expect(wireOutcome(packet(0x8180, true).subarray(0, -1))).toBe("error");
+  });
+  it("distinguishes JSON control responses", () => {
+    expect(jsonOutcome({ Status: 0, Answer: [{ type: 1, data: "8.8.8.8" }] })).toBe("resolves");
+    expect(jsonOutcome({ Status: 0 })).toBe("nodata");
+    expect(jsonOutcome({ Status: 3 })).toBe("nxdomain");
+    expect(jsonOutcome(null)).toBe("error");
+  });
+});
 
 describe("quad9Verdict", () => {
-  it("flags a domain Quad9 blocks but the control resolves", () => {
-    expect(quad9Verdict("nxdomain", "resolves")).toMatchObject({
-      status: "ok",
-      malicious: true,
-      score: 80,
-      categories: ["dns-blocked"],
-      details: { quad9: "nxdomain", control: "resolves" },
-    });
+  it("scores an explicit NXDOMAIN only when the control resolves", () => {
+    expect(quad9Verdict("nxdomain", "resolves")).toMatchObject({ status: "ok", malicious: true, score: 80 });
   });
-
-  it("errors only when both resolvers fail", () => {
-    expect(quad9Verdict("error", "error").status).toBe("error");
+  it("never treats a timeout or one-sided failure as clean", () => {
+    expect(quad9Verdict("error", "resolves").status).toBe("error");
+    expect(quad9Verdict("resolves", "error").status).toBe("error");
+    expect(quad9Verdict("nodata", "resolves").score).toBeUndefined();
+    expect(quad9Verdict("nxdomain", "nxdomain").score).toBeUndefined();
   });
-
-  it("is inconclusive when the control resolver can't resolve the domain", () => {
-    const v = quad9Verdict("resolves", "nxdomain");
-    expect(v.status).toBe("ok");
-    expect(v.score).toBe(0);
-    expect(v.malicious).toBeUndefined();
-  });
-
-  it("is clean when both resolvers answer", () => {
-    const v = quad9Verdict("resolves", "resolves");
-    expect(v.status).toBe("ok");
-    expect(v.score).toBe(0);
-    expect(v.malicious).toBeUndefined();
+  it("returns no threat-DNS signal when both resolve", () => {
+    expect(quad9Verdict("resolves", "resolves")).toMatchObject({ status: "ok", score: 0 });
   });
 });
 
 describe("quad9Source.check", () => {
-  const signal = new AbortController().signal;
-  const run = (quad9: string[] | Error, control: string[] | Error) => {
-    answers.set("9.9.9.9", quad9);
-    answers.set("1.1.1.1", control);
-    return quad9Source.check("a.example", signal);
-  };
-
-  it("needs no key", () => expect(quad9Source.isEnabled()).toBe(true));
-
-  it("calls a domain blocked when only Quad9 withholds it", async () => {
-    expect((await run(dnsError("ENOTFOUND"), ["1.2.3.4"])).malicious).toBe(true);
-    expect((await run([], ["1.2.3.4"])).malicious).toBe(true);
+  it("uses the official HTTPS wire-format endpoint", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(new Uint8Array(packet(0x8180, true)), { headers: { "content-type": "application/dns-message" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.mocked(dohQuery).mockResolvedValue({ Status: 0, Answer: [{ type: 1, data: "8.8.8.8" }] });
+    expect(await quad9Source.check("example.com", signal)).toMatchObject({ status: "ok", score: 0 });
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("https://dns.quad9.net/dns-query?dns="), expect.objectContaining({ signal }));
+    expect(quad9Source.isEnabled()).toBe(true);
   });
-
-  it("is inconclusive or errors when the control cannot answer", async () => {
-    expect((await run(dnsError("ENODATA"), dnsError("ENODATA"))).summary).toMatch(/^Inconclusive/);
-    expect((await run(dnsError("ESERVFAIL"), dnsError("ETIMEOUT"))).status).toBe("error");
+  it("reports failed or non-DNS responses", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("error", { status: 403 })));
+    vi.mocked(dohQuery).mockRejectedValue(new Error("blocked"));
+    expect((await quad9Source.check("example.com", signal)).status).toBe("error");
   });
 });

@@ -90,6 +90,8 @@ export const dnsGeoSource: TiSource = {
     category: "context",
     requiresKey: false,
     weight: 0,
+    // DNS consensus followed by a parallel geolocation fan-out is two network hops.
+    timeoutMs: 18_000,
   },
   isEnabled: () => true,
   async check(domain, signal): Promise<SourceFinding> {

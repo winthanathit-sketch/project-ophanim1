@@ -166,11 +166,15 @@ let cache: { prefixes: CloudPrefix[]; fetchedAt: number } | null = null;
  * respond, and the ASN table in `cloud.ts` still covers the rest.
  */
 const download = sharedLoader(async (signal): Promise<CloudPrefix[]> => {
+  // Bound individual providers below the caller's 20s budget. In particular,
+  // an unavailable Azure index/file must not hide successful AWS/GCP/CF data.
+  const directSignal = AbortSignal.any([signal, AbortSignal.timeout(12_000)]);
+  const azureSignal = AbortSignal.any([signal, AbortSignal.timeout(16_000)]);
   const [aws, gcp, cloudflare, azure] = await Promise.allSettled([
-    getJson<AwsRanges>(AWS_URL, signal),
-    getJson<GcpRanges>(GCP_URL, signal),
-    getText(CLOUDFLARE_URL, signal),
-    fetchAzurePrefixes(signal),
+    getJson<AwsRanges>(AWS_URL, directSignal),
+    getJson<GcpRanges>(GCP_URL, directSignal),
+    getText(CLOUDFLARE_URL, directSignal),
+    fetchAzurePrefixes(azureSignal),
   ]);
 
   const prefixes: CloudPrefix[] = [];

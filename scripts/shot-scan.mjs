@@ -26,9 +26,13 @@ mkdirSync(OUT, { recursive: true });
 const COOKIE_NAME = "authjs.session-token";
 const secret = process.env.AUTH_SECRET;
 if (!secret) throw new Error("AUTH_SECRET missing; run with --env-file=.env.local");
+// Local production-build smoke tests need a member of the local allowlist.
+// Never use production credentials for these scripts.
+const email = process.env.ALLOWED_GMAIL_EMAILS?.split(",")[0]?.trim();
+if (!email) throw new Error("Set ALLOWED_GMAIL_EMAILS in the local test environment");
 
 const token = await encode({
-  token: { name: "shot", email: "shot@example.test", sub: "shot" },
+  token: { name: "shot", email, sub: "shot" },
   secret,
   salt: COOKIE_NAME,
   maxAge: 60 * 30,

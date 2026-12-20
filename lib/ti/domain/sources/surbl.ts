@@ -42,6 +42,7 @@ export const surblSource: TiSource = {
       const decoded = addrs.map(decode).filter((d) => d !== null);
 
       if (decoded.length === 0) {
+        if (addrs.length > 0) return { status: "error", error: "SURBL query refused or returned an unexpected DNS answer" };
         return { status: "ok", score: 0, summary: "Not listed" };
       }
 
