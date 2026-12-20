@@ -1,3 +1,6 @@
+/** Accept header for RDAP: its own media type first (LACNIC requires it). */
+export const RDAP_ACCEPT = { Accept: "application/rdap+json, application/json" };
+
 const DEFAULT_HEADERS = {
   "User-Agent": "project-ophanim/0.1 (+https://github.com)",
   Accept: "application/json",

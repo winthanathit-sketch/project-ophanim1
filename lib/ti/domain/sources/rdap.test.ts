@@ -108,6 +108,9 @@ describe("rdapSource.check", () => {
     });
     const f = await rdapSource.check("www.evil.example", signal);
     expect(vi.mocked(getJson).mock.calls[0][0]).toBe("https://rdap.org/domain/evil.example");
+    expect(vi.mocked(getJson).mock.calls[0][2]).toEqual({
+      Accept: "application/rdap+json, application/json",
+    });
     expect(f).toMatchObject({
       score: 55,
       categories: ["registry-hold"],

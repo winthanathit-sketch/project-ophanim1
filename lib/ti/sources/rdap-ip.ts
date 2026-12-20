@@ -1,5 +1,5 @@
 import type { GeoContext, SourceFinding, TiSource } from "../types";
-import { errorMessage, getJson, isTimeout } from "../http";
+import { errorMessage, getJson, isTimeout, RDAP_ACCEPT } from "../http";
 import { abuseContact, type RdapVcardEntity } from "../rdap-shared";
 
 export interface RdapIpResponse {
@@ -53,6 +53,9 @@ export const rdapIpSource: TiSource = {
       const { ok, status, data } = await getJson<RdapIpResponse>(
         `https://rdap.org/ip/${ip}`,
         signal,
+        // LACNIC answers 406 to a plain application/json Accept; RDAP's own
+        // media type is accepted by every registry.
+        RDAP_ACCEPT,
       );
       if (!ok || !data) {
         return { status: "error", error: `HTTP ${status}` };
