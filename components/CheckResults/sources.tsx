@@ -1,4 +1,5 @@
 "use client";
+import { displayScore } from "@/lib/ti/display-score";
 
 import { memo, useMemo, useState } from "react";
 import { ChevronRight, ExternalLink } from "lucide-react";
@@ -411,7 +412,7 @@ function AnsweredRow({
                     )}
                 </td>
                 <td className="px-3 py-1.5">
-                    <ScoreTrack score={placed ? (result.score ?? 0) : null} />
+                    <ScoreTrack score={placed ? (displayScore(result) ?? 0) : null} />
                 </td>
                 <td className="px-3 py-1.5 text-right font-mono text-xs tabular-nums text-muted-foreground">
                     {isContext ? "0" : source.weight.toFixed(2)}

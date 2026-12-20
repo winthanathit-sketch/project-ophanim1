@@ -333,7 +333,7 @@ export const virusTotalDomainSource: TiSource = {
         score,
         summary: `${malicious}/${total} vendors flagged malicious${
           suspicious ? `, ${suspicious} suspicious` : ""
-        }`,
+        }${typeof attr.reputation === "number" ? ` · community score ${attr.reputation}` : ""}`,
         domainContext: { categories: contentCategories, ...dnsContext },
         certificates: certificate ? [certificate] : undefined,
         subdomains: subdomains.length ? subdomains : undefined,

@@ -211,7 +211,7 @@ export const virusTotalHashSource: TiSource = {
           .slice(0, 10) as string[],
         summary: `${malicious}/${total} engines detect this file${
           threatLabel ? ` as ${threatLabel}` : ""
-        }`,
+        }${typeof attr.reputation === "number" ? ` · community score ${attr.reputation}` : ""}`,
         hashContext: {
           md5: attr.md5,
           sha1: attr.sha1,

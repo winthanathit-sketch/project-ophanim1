@@ -118,7 +118,7 @@ export const virusTotalSource: TiSource = {
         score,
         summary: `${malicious}/${total} vendors flagged malicious${
           suspicious ? `, ${suspicious} suspicious` : ""
-        }`,
+        }${typeof attr.reputation === "number" ? ` · community score ${attr.reputation}` : ""}`,
         categories: attr.tags ?? [],
         details: {
           maliciousVendors: malicious,

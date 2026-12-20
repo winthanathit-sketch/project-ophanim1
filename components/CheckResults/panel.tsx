@@ -1,4 +1,5 @@
 "use client";
+import { displayScore } from "@/lib/ti/display-score";
 
 import { Check, Copy } from "lucide-react";
 import { useMemo } from "react";
@@ -449,12 +450,14 @@ function detectorRows(sources: SourceResult[]): DetectorRow[] {
         .map((s) => ({
             id: s.source.id,
             name: s.source.name,
-            score: s.status === "ok" ? (s.score ?? 0) : null,
+            score: displayScore(s),
+            rank: s.status === "ok" ? (s.score ?? 0) : -1,
             loud: s.malicious === true,
             why: s.status === "ok" ? s.summary : (s.error ?? s.summary),
             keywords: s.status === "ok" ? keywordsFor(s.categories) : [],
         }))
-        .sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
+        .sort((a, b) => b.rank - a.rank)
+        .map((row) => ({ id: row.id, name: row.name, score: row.score, loud: row.loud, why: row.why, keywords: row.keywords }));
 }
 
 /** A source with something to say: name, track, score, and the reason. */
