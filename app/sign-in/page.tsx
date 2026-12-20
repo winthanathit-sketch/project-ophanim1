@@ -34,8 +34,7 @@ export default async function SignInPage() {
           Sign in
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          This tool is limited to accounts on the organisation&apos;s Google
-          Workspace domain.
+          This tool is limited to Gmail accounts approved by the admin.
         </p>
         <form
           className="mt-6"

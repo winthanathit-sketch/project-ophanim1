@@ -155,16 +155,18 @@ accepts what the route would refuse.
   `.env.local` taking priority). `.env*` files are gitignored; never commit keys.
   The cache reads either `UPSTASH_REDIS_REST_*` or the `KV_REST_API_*` names that
   Vercel's Upstash integration injects.
-- **Auth**: the whole app sits behind a Google sign-in limited to one Workspace
-  domain. `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, and
-  `ALLOWED_GOOGLE_HD` are required; see `.env.example`. Unlike the cache, auth
-  does not degrade gracefully: with `ALLOWED_GOOGLE_HD` unset nobody can sign
-  in, which is deliberate, since a misconfigured allowlist must fail closed.
-  The gate is `proxy.ts` (Next 16's rename of `middleware.ts`), the config is
-  `auth.ts`, and the one piece of testable logic is `isAllowedProfile` in
-  `lib/auth-domain.ts`, which reads Google's `hd` claim rather than the email
-  suffix. API routes check the session a second time via `lib/require-session.ts`,
-  because Next treats a proxy check as optimistic.
+- **Auth**: the whole app sits behind a Google sign-in limited to Gmail
+  accounts. `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, and
+  `ADMIN_EMAIL` are required; see `.env.example`. The admin always gets in;
+  any other verified Gmail account must be approved by the admin at `/admin`
+  (refused accounts land there as pending requests). Approvals live in Redis
+  (`auth:approved` / `auth:pending`), so without Redis only the admin can sign
+  in. Every path fails closed. The gate is `proxy.ts` (Next 16's rename of
+  `middleware.ts`), the config is `auth.ts`, and the decisions are in
+  `lib/auth-access.ts`; the `jwt` callback re-checks approval every few minutes
+  so a revoked account is signed out. API routes check the session a second
+  time via `lib/require-session.ts`, because Next treats a proxy check as
+  optimistic.
 
 ## Verifying changes
 
@@ -193,7 +195,7 @@ accepts what the route would refuse.
    request is redirected to `/sign-in` and the run measures the sign-in page.
    `--env-file` supplies `AUTH_SECRET`, which the script needs to mint its own
    session cookie; signing in with a browser is not an option here, since the
-   `hd`-claim allowlist refuses the account.
+   allowlist refuses the account.
 
 ## Automation
 
