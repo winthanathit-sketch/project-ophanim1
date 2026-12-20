@@ -1,5 +1,5 @@
 import type { DomainContext, SourceFinding, TiSource } from "../../types";
-import { errorMessage, getJson, isTimeout } from "../../http";
+import { errorMessage, getJson, isTimeout, RDAP_ACCEPT } from "../../http";
 import { parseDomain } from "../../../domain";
 import {
   abuseContact,
@@ -86,6 +86,7 @@ export const rdapSource: TiSource = {
       const { ok, status, data } = await getJson<RdapResponse>(
         `https://rdap.org/domain/${registrable}`,
         signal,
+        RDAP_ACCEPT,
       );
       if (status === 404) {
         return { status: "ok", score: 0, summary: "No RDAP record found" };
