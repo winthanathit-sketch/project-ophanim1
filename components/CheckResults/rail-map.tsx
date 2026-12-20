@@ -22,6 +22,9 @@ const H = 380;
 
 export function RailMap({ place }: Readonly<{ place: RailPlace }>) {
     const [drawing, setDrawing] = useState<GlobeDrawing | null>(null);
+    // A street map when a provider gave a point; the globe stays one click away
+    // (and is the only view for a country-only place).
+    const [view, setView] = useState<"map" | "globe">("map");
     const { lat, lon, countryCode } = place;
     useEffect(() => {
         let live = true;
@@ -37,10 +40,34 @@ export function RailMap({ place }: Readonly<{ place: RailPlace }>) {
         };
     }, [lat, lon, countryCode]);
     const exact = lat !== undefined && lon !== undefined;
+    const showMap = exact && view === "map";
 
     return (
         <figure className="absolute inset-0 m-0">
-            {drawing && <Globe d={drawing} exact={exact} />}
+            {showMap ? (
+                <StreetMap lat={lat} lon={lon} />
+            ) : (
+                drawing && <Globe d={drawing} exact={exact} />
+            )}
+            {exact && (
+                <div className="absolute top-3 right-3 z-10 flex overflow-hidden rounded-md border border-border bg-card/90 font-mono text-[10.5px] backdrop-blur">
+                    {(["map", "globe"] as const).map((v) => (
+                        <button
+                            key={v}
+                            type="button"
+                            onClick={() => setView(v)}
+                            aria-pressed={view === v}
+                            className={
+                                view === v
+                                    ? "bg-primary px-2.5 py-1 text-primary-foreground uppercase"
+                                    : "px-2.5 py-1 text-muted-foreground uppercase hover:text-foreground"
+                            }
+                        >
+                            {v}
+                        </button>
+                    ))}
+                </div>
+            )}
             <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-card via-card/85 to-transparent px-4 pt-8 pb-3">
                 {place.label && (
                     <p className="text-[13px] text-foreground">
@@ -50,8 +77,39 @@ export function RailMap({ place }: Readonly<{ place: RailPlace }>) {
                 <p className="font-mono text-[10.5px] text-muted-foreground">
                     <Typed text={exact ? degrees(lat, lon) : "country only, no coordinates"} />
                 </p>
+                {exact && (
+                    <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${lat},${lon}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-block font-mono text-[10.5px] text-primary hover:underline"
+                    >
+                        Open in Google Maps ↗
+                    </a>
+                )}
             </figcaption>
         </figure>
+    );
+}
+
+/**
+ * OpenStreetMap at city zoom with a marker on the provider's point. Keyless
+ * and served by OSM itself; darkened with a filter on the dark theme so it sits
+ * in the console instead of glaring out of it. The point is a geolocation
+ * estimate for the network, not a street address.
+ */
+function StreetMap({ lat = 0, lon = 0 }: Readonly<{ lat?: number; lon?: number }>) {
+    const d = 0.08;
+    const bbox = [lon - d, lat - d * 0.6, lon + d, lat + d * 0.6].map((n) => n.toFixed(4)).join(",");
+    return (
+        <iframe
+            title={`Map around ${degrees(lat, lon)}`}
+            src={`https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(5)},${lon.toFixed(5)}`}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            sandbox="allow-scripts allow-same-origin"
+            className="absolute inset-0 size-full border-0 dark:[filter:invert(0.92)_hue-rotate(180deg)_saturate(0.6)_brightness(0.95)]"
+        />
     );
 }
 
@@ -75,9 +133,9 @@ function Globe({ d, exact }: Readonly<{ d: GlobeDrawing; exact: boolean }>) {
             <clipPath id={clip}>
                 <path d={d.sphere} />
             </clipPath>
-            <path d={d.sphere} className="fill-foreground/[0.04]" />
-            <path d={d.graticule} className="fill-none stroke-foreground/[0.07]" />
-            <path d={d.land} className="fill-foreground/[0.12] stroke-card" strokeWidth={0.5} />
+            <path d={d.sphere} className="fill-foreground/[0.06]" />
+            <path d={d.graticule} className="fill-none stroke-foreground/[0.12]" />
+            <path d={d.land} className="fill-foreground/[0.22] stroke-card" strokeWidth={0.5} />
             {d.country && (
                 <path d={d.country} className="fill-current/60 stroke-current" strokeWidth={0.6} />
             )}

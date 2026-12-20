@@ -17,33 +17,24 @@ export default function Image() {
           justifyContent: "center",
           gap: "32px",
           padding: "80px",
-          backgroundColor: "#0b1220",
+          backgroundColor: "#0f1115",
           backgroundImage:
-            "linear-gradient(rgba(34,211,238,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.07) 1px, transparent 1px)",
+            "linear-gradient(rgba(59,130,246,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.06) 1px, transparent 1px)",
           backgroundSize: "40px 40px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "24px" }}>
           <svg width="96" height="96" viewBox="0 0 64 64">
-            <rect width="64" height="64" rx="14" fill="#0b1220" />
-            <path
-              d="M32 7 52 14.5v15.5c0 13.2-8.5 22.4-20 26.4-11.5-4-20-13.2-20-26.4V14.5Z"
-              fill="none"
-              stroke="#e6f1ff"
-              strokeWidth="4"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M21 32.5l8 8L44 25.5"
-              fill="none"
-              stroke="#22d3ee"
-              strokeWidth="5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="44" cy="25.5" r="3.8" fill="#22d3ee" />
+            <rect width="64" height="64" rx="14" fill="#16191f" />
+            <g transform="translate(4 4) scale(.875)">
+              <path d="M50.9 17.2A24 24 0 1 0 50.9 46.8" fill="none" stroke="#eef1f6" strokeWidth="7" />
+              <path d="M22 23.6A13 13 0 0 0 22 40.4" fill="none" stroke="#3b82f6" strokeWidth="4" strokeLinecap="round" />
+              <rect x="28.5" y="28.5" width="7" height="7" fill="#eef1f6" />
+              <path d="M35.5 32H51" stroke="#3b82f6" strokeWidth="3" />
+              <rect x="52" y="27" width="10" height="10" fill="#3b82f6" />
+            </g>
           </svg>
-          <span style={{ fontSize: "72px", fontWeight: 700, color: "#e6f1ff" }}>
+          <span style={{ fontSize: "72px", fontWeight: 700, color: "#eef1f6" }}>
             CHECK
           </span>
         </div>

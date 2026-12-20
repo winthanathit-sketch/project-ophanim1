@@ -1,30 +1,29 @@
 /**
- * The Check mark: a shield (protection) whose check stroke is drawn as a
- * circuit trace ending in a node (a verified, machine-read signal). The shield
- * takes the text colour; the trace takes the brand colour, so it reads on
- * either theme without a second asset. The same shape lives in app/icon.svg
- * and the OpenGraph images.
+ * The CHECK mark: an aperture. An open "C" ring with a lens arc inside it and
+ * a scan beam leaving through the opening to a single lit pixel: the indicator
+ * read, measured, and reported. The ring takes the text colour and the beam
+ * the brand colour, so it works on either theme. app/icon.svg and the
+ * OpenGraph images draw the same shape.
  */
 export function Logo({ className }: Readonly<{ className?: string }>) {
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden="true" focusable="false">
       <path
-        d="M32 5 54 13v17c0 14.5-9.4 24.6-22 29-12.6-4.4-22-14.5-22-29V13Z"
+        d="M50.9 17.2A24 24 0 1 0 50.9 46.8"
         fill="none"
         stroke="currentColor"
-        strokeWidth="4.5"
-        strokeLinejoin="round"
+        strokeWidth="7"
       />
       <path
-        d="M20 33l8.5 8.5L45 25"
+        d="M22 23.6A13 13 0 0 0 22 40.4"
         fill="none"
         stroke="var(--brand)"
-        strokeWidth="5.5"
+        strokeWidth="4"
         strokeLinecap="round"
-        strokeLinejoin="round"
       />
-      <circle cx="45" cy="25" r="4.2" fill="var(--brand)" />
-      <path d="M45 25h5" stroke="var(--brand)" strokeWidth="2.5" strokeLinecap="round" />
+      <rect x="28.5" y="28.5" width="7" height="7" fill="currentColor" />
+      <path d="M35.5 32H51" stroke="var(--brand)" strokeWidth="3" />
+      <rect x="52" y="27" width="10" height="10" fill="var(--brand)" />
     </svg>
   );
 }

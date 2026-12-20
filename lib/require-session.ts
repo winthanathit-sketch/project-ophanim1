@@ -23,7 +23,22 @@ export async function requireSession(): Promise<Response | null> {
 
   const { auth } = await import("@/auth");
   const session = await auth();
-  if (session?.user) return null;
+  if (!session?.user) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
-  return Response.json({ error: "Unauthorized" }, { status: 401 });
+  // Per-user rate limit: these routes spend third-party quota.
+  const who = session.user.email ?? "unknown";
+  const [{ overLimit }, { getRedis }] = await Promise.all([
+    import("@/lib/rate-limit"),
+    import("@/lib/ti/cache"),
+  ]);
+  const { limited, retryAfter } = await overLimit(getRedis(), who);
+  if (limited) {
+    return Response.json(
+      { error: "Too many requests, slow down." },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } },
+    );
+  }
+  return null;
 }
