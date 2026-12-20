@@ -8,7 +8,7 @@ import { getRedis } from "@/lib/ti/cache";
 import { approveAction, rejectAction, revokeAction } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Access · Project Ophanim",
+  title: "Access · Check",
 };
 
 /**

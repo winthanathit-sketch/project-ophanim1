@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Not authorized · Project Ophanim",
+  title: "Not authorized · Check",
 };
 
 /**
@@ -20,8 +20,8 @@ export default function AuthErrorPage() {
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
           Only approved Gmail accounts can sign in here. If you used a Gmail
-          account, your request has been sent to the admin; try again once it
-          has been approved.
+          account, an access request has been emailed to the admin. Sign in
+          again once it has been approved.
         </p>
         <Button
           variant="outline"

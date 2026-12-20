@@ -61,8 +61,8 @@ export async function generateMetadata({
     : undefined;
 
   const title = verdictLabel
-    ? `${decoded}, ${verdictLabel} | Project Ophanim`
-    : `${decoded} | Project Ophanim`;
+    ? `${decoded}, ${verdictLabel} | Check`
+    : `${decoded} | Check`;
 
   return {
     title,

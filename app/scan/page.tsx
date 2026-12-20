@@ -7,7 +7,7 @@ import { readScanCredentials } from "@/lib/ti/url/active/credentials";
 import { readEngineBoard } from "@/lib/ti/url/active/engine-health";
 
 export const metadata: Metadata = {
-  title: "Active scan | Project Ophanim",
+  title: "Active scan | Check",
   description:
     "Visit an IP, domain, or URL through urlscan.io and Cloudflare, and read what it serves.",
 };

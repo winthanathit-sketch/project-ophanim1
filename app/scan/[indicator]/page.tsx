@@ -18,7 +18,7 @@ export async function generateMetadata({
   const { indicator } = await params;
   const decoded = decodeURIComponent(indicator);
   return {
-    title: `Active scan, ${decoded} | Project Ophanim`,
+    title: `Active scan, ${decoded} | Check`,
     description: `What ${decoded} serves when it is visited.`,
   };
 }
