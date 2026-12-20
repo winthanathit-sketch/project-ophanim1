@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { adminEmail, canSignIn, recheckToken } from "@/lib/auth-access";
+import { authSecret } from "@/lib/auth-secret";
 import { getRedis } from "@/lib/ti/cache";
 
 /**
@@ -16,6 +17,7 @@ import { getRedis } from "@/lib/ti/cache";
  * name, which is why the provider takes no arguments here.
  */
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  secret: authSecret(),
   providers: [Google],
   session: { strategy: "jwt" },
   pages: {
