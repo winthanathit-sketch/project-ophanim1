@@ -65,34 +65,48 @@ async function isApproved(store: AccessStore, email: string): Promise<boolean> {
 }
 
 /**
- * The sign-in decision. Records a refused Gmail account as pending so the
- * admin can approve it, and calls `onNewRequest` the first time an address
- * lands there (that is what emails the admin). A failure to notify never
- * changes the decision.
+ * The sign-in decision: the admin, or an approved Gmail account. Anyone else
+ * is refused here; a refused Gmail account is offered the request-access page
+ * (see auth.ts), and nothing is recorded until they press its button.
  */
 export async function canSignIn(
   profile: unknown,
   admin: string | null,
   store: AccessStore | null,
-  onNewRequest?: (email: string) => Promise<void>,
 ): Promise<boolean> {
   const email = verifiedGmail(profile);
   if (!email || !admin) return false;
   if (email === admin) return true;
   if (!store) return false;
   try {
-    if (await isApproved(store, email)) return true;
-    const added = await store.sadd(PENDING_KEY, email);
-    if (added === 1 && onNewRequest) {
-      await onNewRequest(email).catch((err: unknown) =>
-        console.error("[auth] access request notification failed:", err),
-      );
-    }
-    return false;
+    return await isApproved(store, email);
   } catch (err) {
     console.error("[auth] access check failed:", err);
     return false;
   }
+}
+
+/**
+ * The "request access" button: put the address on the pending list and, the
+ * first time it lands there, call `notify` (which emails the admin). A failed
+ * email never loses the request. Returns whether this press added it.
+ */
+export async function requestAccess(
+  store: AccessStore,
+  raw: unknown,
+  notify?: (email: string) => Promise<void>,
+): Promise<"added" | "already" | "invalid"> {
+  const email = normalizeGmail(raw);
+  if (!email) return "invalid";
+  if (await isApproved(store, email)) return "already";
+  const added = await store.sadd(PENDING_KEY, email);
+  if (added !== 1) return "already";
+  if (notify) {
+    await notify(email).catch((err: unknown) =>
+      console.error("[auth] access request notification failed:", err),
+    );
+  }
+  return "added";
 }
 
 /**
