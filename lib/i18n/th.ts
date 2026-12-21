@@ -465,7 +465,7 @@ function translateOne(key: string): string | null {
     const m = p.from.exec(key);
     if (m) {
       return p.to.replace(/\$(\d)/g, (_, i: string) => {
-        const v = m[Number(i)] ?? "";
+        const v = m[Number(i)];
         return SUBJECT[v] ?? v;
       });
     }
