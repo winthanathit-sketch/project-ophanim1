@@ -19,9 +19,8 @@ export default function AuthErrorPage() {
           Not authorized
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          Only approved Gmail accounts can sign in here. If you used a Gmail
-          account, an access request has been emailed to the admin. Sign in
-          again once it has been approved.
+          Only Gmail accounts can sign in here. Sign in with a Gmail account
+          to request access from the admin.
         </p>
         <Button
           variant="outline"

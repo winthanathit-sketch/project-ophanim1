@@ -159,7 +159,7 @@ accepts what the route would refuse.
   accounts. `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, and
   `ADMIN_EMAIL` are required; see `.env.example`. The admin always gets in;
   any other verified Gmail account must be approved by the admin at `/admin`
-  (refused accounts land there as pending requests). Approvals live in Redis
+  (a refused Gmail sign-in lands on `/request-access`, whose button files a pending request and emails the admin). Approvals live in Redis
   (`auth:approved` / `auth:pending`), so without Redis only the admin can sign
   in. Every path fails closed. The gate is `proxy.ts` (Next 16's rename of
   `middleware.ts`), the config is `auth.ts`, and the decisions are in

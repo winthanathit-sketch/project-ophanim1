@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
-import { adminEmail, canSignIn, recheckToken } from "@/lib/auth-access";
-import { sendAccessRequestEmail } from "@/lib/access-mail";
+import { requestToken } from "@/lib/access-token";
+import { adminEmail, canSignIn, recheckToken, verifiedGmail } from "@/lib/auth-access";
 import { authSecret } from "@/lib/auth-secret";
 import { getRedis } from "@/lib/ti/cache";
 
@@ -28,11 +28,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     // Who may sign in at all. Returning false sends the visitor to
     // `pages.error`, which is the page that explains the refusal in words.
-    signIn({ profile }) {
+    // A refused but verified Gmail account goes to the request-access page,
+    // carrying a signed token for its address, where a button asks the admin.
+    async signIn({ profile }) {
       const admin = adminEmail();
-      return canSignIn(profile, admin, getRedis(), (email) =>
-        admin ? sendAccessRequestEmail(email, admin) : Promise.resolve(),
-      );
+      if (await canSignIn(profile, admin, getRedis())) return true;
+      const email = verifiedGmail(profile);
+      const secret = authSecret();
+      if (!email || !admin || !secret) return false;
+      return `/request-access?t=${requestToken(email, secret)}`;
     },
 
     // On sign-in, stamp the check time. Afterwards, re-check approval every few

@@ -11,6 +11,7 @@ import {
   normalizeGmail,
   recheckToken,
   rejectEmail,
+  requestAccess,
   revokeEmail,
   verifiedGmail,
   type AccessStore,
@@ -103,24 +104,10 @@ describe("canSignIn", () => {
     expect(await canSignIn(gmail("a@gmail.com"), ADMIN, store)).toBe(true);
   });
 
-  it("refuses an unapproved Gmail account and puts it on pending", async () => {
+  it("refuses an unapproved Gmail account without recording anything", async () => {
     const store = fakeStore();
     expect(await canSignIn(gmail("a@gmail.com"), ADMIN, store)).toBe(false);
-    expect([...store.sets.get(PENDING_KEY)!]).toEqual(["a@gmail.com"]);
-  });
-
-  it("notifies once per new request and ignores notification failures", async () => {
-    const store = fakeStore();
-    const notify = vi.fn().mockResolvedValue(undefined);
-    await canSignIn(gmail("a@gmail.com"), ADMIN, store, notify);
-    await canSignIn(gmail("a@gmail.com"), ADMIN, store, notify);
-    expect(notify).toHaveBeenCalledTimes(1);
-    expect(notify).toHaveBeenCalledWith("a@gmail.com");
-
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const failing = vi.fn().mockRejectedValue(new Error("smtp down"));
-    expect(await canSignIn(gmail("b@gmail.com"), ADMIN, store, failing)).toBe(false);
-    expect([...store.sets.get(PENDING_KEY)!].sort()).toEqual(["a@gmail.com", "b@gmail.com"]);
+    expect(store.sets.get(PENDING_KEY)).toBeUndefined();
   });
 
   it("refuses non-admins when Redis is missing or failing", async () => {
@@ -173,12 +160,40 @@ describe("recheckToken", () => {
   });
 });
 
+describe("requestAccess", () => {
+  it("files a request once, notifying only the first time", async () => {
+    const store = fakeStore();
+    const notify = vi.fn().mockResolvedValue(undefined);
+    expect(await requestAccess(store, "A@gmail.com", notify)).toBe("added");
+    expect(await requestAccess(store, "a@gmail.com", notify)).toBe("already");
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith("a@gmail.com");
+    expect([...store.sets.get(PENDING_KEY)!]).toEqual(["a@gmail.com"]);
+  });
+
+  it("keeps the request when the email fails, and works without a notifier", async () => {
+    const store = fakeStore();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const failing = vi.fn().mockRejectedValue(new Error("smtp down"));
+    expect(await requestAccess(store, "b@gmail.com", failing)).toBe("added");
+    expect(await requestAccess(store, "c@gmail.com")).toBe("added");
+    expect([...store.sets.get(PENDING_KEY)!].sort()).toEqual(["b@gmail.com", "c@gmail.com"]);
+  });
+
+  it("skips invalid and already-approved addresses", async () => {
+    const store = fakeStore();
+    expect(await requestAccess(store, "a@work.com")).toBe("invalid");
+    await approveEmail(store, "a@gmail.com");
+    expect(await requestAccess(store, "a@gmail.com")).toBe("already");
+  });
+});
+
 describe("admin list management", () => {
   it("approves, rejects, revokes and lists", async () => {
     const store = fakeStore();
-    await canSignIn(gmail("b@gmail.com"), ADMIN, store);
-    await canSignIn(gmail("a@gmail.com"), ADMIN, store);
-    await canSignIn(gmail("c@gmail.com"), ADMIN, store);
+    await requestAccess(store, "b@gmail.com");
+    await requestAccess(store, "a@gmail.com");
+    await requestAccess(store, "c@gmail.com");
 
     expect(await approveEmail(store, "B@gmail.com")).toBe(true);
     await rejectEmail(store, "c@gmail.com");
