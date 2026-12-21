@@ -48,7 +48,10 @@ function handleHomeClick(e: React.MouseEvent<HTMLAnchorElement>) {
  * (which is a server component) renders it and passes it through. It is absent
  * when signed out.
  */
-export function Banner({ signOut }: Readonly<{ signOut?: React.ReactNode }>) {
+export function Banner({
+  signOut,
+  lang,
+}: Readonly<{ signOut?: React.ReactNode; lang?: React.ReactNode }>) {
   return (
     <header className="relative border-b border-border bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:py-4">
@@ -72,6 +75,7 @@ export function Banner({ signOut }: Readonly<{ signOut?: React.ReactNode }>) {
           {/* Which reading is on screen, next to how the page is shown. Absent
               on the home page, where there is no indicator to read either way. */}
           <ModeSwitch />
+          {lang}
           <ThemeToggle />
           {signOut}
         </div>
