@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { adminEmail, isAdmin, listAccess } from "@/lib/auth-access";
+import { adminEmail, isAdmin, listAccess, listAudit } from "@/lib/auth-access";
 import { getRedis } from "@/lib/ti/cache";
 import { approveAction, rejectAction, revokeAction } from "./actions";
 
@@ -21,6 +21,7 @@ export default async function AdminPage() {
 
   const store = getRedis();
   const access = store ? await listAccess(store) : null;
+  const audit = store ? await listAudit(store) : [];
 
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-12">
@@ -67,6 +68,23 @@ export default async function AdminPage() {
               </Row>
             ))}
           </Section>
+
+          <section className="mt-10">
+            <h2 className="text-sm font-medium">Recent activity</h2>
+            {audit.length === 0 ? (
+              <p className="mt-3 text-sm text-muted-foreground">Nothing yet.</p>
+            ) : (
+              <ul className="mt-3 divide-y divide-border rounded-md border border-border font-mono text-xs">
+                {audit.map((a) => (
+                  <li key={`${a.at}-${a.email}-${a.action}`} className="flex flex-wrap gap-x-3 px-3 py-2">
+                    <span className="text-muted-foreground">{a.at.slice(0, 16).replace("T", " ")}</span>
+                    <span className="uppercase">{a.action}</span>
+                    <span className="break-all">{a.email}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </>
       ) : (
         <p className="mt-6 text-sm text-muted-foreground">

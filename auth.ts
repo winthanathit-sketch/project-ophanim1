@@ -20,7 +20,9 @@ import { getRedis } from "@/lib/ti/cache";
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: authSecret(),
   providers: [Google],
-  session: { strategy: "jwt" },
+  // Short sessions: a stolen cookie is good for hours, not the default 30 days.
+  // Active users are re-issued a fresh cookie every 30 minutes.
+  session: { strategy: "jwt", maxAge: 12 * 60 * 60, updateAge: 30 * 60 },
   pages: {
     signIn: "/sign-in",
     error: "/auth-error",

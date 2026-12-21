@@ -8,6 +8,8 @@ import {
   canSignIn,
   isAdmin,
   listAccess,
+  listAudit,
+  logAudit,
   normalizeGmail,
   recheckToken,
   rejectEmail,
@@ -212,5 +214,50 @@ describe("admin list management", () => {
     await revokeEmail(store, "nope");
     await rejectEmail(store, "nope");
     expect(store.sets.size).toBe(0);
+  });
+});
+
+describe("audit log", () => {
+  function auditStore() {
+    let list: unknown[] = [];
+    return {
+      get list() {
+        return list;
+      },
+      lpush: async (_k: string, v: string) => {
+        list.unshift(v);
+      },
+      ltrim: async (_k: string, a: number, b: number) => {
+        list = list.slice(a, b + 1);
+      },
+      lrange: async (_k: string, a: number, b: number) => list.slice(a, b + 1),
+    };
+  }
+  const entry = (email: string) =>
+    ({ at: "2026-12-21T00:00:00Z", by: ADMIN, action: "approve", email }) as const;
+
+  it("writes newest first, trims to 200, and reads back", async () => {
+    const s = auditStore();
+    for (let i = 0; i < 205; i++) await logAudit(s, entry(`u${i}@gmail.com`));
+    expect(s.list).toHaveLength(200);
+    const rows = await listAudit(s, 2);
+    expect(rows.map((r) => r.email)).toEqual(["u204@gmail.com", "u203@gmail.com"]);
+    expect(await listAudit(s)).toHaveLength(20);
+  });
+
+  it("skips garbage rows and accepts already-parsed ones", async () => {
+    const s = auditStore();
+    s.list.push("not json", { ...entry("p@gmail.com") }, { nope: 1 });
+    expect((await listAudit(s)).map((r) => r.email)).toEqual(["p@gmail.com"]);
+  });
+
+  it("never throws when Redis fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fail = async () => {
+      throw new Error("down");
+    };
+    const broken = { lpush: fail, ltrim: fail, lrange: fail };
+    await expect(logAudit(broken, entry("a@gmail.com"))).resolves.toBeUndefined();
+    expect(await listAudit(broken)).toEqual([]);
   });
 });
