@@ -12,4 +12,4 @@ import { Barlow_Condensed } from "next/font/google";
  * makes no request to anyone else, and it is loaded here rather than in the
  * layout so only the pages that draw a mark pay for it.
  */
-export const markFace = Barlow_Condensed({ weight: "700", subsets: ["latin"], display: "swap" });
+export const markFace = Barlow_Condensed({ weight: "700", subsets: ["latin"], display: "swap", fallback: ["IBM Plex Sans Thai", "system-ui", "sans-serif"] });

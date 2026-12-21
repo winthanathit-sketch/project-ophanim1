@@ -170,3 +170,50 @@ export async function listAccess(
   ]);
   return { approved: [...approved].sort(), pending: [...pending].sort() };
 }
+
+/** The slice of the Redis client the admin audit log uses. */
+export interface AuditStore {
+  lpush(key: string, value: string): Promise<unknown>;
+  ltrim(key: string, start: number, stop: number): Promise<unknown>;
+  lrange(key: string, start: number, stop: number): Promise<unknown[]>;
+}
+
+export const AUDIT_KEY = "auth:audit";
+const AUDIT_MAX = 200;
+
+export interface AuditEntry {
+  at: string;
+  by: string;
+  action: "approve" | "reject" | "revoke" | "request";
+  email: string;
+}
+
+/** Record who changed access, to whom and when; keeps the newest 200. */
+export async function logAudit(store: AuditStore, entry: AuditEntry): Promise<void> {
+  try {
+    await store.lpush(AUDIT_KEY, JSON.stringify(entry));
+    await store.ltrim(AUDIT_KEY, 0, AUDIT_MAX - 1);
+  } catch (err) {
+    console.error("[auth] audit log write failed:", err);
+  }
+}
+
+export async function listAudit(store: AuditStore, limit = 20): Promise<AuditEntry[]> {
+  try {
+    const rows = await store.lrange(AUDIT_KEY, 0, limit - 1);
+    return rows
+      .map((r) => (typeof r === "string" ? safeParse(r) : (r as AuditEntry)))
+      .filter((r): r is AuditEntry => !!r && typeof r.email === "string");
+  } catch (err) {
+    console.error("[auth] audit log read failed:", err);
+    return [];
+  }
+}
+
+function safeParse(s: string): AuditEntry | null {
+  try {
+    return JSON.parse(s) as AuditEntry;
+  } catch {
+    return null;
+  }
+}

@@ -67,6 +67,17 @@ describe("peeringDbSource", () => {
   });
 });
 
+describe("peeringDbSource 404", () => {
+  beforeEach(() => vi.restoreAllMocks());
+  it("treats a 404 as not registered, not an error", async () => {
+    const getJson = vi.spyOn(http, "getJson");
+    getJson.mockResolvedValueOnce({ ok: true, status: 200, data: { data: { asns: ["216014"] } }, text: "" } as never);
+    getJson.mockResolvedValueOnce({ ok: false, status: 404, data: undefined, text: "" } as never);
+    const f = await peeringDbSource.check("193.47.62.149", AbortSignal.timeout(1000));
+    expect(f).toEqual({ status: "ok", summary: "Not registered in PeeringDB" });
+  });
+});
+
 describe("peeringDbSource edge paths", () => {
   beforeEach(() => vi.restoreAllMocks());
   const ok = (data: unknown, status = 200) =>

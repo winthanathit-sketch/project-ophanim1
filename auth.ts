@@ -1,12 +1,16 @@
 import NextAuth from "next-auth";
+import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
+import { ADMIN_PROVIDER, adminPassword, authorizeAdmin, clientIp } from "@/lib/admin-password";
 import { requestToken } from "@/lib/access-token";
 import { adminEmail, canSignIn, recheckToken, verifiedGmail } from "@/lib/auth-access";
 import { authSecret } from "@/lib/auth-secret";
 import { getRedis } from "@/lib/ti/cache";
 
 /**
- * One provider (Google), Gmail accounts only, no database. Who may sign in is
+ * Google (Gmail accounts only) plus the admin's password sign-in, no database.
+ * The password is ADMIN_PASSWORD in the environment (lib/admin-password.ts);
+ * signing in with it is signing in as ADMIN_EMAIL. Who may sign in is
  * decided in lib/auth-access.ts: the ADMIN_EMAIL account, plus any Gmail
  * account the admin has approved at /admin.
  *
@@ -19,8 +23,25 @@ import { getRedis } from "@/lib/ti/cache";
  */
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: authSecret(),
-  providers: [Google],
-  session: { strategy: "jwt" },
+  providers: [
+    Google,
+    Credentials({
+      id: ADMIN_PROVIDER,
+      name: "Admin password",
+      credentials: { password: { label: "Password", type: "password" } },
+      authorize: (credentials, request) =>
+        authorizeAdmin(
+          credentials?.password,
+          clientIp(request?.headers),
+          adminEmail(),
+          adminPassword(),
+          getRedis(),
+        ),
+    }),
+  ],
+  // Short sessions: a stolen cookie is good for hours, not the default 30 days.
+  // Active users are re-issued a fresh cookie every 30 minutes.
+  session: { strategy: "jwt", maxAge: 12 * 60 * 60, updateAge: 30 * 60 },
   pages: {
     signIn: "/sign-in",
     error: "/auth-error",
@@ -30,7 +51,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     // `pages.error`, which is the page that explains the refusal in words.
     // A refused but verified Gmail account goes to the request-access page,
     // carrying a signed token for its address, where a button asks the admin.
-    async signIn({ profile }) {
+    async signIn({ account, profile }) {
+      // authorize() has already checked the password and the rate limits.
+      if (account?.provider === ADMIN_PROVIDER) return true;
       const admin = adminEmail();
       if (await canSignIn(profile, admin, getRedis())) return true;
       const email = verifiedGmail(profile);
@@ -41,8 +64,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
     // On sign-in, stamp the check time. Afterwards, re-check approval every few
     // minutes so a revoked account is signed out; returning null ends it.
-    jwt({ token, profile }) {
+    // A password session also ends once ADMIN_PASSWORD is removed.
+    jwt({ token, profile, account }) {
+      if (account?.provider === ADMIN_PROVIDER) {
+        return { ...token, via: ADMIN_PROVIDER, checkedAt: Date.now() };
+      }
       if (profile) return { ...token, checkedAt: Date.now() };
+      if (token.via === ADMIN_PROVIDER && !adminPassword()) return null;
       return recheckToken(token, Date.now(), adminEmail(), getRedis());
     },
 

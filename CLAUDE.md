@@ -155,7 +155,7 @@ accepts what the route would refuse.
   `.env.local` taking priority). `.env*` files are gitignored; never commit keys.
   The cache reads either `UPSTASH_REDIS_REST_*` or the `KV_REST_API_*` names that
   Vercel's Upstash integration injects.
-- **Auth**: the whole app sits behind a Google sign-in limited to Gmail
+- **Auth**: the whole app sits behind a Google sign-in limited to Gmail (plus an optional admin password, `ADMIN_PASSWORD`, see `lib/admin-password.ts`; it signs in as `ADMIN_EMAIL`, rate-limited per address and overall)
   accounts. `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, and
   `ADMIN_EMAIL` are required; see `.env.example`. The admin always gets in;
   any other verified Gmail account must be approved by the admin at `/admin`

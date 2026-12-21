@@ -78,6 +78,8 @@ export const peeringDbSource: TiSource = {
       if (status === 429) {
         return { status: "rate_limited", summary: "PeeringDB rate limit exceeded" };
       }
+      // A network PeeringDB has never heard of can come back as 404.
+      if (status === 404) return { status: "ok", summary: "Not registered in PeeringDB" };
       if (!ok || !data) return { status: "error", error: `HTTP ${status}` };
 
       const rec = data.data?.[0];

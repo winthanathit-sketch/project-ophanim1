@@ -12,7 +12,7 @@
        (IPs, hashes, scores, timings). The --heading / --hand aliases
        resolve to the same sans so the many existing `font-heading` /
        `font-hand` usages need no per-component edits. */
-    --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui,
+    --font-sans: var(--font-plex-sans), var(--font-thai), ui-sans-serif, system-ui,
         -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code",
         Menlo, Consolas, monospace;
@@ -145,6 +145,18 @@
     }
     body {
         @apply bg-background text-foreground;
+    }
+    /* TH view: hold the first paint until the translator has run, so English
+       does not flash; the animation reveals it anyway if script never runs. */
+    html[data-i18n="pending"] body {
+        visibility: hidden;
+        animation: i18n-reveal 0s linear 1.2s forwards;
+    }
+    /* Thai has stacked vowels and tone marks above and below the line, so the
+       tight leading the condensed marks use would make lines collide. */
+    html[lang="th"] [class*="leading-[0.8"],
+    html[lang="th"] [class*="leading-[0.9"] {
+        line-height: 1.12 !important;
     }
     ::selection {
         background: color-mix(in oklch, var(--brand) 35%, transparent);
@@ -308,5 +320,11 @@
     }
     .track-mark-in {
         transition: none;
+    }
+}
+
+@keyframes i18n-reveal {
+    to {
+        visibility: visible;
     }
 }

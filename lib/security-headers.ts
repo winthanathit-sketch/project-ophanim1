@@ -37,6 +37,8 @@ export function securityHeaders(dev = false): { key: string; value: string }[] {
       value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
     },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+    { key: "Cross-Origin-Resource-Policy", value: "same-site" },
+    { key: "Origin-Agent-Cluster", value: "?1" },
     { key: "X-DNS-Prefetch-Control", value: "off" },
   ];
 }

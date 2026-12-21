@@ -22,6 +22,17 @@ export async function GET(request: NextRequest) {
   if (!isAdmin(session?.user?.email, adminEmail())) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  const [{ overLimit }, { getRedis }] = await Promise.all([
+    import("@/lib/rate-limit"),
+    import("@/lib/ti/cache"),
+  ]);
+  const { limited, retryAfter } = await overLimit(getRedis(), `verify:${session?.user?.email}`, 30);
+  if (limited) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } },
+    );
+  }
 
   const ioc = refangIOC(request.nextUrl.searchParams.get("ioc") ?? "");
   const kind = detectIOC(ioc);

@@ -20,5 +20,6 @@ describe("security headers", () => {
     expect(h["Strict-Transport-Security"]).toMatch(/max-age=\d+/);
     expect(h["X-Content-Type-Options"]).toBe("nosniff");
     expect(h["X-Frame-Options"]).toBe("DENY");
+    expect(h["Cross-Origin-Resource-Policy"]).toBe("same-site");
   });
 });
