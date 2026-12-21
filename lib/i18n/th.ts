@@ -351,6 +351,11 @@ export const TH: Record<string, string> = {
   "To have your email removed, ask the admin to revoke or reject it.":
     "หากต้องการให้ลบอีเมล ให้แอดมินถอนสิทธิ์หรือปฏิเสธคำขอ",
   // admin
+  "Admin sign-in": "แอดมินเข้าสู่ระบบ",
+  "Admin password": "รหัสผ่านแอดมิน",
+  "Sign in as admin": "เข้าสู่ระบบแบบแอดมิน",
+  "Wrong password, or too many tries. Wait a minute and try again.":
+    "รหัสผ่านไม่ถูกต้อง หรือลองหลายครั้งเกินไป รอ 1 นาทีแล้วลองใหม่",
   Access: "สิทธิ์การใช้งาน",
   "Access request": "คำขอเข้าใช้งาน",
   Approve: "อนุมัติ",
