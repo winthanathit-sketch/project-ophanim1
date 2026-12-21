@@ -78,6 +78,8 @@ describe("makeMnemonicPassiveDnsSource", () => {
     expect((await source.check("a.example", signal)).summary).toBe("No passive-DNS records");
     reply(null, 429);
     expect((await source.check("a.example", signal)).status).toBe("rate_limited");
+    reply(null, 402);
+    expect((await source.check("a.example", signal)).status).toBe("rate_limited");
     reply(null, 500);
     expect((await source.check("a.example", signal)).error).toBe("HTTP 500");
     vi.mocked(getJson).mockRejectedValue(new DOMException("t", "TimeoutError"));

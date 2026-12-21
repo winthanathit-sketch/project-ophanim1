@@ -89,8 +89,9 @@ export function makeMnemonicPassiveDnsSource(opts: {
           signal,
           { Accept: "application/json" },
         );
-        if (status === 429) {
-          return { status: "rate_limited", error: "mnemonic rate limit" };
+        // 402 is mnemonic's "daily anonymous quota used up", not a fault.
+        if (status === 429 || status === 402) {
+          return { status: "rate_limited", error: "mnemonic daily quota used up" };
         }
         if (!ok || !data) {
           return { status: "error", error: `HTTP ${status}` };
