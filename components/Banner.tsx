@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ModeSwitch } from "@/components/ModeSwitch";
+import { NoteLink } from "@/components/NoteLink";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { iocFromPath } from "@/lib/ioc";
 import { Logo } from "@/components/Logo";
@@ -75,6 +76,7 @@ export function Banner({
           {/* Which reading is on screen, next to how the page is shown. Absent
               on the home page, where there is no indicator to read either way. */}
           <ModeSwitch />
+          <NoteLink />
           {lang}
           <ThemeToggle />
           {signOut}
