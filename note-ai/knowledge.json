@@ -485,7 +485,8 @@
         "union+select",
         "' or 1=1",
         "or '1'='1",
-        "attack= + sql.injection"
+        "attack= + sql.injection",
+        "threatid= + sql.injection"
       ],
       "analysis": {
         "th": "คำขอมีคำสั่ง SQL แทรกอยู่ เพื่ออ่านหรือแก้ฐานข้อมูลผ่านเว็บ",
