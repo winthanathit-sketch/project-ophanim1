@@ -562,6 +562,23 @@
           "c2"
         ]
       }
+    },
+    {
+      "id": "fortigate-sqli-signature-blocked",
+      "log": [
+        "date=2026-12-23 time=08:15:02 devname=FGT-EDGE type=utm subtype=ips eventtype=signature severity=high srcip=198.51.100.44 dstip=10.20.0.12 service=HTTPS attack=\"SQL.Injection\" action=blocked policyid=12"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "sql-injection"
+        ],
+        "contains": [
+          "198[.]51[.]100[.]44",
+          "T1190"
+        ]
+      }
     }
   ]
 }
