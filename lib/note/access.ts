@@ -1,0 +1,43 @@
+/**
+ * Who is calling a note route: the shared session check first, then the
+ * person's address and whether they are the admin. `next dev` skips sign-in
+ * everywhere else in the app, so here it counts as the admin.
+ */
+import { adminEmail, isAdmin } from "@/lib/auth-access";
+import { requireSession } from "@/lib/require-session";
+
+export interface Caller {
+  email: string;
+  admin: boolean;
+}
+
+export async function noteCaller(): Promise<Caller | Response> {
+  const refused = await requireSession();
+  if (refused) return refused;
+  if (process.env.NODE_ENV === "development") return { email: "dev@localhost", admin: true };
+  const { auth } = await import("@/auth");
+  const email = (await auth())?.user?.email;
+  if (!email) return Response.json({ error: "unauthorized" }, { status: 401 });
+  return { email, admin: isAdmin(email, adminEmail()) };
+}
+
+export function refuse(error: string, status: number): Response {
+  return Response.json({ error }, { status });
+}
+
+/** The JSON body as an object, or null. */
+export async function readBody(request: Request): Promise<Record<string, unknown> | null> {
+  try {
+    const body: unknown = await request.json();
+    return typeof body === "object" && body !== null ? (body as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A trimmed string no longer than `max`, or null when it is not one. */
+export function textField(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  return text.length <= max ? text : null;
+}

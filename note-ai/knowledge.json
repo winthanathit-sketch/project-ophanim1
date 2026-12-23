@@ -1,0 +1,1142 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "brute-force",
+      "name": {
+        "th": "เดารหัสผ่าน (Brute force)",
+        "en": "Password brute force"
+      },
+      "severity": "High",
+      "attempt": true,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1110",
+          "name": "Brute Force"
+        }
+      ],
+      "find": [
+        "brute force",
+        "brute-force",
+        "bruteforce",
+        "password guessing",
+        "multiple failed logins",
+        "multiple failed logon",
+        "เดารหัส"
+      ],
+      "analysis": {
+        "th": "มีการลองรหัสผ่านซ้ำกับบัญชีเดิมในรูปแบบที่ตรงกับการเดารหัสผ่าน",
+        "en": "Repeated password attempts against the same account match password guessing"
+      },
+      "steps": [
+        {
+          "th": "บล็อก IP ต้นทางที่ไฟร์วอลล์หรือ VPN gateway",
+          "en": "Block the source IP at the firewall or VPN gateway"
+        },
+        {
+          "th": "เปิด MFA และตั้งการล็อกบัญชีเมื่อใส่รหัสผิดซ้ำ",
+          "en": "Enforce MFA and lock accounts after repeated failures"
+        },
+        {
+          "th": "ค้น IP ต้นทางเดียวกันกับบัญชีและระบบอื่น",
+          "en": "Search for the same source IP against other accounts and systems"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "บัญชีอื่นถูกลองจากต้นทางเดียวกันหรือไม่",
+          "en": "Whether other accounts were tried from the same source"
+        }
+      ]
+    },
+    {
+      "id": "password-spray",
+      "name": {
+        "th": "ลองรหัสเดียวกับหลายบัญชี (Password spraying)",
+        "en": "Password spraying"
+      },
+      "severity": "High",
+      "attempt": true,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1110.003",
+          "name": "Password Spraying"
+        }
+      ],
+      "find": [
+        "password spray",
+        "password spraying"
+      ],
+      "analysis": {
+        "th": "ต้นทางเดียวลองล็อกอินหลายบัญชี บัญชีละไม่กี่ครั้ง ซึ่งตรงกับ password spraying",
+        "en": "One source tried many accounts a few times each, which matches password spraying"
+      },
+      "steps": [
+        {
+          "th": "บล็อก IP ต้นทางและตรวจทุกบัญชีที่ถูกลอง",
+          "en": "Block the source IP and review every account it tried"
+        },
+        {
+          "th": "บังคับเปลี่ยนรหัสผ่านที่คาดเดาง่ายและเปิด MFA",
+          "en": "Reset weak passwords and enforce MFA"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "มีบัญชีใดล็อกอินสำเร็จหลังถูกลองหรือไม่",
+          "en": "Whether any targeted account logged in successfully afterwards"
+        }
+      ]
+    },
+    {
+      "id": "account-compromise",
+      "name": {
+        "th": "บัญชีน่าจะถูกยึด",
+        "en": "Likely account compromise"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": true,
+      "techniques": [
+        {
+          "id": "T1078",
+          "name": "Valid Accounts"
+        }
+      ],
+      "find": [
+        "account compromise",
+        "account takeover",
+        "compromised account",
+        "บัญชีถูกยึด"
+      ],
+      "analysis": {
+        "th": "มีการล็อกอินสำเร็จหลังล้มเหลวหลายครั้งจากต้นทางเดียวกัน บัญชีจึงน่าจะถูกใช้โดยผู้อื่น",
+        "en": "A login succeeded after repeated failures from the same source, so someone else is likely using the account"
+      },
+      "steps": [
+        {
+          "th": "ปิดบัญชีชั่วคราว ตัด session ทั้งหมด และรีเซ็ตรหัสผ่าน",
+          "en": "Disable the account, end all sessions and reset the password"
+        },
+        {
+          "th": "ยืนยันกับเจ้าของบัญชีว่าเป็นผู้ล็อกอินหรือไม่",
+          "en": "Confirm with the account owner whether they logged in"
+        },
+        {
+          "th": "ตรวจทุกกิจกรรมของบัญชีหลังล็อกอินสำเร็จ",
+          "en": "Review all activity by the account after the successful login"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ผู้โจมตีทำอะไรหลังล็อกอินสำเร็จ",
+          "en": "What the attacker did after logging in"
+        }
+      ]
+    },
+    {
+      "id": "impossible-travel",
+      "name": {
+        "th": "ล็อกอินจากที่ที่เป็นไปไม่ได้",
+        "en": "Impossible travel login"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1078",
+          "name": "Valid Accounts"
+        }
+      ],
+      "find": [
+        "impossible travel",
+        "atypical travel",
+        "unfamiliar location",
+        "unusual location login"
+      ],
+      "analysis": {
+        "th": "บัญชีเดียวถูกใช้จากสองที่ในเวลาที่เดินทางไม่ทัน อาจเป็นบัญชีถูกยึด หรือเกิดจาก VPN และ proxy",
+        "en": "One account was used from two places too far apart for the time between, which may be a stolen account, a VPN or a proxy"
+      },
+      "steps": [
+        {
+          "th": "ถามเจ้าของบัญชีเรื่องการเดินทางและการใช้ VPN",
+          "en": "Ask the account owner about travel and VPN use"
+        },
+        {
+          "th": "ตัด session และรีเซ็ตรหัสผ่านถ้ายืนยันไม่ได้",
+          "en": "End sessions and reset the password if it cannot be confirmed"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ผู้ใช้ใช้ VPN หรือ proxy ในเวลานั้นหรือไม่",
+          "en": "Whether the user was on a VPN or proxy at the time"
+        }
+      ]
+    },
+    {
+      "id": "mfa-fatigue",
+      "name": {
+        "th": "ส่งคำขอ MFA รัว ๆ (MFA fatigue)",
+        "en": "MFA fatigue"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1621",
+          "name": "Multi-Factor Authentication Request Generation"
+        }
+      ],
+      "find": [
+        "mfa fatigue",
+        "mfa bombing",
+        "push bombing",
+        "multiple mfa requests",
+        "multiple mfa push"
+      ],
+      "analysis": {
+        "th": "มีคำขอ MFA จำนวนมากในเวลาสั้น ผู้โจมตีน่าจะมีรหัสผ่านแล้วและรอให้ผู้ใช้กดอนุมัติ",
+        "en": "Many MFA requests in a short time suggest the attacker already has the password and is waiting for the user to approve"
+      },
+      "steps": [
+        {
+          "th": "รีเซ็ตรหัสผ่านทันที เพราะรหัสน่าจะรั่วแล้ว",
+          "en": "Reset the password now, because it has probably leaked"
+        },
+        {
+          "th": "เปลี่ยน MFA เป็นแบบจับคู่ตัวเลขหรือ FIDO2",
+          "en": "Move MFA to number matching or FIDO2"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ผู้ใช้กดอนุมัติคำขอใดไปหรือไม่",
+          "en": "Whether the user approved any request"
+        }
+      ]
+    },
+    {
+      "id": "phishing",
+      "name": {
+        "th": "อีเมลหลอกลวง (Phishing)",
+        "en": "Phishing email"
+      },
+      "severity": "Medium",
+      "attempt": true,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1566",
+          "name": "Phishing"
+        }
+      ],
+      "find": [
+        "phishing",
+        "spearphishing",
+        "credential harvesting",
+        "malicious email",
+        "อีเมลหลอกลวง",
+        "ฟิชชิ่ง"
+      ],
+      "analysis": {
+        "th": "พบอีเมลหรือลิงก์ที่มุ่งหลอกเอาข้อมูลหรือให้เปิดไฟล์อันตราย",
+        "en": "An email or link aims to steal credentials or get a malicious file opened"
+      },
+      "steps": [
+        {
+          "th": "ลบอีเมลฉบับเดียวกันจากทุกกล่องจดหมาย",
+          "en": "Remove the same email from every mailbox"
+        },
+        {
+          "th": "บล็อกผู้ส่ง โดเมน และ URL",
+          "en": "Block the sender, domain and URL"
+        },
+        {
+          "th": "หาว่าใครคลิกหรือกรอกข้อมูล แล้วรีเซ็ตรหัสผ่านคนนั้น",
+          "en": "Find who clicked or entered data, and reset their passwords"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "มีผู้รับกี่คน และมีใครคลิกหรือกรอกข้อมูลหรือไม่",
+          "en": "How many people received it, and whether anyone clicked or entered data"
+        }
+      ]
+    },
+    {
+      "id": "malware",
+      "name": {
+        "th": "พบมัลแวร์",
+        "en": "Malware detection"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1204",
+          "name": "User Execution"
+        }
+      ],
+      "find": [
+        "malware",
+        "trojan",
+        "infostealer",
+        "virus detected",
+        "ransom.win32",
+        "backdoor",
+        "มัลแวร์",
+        "ไวรัส"
+      ],
+      "analysis": {
+        "th": "ระบบป้องกันพบไฟล์ที่ระบุว่าเป็นมัลแวร์ ต้องดูว่าถูกกักก่อนทำงานหรือไม่",
+        "en": "Endpoint protection flagged a file as malware; what matters is whether it was contained before it ran"
+      },
+      "steps": [
+        {
+          "th": "แยกเครื่องออกจากเครือข่ายจนตรวจเสร็จ",
+          "en": "Isolate the host from the network until it is checked"
+        },
+        {
+          "th": "ค้น hash และชื่อไฟล์เดียวกันในทุกเครื่อง",
+          "en": "Search every host for the same hash and file name"
+        },
+        {
+          "th": "หาที่มาของไฟล์: อีเมล เว็บ หรือ USB",
+          "en": "Find where the file came from: email, web or USB"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ไฟล์ถูกเปิดหรือทำงานก่อนถูกกักหรือไม่",
+          "en": "Whether the file ran before it was contained"
+        }
+      ]
+    },
+    {
+      "id": "ransomware",
+      "name": {
+        "th": "แรนซัมแวร์",
+        "en": "Ransomware"
+      },
+      "severity": "Critical",
+      "attempt": false,
+      "certain": true,
+      "techniques": [
+        {
+          "id": "T1486",
+          "name": "Data Encrypted for Impact"
+        }
+      ],
+      "find": [
+        "ransomware",
+        "files encrypted",
+        "ransom note",
+        "mass file encryption",
+        "เรียกค่าไถ่",
+        "แรนซัมแวร์"
+      ],
+      "analysis": {
+        "th": "พบสัญญาณการเข้ารหัสไฟล์เพื่อเรียกค่าไถ่ ซึ่งลามได้เร็วและกระทบทั้งระบบ",
+        "en": "There are signs of files being encrypted for ransom, which can spread fast and affect every system"
+      },
+      "steps": [
+        {
+          "th": "ตัดเครื่องที่ติดออกจากเครือข่ายทันที แต่อย่าปิดเครื่อง",
+          "en": "Disconnect affected hosts now, but do not power them off"
+        },
+        {
+          "th": "ตัดการเชื่อมต่อระบบสำรองข้อมูลและตรวจว่ายังใช้ได้",
+          "en": "Take backups offline and check that they still work"
+        },
+        {
+          "th": "เริ่มแผนรับมือเหตุการณ์และแจ้งผู้บริหาร",
+          "en": "Start the incident response plan and tell management"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "มีข้อมูลถูกนำออกก่อนเข้ารหัสหรือไม่",
+          "en": "Whether data was taken before encryption"
+        },
+        {
+          "th": "จุดเริ่มต้นที่คนร้ายเข้ามา",
+          "en": "How the attacker got in"
+        }
+      ]
+    },
+    {
+      "id": "inhibit-recovery",
+      "name": {
+        "th": "ลบข้อมูลสำรอง (Shadow copy)",
+        "en": "Backup or shadow copy deletion"
+      },
+      "severity": "Critical",
+      "attempt": false,
+      "certain": true,
+      "techniques": [
+        {
+          "id": "T1490",
+          "name": "Inhibit System Recovery"
+        }
+      ],
+      "find": [
+        "vssadmin + delete",
+        "wmic + shadowcopy + delete",
+        "wbadmin + delete",
+        "bcdedit + recoveryenabled"
+      ],
+      "analysis": {
+        "th": "มีคำสั่งลบข้อมูลสำรองของ Windows ซึ่งมักเกิดก่อนแรนซัมแวร์เข้ารหัส",
+        "en": "A command deleted Windows backups, which often happens just before ransomware encrypts"
+      },
+      "steps": [
+        {
+          "th": "แยกเครื่องออกจากเครือข่ายทันที",
+          "en": "Isolate the host now"
+        },
+        {
+          "th": "ตรวจหาแรนซัมแวร์ในเครื่องอื่นที่บัญชีเดียวกันเข้าถึง",
+          "en": "Check other hosts the same account can reach for ransomware"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "บัญชีและโปรแกรมใดสั่งลบ",
+          "en": "Which account and process ran the command"
+        }
+      ]
+    },
+    {
+      "id": "port-scan",
+      "name": {
+        "th": "สแกนพอร์ต",
+        "en": "Port scan"
+      },
+      "severity": "Low",
+      "attempt": true,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1595",
+          "name": "Active Scanning"
+        },
+        {
+          "id": "T1046",
+          "name": "Network Service Discovery"
+        }
+      ],
+      "find": [
+        "port scan",
+        "portscan",
+        "port sweep",
+        "network scan",
+        "nmap",
+        "masscan",
+        "สแกนพอร์ต"
+      ],
+      "analysis": {
+        "th": "มีการไล่ตรวจพอร์ตหรือบริการ ซึ่งเป็นการหาข้อมูลก่อนโจมตี ยังไม่ใช่การเข้าระบบ",
+        "en": "Ports or services were probed. This is reconnaissance, not access"
+      },
+      "steps": [
+        {
+          "th": "ตรวจว่าต้นทางเป็นเครื่องสแกนที่ได้รับอนุญาตหรือไม่",
+          "en": "Check whether the source is an authorised scanner"
+        },
+        {
+          "th": "ปิดพอร์ตที่ไม่จำเป็นต้องเปิดออกภายนอก",
+          "en": "Close ports that need not be exposed"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "มีการเชื่อมต่อสำเร็จหลังการสแกนหรือไม่",
+          "en": "Whether any connection succeeded after the scan"
+        }
+      ]
+    },
+    {
+      "id": "sql-injection",
+      "name": {
+        "th": "แทรกคำสั่ง SQL (SQL injection)",
+        "en": "SQL injection"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
+      "find": [
+        "sql injection",
+        "sqli",
+        "sqlmap",
+        "union select",
+        "union+select",
+        "' or 1=1",
+        "or '1'='1"
+      ],
+      "analysis": {
+        "th": "คำขอมีคำสั่ง SQL แทรกอยู่ เพื่ออ่านหรือแก้ฐานข้อมูลผ่านเว็บ",
+        "en": "Requests carry injected SQL meant to read or change the database through the website"
+      },
+      "steps": [
+        {
+          "th": "บล็อกต้นทางและเปิดกฎ WAF สำหรับ SQL injection",
+          "en": "Block the source and enable WAF rules for SQL injection"
+        },
+        {
+          "th": "ตรวจ log ฐานข้อมูลในช่วงเวลาเดียวกัน",
+          "en": "Check database logs for the same period"
+        },
+        {
+          "th": "แก้โค้ดจุดที่รับค่าให้ใช้ parameterized query",
+          "en": "Fix the affected input to use parameterised queries"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "คำขอใดได้ข้อมูลกลับไปหรือไม่ ดูจากขนาดคำตอบและ log ฐานข้อมูล",
+          "en": "Whether any request returned data; check response sizes and database logs"
+        }
+      ]
+    },
+    {
+      "id": "web-exploit",
+      "name": {
+        "th": "โจมตีช่องโหว่เว็บ",
+        "en": "Web application exploit"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1190",
+          "name": "Exploit Public-Facing Application"
+        }
+      ],
+      "find": [
+        "path traversal",
+        "directory traversal",
+        "../../",
+        "remote code execution",
+        "rce attempt",
+        "log4shell",
+        "${jndi:",
+        "command injection",
+        "/etc/passwd",
+        "exploit attempt",
+        "cve-"
+      ],
+      "analysis": {
+        "th": "คำขอมีรูปแบบการโจมตีช่องโหว่ของเว็บหรือแอปพลิเคชัน",
+        "en": "Requests match exploitation of a web or application vulnerability"
+      },
+      "steps": [
+        {
+          "th": "ตรวจว่าระบบมีช่องโหว่นี้และติดตั้งแพตช์",
+          "en": "Check whether the system is vulnerable, and patch it"
+        },
+        {
+          "th": "ตรวจ process และไฟล์ใหม่บนเครื่องเว็บ",
+          "en": "Check the web server for new processes and files"
+        },
+        {
+          "th": "บล็อกต้นทางที่ WAF",
+          "en": "Block the source at the WAF"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ระบบเป้าหมายใช้เวอร์ชันที่มีช่องโหว่หรือไม่",
+          "en": "Whether the target runs a vulnerable version"
+        }
+      ]
+    },
+    {
+      "id": "web-shell",
+      "name": {
+        "th": "เว็บเชลล์",
+        "en": "Web shell"
+      },
+      "severity": "Critical",
+      "attempt": false,
+      "certain": true,
+      "techniques": [
+        {
+          "id": "T1505.003",
+          "name": "Web Shell"
+        }
+      ],
+      "find": [
+        "web shell",
+        "webshell",
+        "w3wp.exe + cmd.exe",
+        "w3wp.exe + powershell",
+        "c99.php",
+        "r57.php",
+        "china chopper",
+        "เว็บเชลล์"
+      ],
+      "analysis": {
+        "th": "พบไฟล์หรือพฤติกรรมของเว็บเชลล์ ซึ่งให้ผู้โจมตีสั่งงานเซิร์ฟเวอร์จากระยะไกล",
+        "en": "A web shell file or its behaviour was found, letting an attacker run commands on the server"
+      },
+      "steps": [
+        {
+          "th": "แยกเซิร์ฟเวอร์และเก็บหลักฐานก่อนลบไฟล์",
+          "en": "Isolate the server and preserve evidence before deleting files"
+        },
+        {
+          "th": "หาช่องทางที่ใช้อัปโหลดไฟล์และปิด",
+          "en": "Find and close the way the file was uploaded"
+        },
+        {
+          "th": "ตรวจคำสั่งที่ถูกรันผ่านเว็บเชลล์",
+          "en": "Review the commands run through the web shell"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ไฟล์ถูกวางเมื่อใดและโดยช่องทางใด",
+          "en": "When and how the file was placed"
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "name": {
+        "th": "ติดต่อเครื่องควบคุม (C2)",
+        "en": "Command and control traffic"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1071",
+          "name": "Application Layer Protocol"
+        }
+      ],
+      "find": [
+        "command and control",
+        "c2 traffic",
+        "c2 server",
+        "c2 communication",
+        "c2 callback",
+        "beacon",
+        "beaconing",
+        "cobalt strike",
+        "botnet"
+      ],
+      "analysis": {
+        "th": "เครื่องภายในติดต่อปลายทางในรูปแบบของมัลแวร์ที่รอรับคำสั่ง",
+        "en": "An internal host contacts a destination in the pattern of malware waiting for orders"
+      },
+      "steps": [
+        {
+          "th": "แยกเครื่องและหา process ที่สร้างการเชื่อมต่อ",
+          "en": "Isolate the host and find the process making the connection"
+        },
+        {
+          "th": "บล็อกปลายทางและค้นเครื่องอื่นที่ติดต่อที่เดียวกัน",
+          "en": "Block the destination and find other hosts contacting it"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "โปรแกรมใดเป็นผู้สร้างการเชื่อมต่อ",
+          "en": "Which process made the connection"
+        }
+      ]
+    },
+    {
+      "id": "dns-tunnel",
+      "name": {
+        "th": "ส่งข้อมูลผ่าน DNS (DNS tunneling)",
+        "en": "DNS tunnelling"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1071.004",
+          "name": "DNS"
+        }
+      ],
+      "find": [
+        "dns tunnel",
+        "dns tunneling",
+        "dns tunnelling",
+        "dnscat",
+        "iodine"
+      ],
+      "analysis": {
+        "th": "มีคำขอ DNS ผิดปกติ ซึ่งอาจใช้ซ่อนการส่งข้อมูลหรือรับคำสั่ง",
+        "en": "Unusual DNS queries may be hiding data transfer or commands"
+      },
+      "steps": [
+        {
+          "th": "บล็อกโดเมนปลายทางและตรวจ process ที่ส่งคำขอ",
+          "en": "Block the domain and find the process making the queries"
+        },
+        {
+          "th": "บังคับให้ใช้ DNS ขององค์กรเท่านั้น",
+          "en": "Force clients to use the organisation's DNS only"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ปริมาณข้อมูลที่ส่งออกผ่าน DNS",
+          "en": "How much data left through DNS"
+        }
+      ]
+    },
+    {
+      "id": "powershell",
+      "name": {
+        "th": "PowerShell น่าสงสัย",
+        "en": "Suspicious PowerShell"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1059.001",
+          "name": "PowerShell"
+        },
+        {
+          "id": "T1027",
+          "name": "Obfuscated Files or Information"
+        }
+      ],
+      "find": [
+        "powershell + -enc",
+        "powershell + -encodedcommand",
+        "powershell + downloadstring",
+        "powershell + frombase64string",
+        "powershell + -w hidden",
+        "powershell + iex",
+        "suspicious powershell"
+      ],
+      "analysis": {
+        "th": "PowerShell ถูกเรียกแบบซ่อนหรือเข้ารหัสคำสั่ง ซึ่งงานปกติแทบไม่ใช้ แต่บางเครื่องมือดูแลระบบก็ทำ",
+        "en": "PowerShell ran hidden or with an encoded command. Normal work rarely does this, though some admin tools do"
+      },
+      "steps": [
+        {
+          "th": "ถอดรหัสคำสั่งและดู process แม่",
+          "en": "Decode the command and check the parent process"
+        },
+        {
+          "th": "ยืนยันกับผู้ดูแลระบบว่าเป็นสคริปต์งานหรือไม่",
+          "en": "Ask the administrators whether it is a known script"
+        },
+        {
+          "th": "แยกเครื่องถ้ายืนยันไม่ได้",
+          "en": "Isolate the host if it cannot be confirmed"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "เนื้อหาของคำสั่งหลังถอดรหัส",
+          "en": "What the decoded command does"
+        }
+      ]
+    },
+    {
+      "id": "credential-dump",
+      "name": {
+        "th": "ขโมยรหัสผ่านจากหน่วยความจำ",
+        "en": "Credential dumping"
+      },
+      "severity": "Critical",
+      "attempt": false,
+      "certain": true,
+      "techniques": [
+        {
+          "id": "T1003.001",
+          "name": "LSASS Memory"
+        }
+      ],
+      "find": [
+        "mimikatz",
+        "sekurlsa",
+        "lsass + dump",
+        "lsass + procdump",
+        "lsass + comsvcs",
+        "credential dumping"
+      ],
+      "analysis": {
+        "th": "มีการอ่านหน่วยความจำ LSASS เพื่อขโมยรหัสผ่านและใช้เข้าเครื่องอื่นต่อ",
+        "en": "LSASS memory was read to steal credentials for use on other hosts"
+      },
+      "steps": [
+        {
+          "th": "แยกเครื่องและถือว่าทุกบัญชีที่เคยใช้เครื่องนี้รั่วแล้ว",
+          "en": "Isolate the host and treat every account used on it as leaked"
+        },
+        {
+          "th": "รีเซ็ตรหัสผ่านโดยเริ่มจากบัญชีผู้ดูแลโดเมน",
+          "en": "Reset passwords, starting with domain administrators"
+        },
+        {
+          "th": "ค้นการล็อกอินของบัญชีเหล่านั้นในเครื่องอื่น",
+          "en": "Search for those accounts logging in elsewhere"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "บัญชีใดมีรหัสอยู่ในหน่วยความจำของเครื่อง",
+          "en": "Which accounts had credentials in memory"
+        }
+      ]
+    },
+    {
+      "id": "lateral-movement",
+      "name": {
+        "th": "เคลื่อนที่ในเครือข่าย",
+        "en": "Lateral movement"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1021.002",
+          "name": "SMB/Windows Admin Shares"
+        }
+      ],
+      "find": [
+        "lateral movement",
+        "psexec",
+        "psexesvc",
+        "wmiexec",
+        "admin$",
+        "smbexec"
+      ],
+      "analysis": {
+        "th": "มีการใช้เครื่องหนึ่งเข้าถึงอีกเครื่องด้วยวิธีที่ผู้โจมตีใช้ขยายการควบคุม ผู้ดูแลระบบก็ใช้วิธีนี้ได้",
+        "en": "One host reached another using a method attackers use to spread. Administrators also use it"
+      },
+      "steps": [
+        {
+          "th": "ยืนยันกับผู้ดูแลระบบว่าเป็นงานปกติหรือไม่",
+          "en": "Ask the administrators whether it was planned work"
+        },
+        {
+          "th": "จำกัด SMB และ RDP ระหว่างเครื่องผู้ใช้",
+          "en": "Restrict SMB and RDP between workstations"
+        },
+        {
+          "th": "ตรวจทั้งเครื่องต้นทางและปลายทาง",
+          "en": "Check both the source and the destination hosts"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "เครื่องต้นทางถูกยึดก่อนหน้านี้หรือไม่",
+          "en": "Whether the source host was already compromised"
+        }
+      ]
+    },
+    {
+      "id": "exfiltration",
+      "name": {
+        "th": "ส่งข้อมูลออกนอกองค์กร",
+        "en": "Data exfiltration"
+      },
+      "severity": "Critical",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1567",
+          "name": "Exfiltration Over Web Service"
+        },
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        }
+      ],
+      "find": [
+        "data exfiltration",
+        "exfiltration",
+        "exfil",
+        "large upload",
+        "unusual outbound transfer",
+        "rclone",
+        "data leak",
+        "ข้อมูลรั่ว"
+      ],
+      "analysis": {
+        "th": "มีการส่งข้อมูลออกผิดปกติ ต้องยืนยันว่าเป็นข้อมูลอะไรและผู้ส่งมีสิทธิ์หรือไม่",
+        "en": "Data left the network in an unusual way. What it was, and whether the sender was allowed to, must be confirmed"
+      },
+      "steps": [
+        {
+          "th": "หยุดการส่งและบล็อกปลายทาง",
+          "en": "Stop the transfer and block the destination"
+        },
+        {
+          "th": "ระบุไฟล์และประเภทข้อมูลที่ออกไป",
+          "en": "Identify the files and the kind of data that left"
+        },
+        {
+          "th": "แจ้งผู้ดูแลข้อมูลส่วนบุคคล (DPO) ถ้ามีข้อมูลส่วนบุคคล",
+          "en": "Tell the data protection officer if personal data is involved"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ข้อมูลที่ออกไปคืออะไรและมีข้อมูลส่วนบุคคลหรือไม่",
+          "en": "What data left, and whether it includes personal data"
+        }
+      ]
+    },
+    {
+      "id": "new-admin",
+      "name": {
+        "th": "สร้างบัญชีหรือเพิ่มสิทธิ์",
+        "en": "New account or added privilege"
+      },
+      "severity": "Medium",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1136",
+          "name": "Create Account"
+        },
+        {
+          "id": "T1098",
+          "name": "Account Manipulation"
+        }
+      ],
+      "find": [
+        "eventid=4720",
+        "event id 4720",
+        "eventid=4728",
+        "event id 4728",
+        "eventid=4732",
+        "event id 4732",
+        "added to + administrators",
+        "added to + domain admins",
+        "net user + /add",
+        "net localgroup + /add",
+        "new admin account"
+      ],
+      "analysis": {
+        "th": "มีการสร้างบัญชีหรือเพิ่มเข้ากลุ่มสิทธิ์สูง ซึ่งอาจเป็นงานปกติหรือการฝังตัวของผู้โจมตี",
+        "en": "An account was created or given high privilege, which may be routine or an attacker keeping access"
+      },
+      "steps": [
+        {
+          "th": "ตรวจว่ามีใบคำขอเปลี่ยนแปลงรองรับหรือไม่",
+          "en": "Check for a matching change request"
+        },
+        {
+          "th": "ปิดบัญชีและถอนสิทธิ์ถ้าไม่มีผู้ยืนยัน",
+          "en": "Disable the account and remove the privilege if nobody confirms it"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ใครเป็นผู้สั่ง และมีใบคำขอหรือไม่",
+          "en": "Who made the change, and whether there is a request for it"
+        }
+      ]
+    },
+    {
+      "id": "persistence",
+      "name": {
+        "th": "ฝังตัวผ่าน Scheduled task หรือ Service",
+        "en": "Persistence by task or service"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1053.005",
+          "name": "Scheduled Task"
+        },
+        {
+          "id": "T1543.003",
+          "name": "Windows Service"
+        }
+      ],
+      "find": [
+        "schtasks + /create",
+        "suspicious scheduled task",
+        "sc create",
+        "sc.exe create",
+        "suspicious service"
+      ],
+      "analysis": {
+        "th": "มีการตั้งงานหรือบริการให้ทำงานเอง ซึ่งผู้โจมตีใช้เพื่อกลับเข้ามาใหม่ โปรแกรมติดตั้งทั่วไปก็ทำแบบนี้",
+        "en": "A task or service was set to run by itself. Attackers use this to stay in, and ordinary installers do it too"
+      },
+      "steps": [
+        {
+          "th": "ตรวจไฟล์ที่งานหรือบริการนั้นเรียก",
+          "en": "Check the file that the task or service runs"
+        },
+        {
+          "th": "ลบงานหรือบริการหลังเก็บหลักฐานถ้าไม่ใช่ของจริง",
+          "en": "Remove it after saving evidence if it is not legitimate"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "โปรแกรมที่ถูกตั้งให้ทำงานคืออะไร",
+          "en": "What the scheduled program is"
+        }
+      ]
+    },
+    {
+      "id": "defense-disabled",
+      "name": {
+        "th": "ปิดระบบป้องกัน",
+        "en": "Security tool disabled"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1685",
+          "name": "Disable or Modify Tools"
+        }
+      ],
+      "find": [
+        "defender + disabled",
+        "disablerealtimemonitoring",
+        "antivirus + disabled",
+        "edr + disabled",
+        "tamper protection + off",
+        "sensor + uninstalled"
+      ],
+      "analysis": {
+        "th": "ระบบป้องกันบนเครื่องถูกปิดหรือแก้ไข ทำให้มองไม่เห็นสิ่งที่เกิดหลังจากนั้น",
+        "en": "Protection on the host was turned off or changed, hiding whatever happened next"
+      },
+      "steps": [
+        {
+          "th": "เปิดระบบป้องกันกลับและเปิด tamper protection",
+          "en": "Turn protection back on and enable tamper protection"
+        },
+        {
+          "th": "ตรวจทุกอย่างที่เกิดบนเครื่องหลังถูกปิด",
+          "en": "Review everything that happened on the host afterwards"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ใครปิด และปิดด้วยเหตุผลใด",
+          "en": "Who turned it off, and why"
+        }
+      ]
+    },
+    {
+      "id": "log-cleared",
+      "name": {
+        "th": "ล้าง log",
+        "en": "Event log cleared"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1685.005",
+          "name": "Clear Windows Event Logs"
+        }
+      ],
+      "find": [
+        "eventid=1102",
+        "event id 1102",
+        "audit log was cleared",
+        "wevtutil + cl",
+        "clear-eventlog",
+        "log cleared"
+      ],
+      "analysis": {
+        "th": "log ของระบบถูกล้าง ซึ่งงานปกติแทบไม่ทำ และมักใช้ลบร่องรอย",
+        "en": "The system log was cleared. Routine work rarely does this, and it is often used to hide tracks"
+      },
+      "steps": [
+        {
+          "th": "กู้ log จาก SIEM หรือระบบเก็บ log กลาง",
+          "en": "Recover the logs from the SIEM or central log store"
+        },
+        {
+          "th": "ตรวจกิจกรรมของบัญชีที่สั่งล้างก่อนหน้านั้น",
+          "en": "Review what the account did before clearing the log"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "เหตุการณ์ใดหายไปจาก log",
+          "en": "Which events are missing"
+        }
+      ]
+    },
+    {
+      "id": "ddos",
+      "name": {
+        "th": "โจมตีให้ระบบล่ม (DDoS)",
+        "en": "Denial of service"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1498",
+          "name": "Network Denial of Service"
+        }
+      ],
+      "find": [
+        "ddos",
+        "denial of service",
+        "syn flood",
+        "udp flood",
+        "http flood"
+      ],
+      "analysis": {
+        "th": "มีปริมาณการเชื่อมต่อสูงผิดปกติที่มุ่งทำให้บริการใช้งานไม่ได้",
+        "en": "Abnormally high traffic aims to make the service unavailable"
+      },
+      "steps": [
+        {
+          "th": "เปิดระบบป้องกัน DDoS หรือแจ้งผู้ให้บริการเครือข่าย",
+          "en": "Turn on DDoS protection or call the network provider"
+        },
+        {
+          "th": "ดูความพร้อมของบริการและแจ้งผู้ได้รับผลกระทบ",
+          "en": "Monitor availability and tell those affected"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "บริการหยุดหรือช้าลงนานเท่าใด",
+          "en": "How long the service was down or slow"
+        }
+      ]
+    }
+  ]
+}
