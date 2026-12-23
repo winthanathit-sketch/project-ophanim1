@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countRepeats, createMasker, redactSecrets } from "./mask";
+import { createMasker, redactSecrets } from "./mask";
 
 describe("createMasker", () => {
   it("hides internal values, keeps external ones, and restores them", () => {
@@ -32,15 +32,5 @@ describe("redactSecrets", () => {
     expect(redactSecrets(`password=hunter2 api_key: "a b" Authorization: Bearer xyz pwd='q'`)).toBe(
       "password=[REDACTED] api_key: [REDACTED] Authorization: [REDACTED] pwd=[REDACTED]",
     );
-  });
-});
-
-describe("countRepeats", () => {
-  it("counts lines that differ only by time", () => {
-    const log = "2026-12-23 02:10:04 fail a\n\n2026-12-23 02:11:20 fail a\n2026-12-23 02:12:00 ok\n1:00 x\n2:00 x\n3:00 x";
-    expect(countRepeats(log).split("\n")).toEqual([
-      "3 lines | first: 1:00 x | last: 3:00 x",
-      "2 lines | first: 2026-12-23 02:10:04 fail a | last: 2026-12-23 02:11:20 fail a",
-    ]);
   });
 });

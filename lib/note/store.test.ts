@@ -1,69 +1,97 @@
-import { describe, expect, it } from "vitest";
-import {
-  addLesson, deleteNote, LESSON_MAX, listSaved, readConfig, SAVED_LIMIT, saveNote, seal, unseal,
-  writeConfig, writers, type NoteStore,
-} from "./store";
+// The note routes and their storage, with a fake Redis and session.
+import { beforeEach, expect, it, vi } from "vitest";
+import type { NextRequest } from "next/server";
 
-function fakeStore(): NoteStore & { data: Map<string, unknown> } {
-  const data = new Map<string, unknown>();
-  const hash = (key: string) => (data.get(key) ?? {}) as Record<string, unknown>;
-  return {
-    data,
-    get: async (key) => data.get(key) ?? null,
-    set: async (key, value) => data.set(key, value),
-    hgetall: async (key) => (data.get(key) as Record<string, unknown>) ?? null,
-    hset: async (key, fields) => data.set(key, { ...hash(key), ...fields }),
-    hdel: async (key, field) => {
-      const next = { ...hash(key) };
-      delete next[field];
-      data.set(key, next);
+const state = vi.hoisted(() => ({
+  data: new Map<string, unknown>(),
+  session: null as { user: { email?: string } } | null,
+  redis: true,
+}));
+vi.mock("@/auth", () => ({ auth: async () => state.session }));
+vi.mock("@/lib/ti/cache", () => {
+  const hash = (k: string) => (state.data.get(k) ?? {}) as Record<string, unknown>;
+  const redis = {
+    get: async (k: string) => state.data.get(k) ?? null,
+    set: async (k: string, v: unknown) => state.data.set(k, v),
+    hgetall: async (k: string) => state.data.get(k) ?? null,
+    hset: async (k: string, f: object) => state.data.set(k, { ...hash(k), ...f }),
+    hdel: async (k: string, f: string) => {
+      const next = { ...hash(k) };
+      delete next[f];
+      state.data.set(k, next);
     },
-    hlen: async (key) => Object.keys(hash(key)).length,
-    hexists: async (key, field) => (field in hash(key) ? 1 : 0),
+    hlen: async (k: string) => Object.keys(hash(k)).length,
+    hexists: async (k: string, f: string) => f in hash(k),
+    incr: async () => 1,
+    expire: async () => 1,
   };
-}
-
-describe("API keys", () => {
-  it("are sealed, and open only with the same secret", () => {
-    const sealed = seal("sk-123", "secret");
-    expect(sealed).not.toContain("sk-123");
-    expect(unseal(sealed, "secret")).toBe("sk-123");
-    expect(unseal(sealed, "other")).toBeNull();
-    expect(unseal("junk", "secret")).toBeNull();
-  });
-
-  it("are used lead first, and Gemini only when billing is confirmed", async () => {
-    const store = fakeStore();
-    const config = await readConfig(store);
-    const key = (k: string) => ({ sealed: seal(k, "s"), model: "m" });
-    config.keys = { gemini: key("a"), gpt: key("b"), claude: key("c") };
-    config.lead = "claude";
-    await writeConfig(store, config);
-    const read = await readConfig(store);
-    expect(writers(read, "s").map((w) => w.id)).toEqual(["claude", "gpt"]);
-    expect(writers({ ...read, geminiPaid: true }, "s")).toHaveLength(3);
-    expect(writers(read, "rotated")).toEqual([]);
-  });
+  return { getRedis: () => (state.redis ? redis : null) };
 });
 
-it("adds a rule once, trimmed to length", async () => {
-  const config = await readConfig(fakeStore());
-  const one = addLesson(config, ` ${"x".repeat(LESSON_MAX + 5)}`);
-  expect(one.lessons[0].text).toHaveLength(LESSON_MAX);
-  expect(addLesson(one, one.lessons[0].text)).toBe(one);
-  expect(addLesson(one, "  ")).toBe(one);
+import { DELETE as remove, GET as list, POST as save } from "@/app/api/note/saved/route";
+import { DELETE as forget, GET as team, POST as teach } from "@/app/api/note/team/route";
+import type { TeamKnowledge } from "./engine";
+import { SAVED_LIMIT } from "./store";
+
+const req = (body: unknown) =>
+  new Request("http://x/", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) }) as NextRequest;
+const as = (email?: string) => {
+  state.session = { user: { email } };
+};
+
+beforeEach(() => {
+  state.data.clear();
+  state.redis = true;
+  vi.stubEnv("ADMIN_EMAIL", "boss@gmail.com");
+  as("boss@gmail.com");
 });
 
-it("keeps each person's notes apart, newest first", async () => {
-  const store = fakeStore();
-  const note = { caseId: "", th: "ก", en: "a" };
-  const first = await saveNote(store, "A@x", note, 1);
-  await saveNote(store, "a@x", note, 2);
-  await saveNote(store, "a@x", { ...note, id: first!.id, en: "b" }, 3);
-  expect((await listSaved(store, "a@x")).map((n) => n.en)).toEqual(["b", "a"]);
-  expect(await listSaved(store, "b@x")).toEqual([]);
-  await deleteNote(store, "a@x", first!.id);
-  expect(await saveNote(store, "a@x", { ...note, id: first!.id })).toBeNull();
-  for (let i = 1; i < SAVED_LIMIT; i++) await saveNote(store, "a@x", note);
-  expect(await saveNote(store, "a@x", note)).toBeNull();
+it("lets the admin teach and forget, and everyone read", async () => {
+  const rule = { kind: "rule", find: "vault", severity: "High", th: "", en: "" };
+  const wording = { kind: "wording", from: "Critical", to: "P1" };
+  expect((await teach(req(rule))).status).toBe(200);
+  await teach(req({ ...wording, to: "P0" }));
+  await teach(req(wording));
+  for (const bad of [{ ...rule, find: "" }, { ...rule, severity: "" }, { ...rule, severity: "x" }, { ...wording, from: "ab" }, {}, "no"]) {
+    expect((await teach(req(bad))).status).toBe(400);
+  }
+  as("staff@gmail.com");
+  const seen = (await (await team()).json()) as TeamKnowledge;
+  expect(seen.rules).toHaveLength(1);
+  expect(seen.wording.map((w) => w.to)).toEqual(["P1"]);
+  expect((await teach(req(rule))).status).toBe(403);
+  expect((await forget(req({ id: "x" }))).status).toBe(403);
+  as("boss@gmail.com");
+  expect((await forget(req({}))).status).toBe(400);
+  await forget(req({ id: seen.rules[0].id }));
+  expect(await (await forget(req({ id: seen.wording[0].id }))).json()).toEqual({ rules: [], wording: [] });
+});
+
+it("keeps saved notes to their owner", async () => {
+  const note = { caseId: "C", th: "ก", en: "a" };
+  const { note: first } = (await (await save(req(note))).json()) as { note: { id: string } };
+  expect((await save(req({ ...note, id: first.id, en: "b" }))).status).toBe(200);
+  expect((await save(req({ ...note, id: "not-mine" }))).status).toBe(409);
+  expect((await save(req({ th: "ก" }))).status).toBe(400);
+  await save(req(note));
+  as("staff@gmail.com");
+  expect(await (await list()).json()).toEqual({ notes: [] });
+  await remove(req({ id: first.id }));
+  as("boss@gmail.com");
+  expect(((await (await list()).json()) as { notes: unknown[] }).notes).toHaveLength(2);
+  expect((await remove(req({}))).status).toBe(400);
+  await remove(req({ id: first.id }));
+  for (let i = 1; i < SAVED_LIMIT; i++) await save(req(note));
+  expect((await save(req(note))).status).toBe(409);
+});
+
+it("refuses strangers, and says when storage is missing", async () => {
+  state.redis = false;
+  for (const call of [teach, forget, save, remove]) expect((await call(req({}))).status).toBe(503);
+  for (const call of [team, list]) expect((await call()).status).toBe(503);
+  state.session = null;
+  for (const call of [teach, forget, save, remove]) expect((await call(req({}))).status).toBe(401);
+  for (const call of [team, list]) expect((await call()).status).toBe(401);
+  as(undefined);
+  expect((await list()).status).toBe(401);
 });

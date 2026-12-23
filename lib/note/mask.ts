@@ -83,30 +83,3 @@ export function createMasker(words = ""): Masker {
     show: (text) => text.replace(TOKEN_RE, (m) => values.get(m) ?? m),
   };
 }
-
-const VARYING_RE =
-  /\d{4}-\d\d-\d\d[T ]?|\b\d{1,2}:\d\d(?::\d\d)?(?:[.,]\d+)?Z?|\b\d{5,}\b/g;
-const MAX_GROUPS = 30;
-
-/** Exact counts of lines that repeat apart from their time, since a language
- *  model counting log lines guesses. */
-export function countRepeats(log: string): string {
-  const groups = new Map<string, { n: number; first: string; last: string }>();
-  for (const line of log.split("\n")) {
-    const key = line.replace(VARYING_RE, "").trim();
-    if (!key) continue;
-    const group = groups.get(key);
-    if (group) {
-      group.n++;
-      group.last = line;
-    } else {
-      groups.set(key, { n: 1, first: line, last: line });
-    }
-  }
-  return [...groups.values()]
-    .filter((g) => g.n > 1)
-    .sort((a, b) => b.n - a.n)
-    .slice(0, MAX_GROUPS)
-    .map((g) => `${g.n} lines | first: ${g.first.slice(0, 250)} | last: ${g.last.slice(0, 250)}`)
-    .join("\n");
-}
