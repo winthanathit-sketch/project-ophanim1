@@ -1,4 +1,5 @@
 import { arrived, onItsWay, project, type BrainShape, type Point3, type Projected } from "@/lib/note/brain3d";
+import { bloom, drawBackdrop, drawFloor, drawOrbits, drawScan, scanHeight } from "./scene";
 import type { SpotState } from "./state";
 
 export interface Spot {
@@ -24,6 +25,8 @@ export interface View {
   built: number;
   /** How many links each spot has grown. */
   grown: number[];
+  /** Whether this device is fast enough for the scenery and the bloom. */
+  rich: boolean;
 }
 interface Dot {
   x: number;
@@ -272,31 +275,8 @@ function drawLabels(c: CanvasRenderingContext2D, view: View, at: Projected[], sp
   }
 }
 
-/** Draw one frame. */
-export function paint(c: CanvasRenderingContext2D, view: View, shape: BrainShape, spots: Spot[]) {
-  const { width, height, yaw, pitch, time, built } = view;
-  const flat = (p: Point3) => project(p, yaw, pitch, width, height);
-  const centres = shape.spots.filter((_, i) => isBusy(spots[i]));
-  const here = shape.points.map((p) => arrived(p.born, built));
-  const net: Net = {
-    at: shape.points.map((p, i) => flat(onItsWay(p, here[i]))),
-    tones: shape.points.map((p) => toneOf(spots[p.owner])),
-    // Pieces shine while they fly.
-    light: shape.points.map((p, i) => Math.min(1, lightAt(p, time, centres) + (1 - here[i]) * 0.7)),
-    here,
-  };
-  const whole = Math.max(0, (built - 0.85) / 0.15);
-  const spotsAt = shape.spots.map(flat);
-  c.globalCompositeOperation = "source-over";
-  c.fillStyle = "#060a16";
-  c.fillRect(0, 0, width, height);
-  glow(c, width / 2, height * 0.47, Math.min(width, height) * 0.75, "46,84,190", 0.34 * built + 0.5 * Math.sin(Math.PI * whole));
-  c.globalCompositeOperation = "lighter";
-  drawThreads(c, shape, net);
-  drawDots(c, net);
-  // It thinks and shows names only once it is whole.
-  if (whole === 0) return;
-  c.globalAlpha = whole;
+/** Signals, links and the lines in and out: it thinks only once it is whole. */
+function drawThinking(c: CanvasRenderingContext2D, view: View, shape: BrainShape, spots: Spot[], net: Net, spotsAt: Projected[]) {
   drawLinks(c, view, shape, net);
   drawSignals(c, view, shape, net);
   for (const [i, spot] of spots.entries()) {
@@ -305,7 +285,43 @@ export function paint(c: CanvasRenderingContext2D, view: View, shape: BrainShape
     drawStream(c, view, spotsAt[i], "out");
   }
   drawSpots(c, view, spotsAt, spots);
+}
+
+/** Draw one frame. */
+export function paint(c: CanvasRenderingContext2D, view: View, shape: BrainShape, spots: Spot[]) {
+  const { width, height, yaw, pitch, time, built } = view;
+  const flat = (p: Point3) => project(p, yaw, pitch, width, height);
+  const centres = shape.spots.filter((_, i) => isBusy(spots[i]));
+  const here = shape.points.map((p) => arrived(p.born, built));
+  const scan = built === 1 ? scanHeight(time) : null;
+  const scanned = (p: Point3) => (scan === null ? 0 : 0.9 * Math.exp(-(((p.y - scan) / 0.05) ** 2)));
+  const net: Net = {
+    at: shape.points.map((p, i) => flat(onItsWay(p, here[i]))),
+    tones: shape.points.map((p) => toneOf(spots[p.owner])),
+    // Pieces shine while they fly, and as the scan passes.
+    light: shape.points.map((p, i) => Math.min(1, lightAt(p, time, centres) + scanned(p) + (1 - here[i]) * 0.7)),
+    here,
+  };
+  const whole = Math.max(0, (built - 0.85) / 0.15);
+  const spotsAt = shape.spots.map(flat);
   c.globalCompositeOperation = "source-over";
-  drawLabels(c, view, spotsAt, spots);
+  c.fillStyle = "#050814";
+  c.fillRect(0, 0, width, height);
+  c.globalCompositeOperation = "lighter";
+  glow(c, width / 2, height * 0.47, Math.min(width, height) * 0.75, "46,84,190", 0.34 * built + 0.5 * Math.sin(Math.PI * whole));
+  if (view.rich) drawBackdrop(c, view);
+  drawFloor(c, view);
+  drawOrbits(c, view, false);
+  drawThreads(c, shape, net);
+  drawDots(c, net);
+  c.globalAlpha = whole;
+  if (whole > 0) drawThinking(c, view, shape, spots, net, spotsAt);
+  c.globalAlpha = 1;
+  if (scan !== null) drawScan(c, view, scan);
+  drawOrbits(c, view, true);
+  if (view.rich) bloom(c, view);
+  c.globalCompositeOperation = "source-over";
+  c.globalAlpha = whole;
+  if (whole > 0) drawLabels(c, view, spotsAt, spots);
   c.globalAlpha = 1;
 }

@@ -12,6 +12,9 @@ const SPIN = 0.2;
 const MAX_PITCH = 0.9;
 /** Seconds the brain takes to put itself together when the page opens. */
 const BUILD_S = 6;
+/** A device this slow for this many frames gets the plain picture. */
+const SLOW_S = 0.04;
+const SLOW_FRAMES = 45;
 
 interface Props {
   groups: Area[];
@@ -54,7 +57,8 @@ export function Brain3D({ groups, lessons, seen, current, learning, lang }: Read
     const c = el?.getContext("2d");
     if (!el || !c) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
-    const view: View = { yaw: 0.7, pitch: 0.18, width: 0, height: HEIGHT, time: 0, built: still.matches ? 1 : 0, grown: shape.links.map(() => 0) };
+    const view: View = { yaw: 0.7, pitch: 0.18, width: 0, height: HEIGHT, time: 0, built: still.matches ? 1 : 0, grown: shape.links.map(() => 0), rich: true };
+    let slow = 0;
     let frame = 0;
     let last = 0;
     let visible = true;
@@ -71,6 +75,8 @@ export function Brain3D({ groups, lessons, seen, current, learning, lang }: Read
     const tick = (now: number) => {
       // The first frame can carry a time from just before run() was called.
       const step = Math.max(0, Math.min(0.05, (now - last) / 1000));
+      slow = Math.max(0, slow + (step > SLOW_S ? 1 : -1));
+      if (slow > SLOW_FRAMES) view.rich = false;
       last = now;
       view.time += step;
       view.built = Math.min(1, view.built + step / BUILD_S);
