@@ -30,8 +30,9 @@ It already knows these phrases:
 ${known.map((k) => `- ${k}`).join("\n")}
 
 Return only JSON: {"attacks": [string], "normals": [string], "phrases": [string]}
-- attacks: 8 varied made-up log lines or alerts that show this scenario in ways the known phrases miss. Use realistic wording from different kinds of product: firewall, EDR, Windows, Linux, cloud, email. Include one or two in Thai. In later training rounds, change the products, wording and attack evidence instead of paraphrasing a previous round.
-- normals: 8 made-up lines of ordinary activity that use similar words but are harmless, such as updates, training, reports, admin work and policy text. Include benign lookalikes for the new attacks.
+- Scope: cybersecurity telemetry and SOC work only. Use security events from authentication, EDR/antivirus, firewall/WAF, Windows/Linux security audit, cloud audit, DNS security and email security. Do not create general IT, business, personal or unrelated software examples.
+- attacks: 8 varied made-up security log lines or alerts that show this scenario in ways the known phrases miss. Include different security products and one or two examples in Thai. In later training rounds, change the products, wording and attack evidence instead of paraphrasing a previous round.
+- normals: 8 made-up cybersecurity events that use similar words but are harmless, such as approved scans, antivirus updates, security training, routine SOC reports and authorized firewall policy changes. Include benign lookalikes for the new attacks.
 - phrases: up to 8 new phrases that appear in your attacks and in none of your normals. Do not repeat any phrase already known above. Each is 4 to 60 characters, lower case, plain text and not a pattern. Write "a + b" when both parts must be on one line. Prefer wording that products really use. No names, addresses, domains, dates or numbers that only fit one case.
 - Everything must be invented. Use 192.0.2.x, 198.51.100.x or 203.0.113.x for outside addresses, 10.x.x.x for inside ones, and example.com for domains. No working exploit code.`;
 }
