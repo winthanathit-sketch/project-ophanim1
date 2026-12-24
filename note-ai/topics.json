@@ -99,8 +99,8 @@
         "en": "Steps of incident response"
       },
       "answer": {
-        "th": "1. เตรียมพร้อม: แผน ผู้ติดต่อ และข้อมูลสำรอง\n2. ตรวจจับและวิเคราะห์: เกิดอะไร กระทบใคร\n3. ควบคุม: แยกเครื่อง ปิดบัญชี บล็อกปลายทาง\n4. กำจัด: ลบมัลแวร์ ปิดช่องทางที่เข้ามา\n5. กู้คืน: นำระบบกลับและเฝ้าดู\n6. สรุปบทเรียน\nเก็บหลักฐานก่อนลบหรือปิดเครื่องเสมอ",
-        "en": "1. Prepare: plan, contacts and backups\n2. Detect and analyse: what happened and who is affected\n3. Contain: isolate hosts, disable accounts, block destinations\n4. Eradicate: remove malware and close the way in\n5. Recover: bring systems back and watch them\n6. Learn from it\nAlways save evidence before deleting anything or powering off."
+        "th": "1. เตรียมพร้อม: กำหนดผู้รับผิดชอบ ช่องทางแจ้งเหตุ และแผนสำรอง\n2. ตรวจจับและวิเคราะห์: ยืนยันสัญญาณ เชื่อมโยง log ระบุระบบ/บัญชีที่ได้รับผล และแยกข้อเท็จจริงจากข้อสันนิษฐาน\n3. ควบคุม: เลือกมาตรการตามผลกระทบและแผนองค์กร เช่น แยกเครื่องหรือเพิกถอน session; ตรวจขอบเขตงานบำรุงรักษาและการทดสอบที่อนุมัติ\n4. กำจัดสาเหตุและช่องทางที่ใช้ แล้วตรวจว่าขอบเขตเหตุไม่ขยาย\n5. กู้คืนจากแหล่งที่เชื่อถือได้ เฝ้าดูผล และยืนยันกับเจ้าของระบบ\n6. สรุปบทเรียน ปรับการควบคุมและการตรวจจับ\nเก็บ log เวลา และการตัดสินใจที่เกี่ยวข้องเท่าที่ทำได้ แต่อย่าชะลอการควบคุมเร่งด่วน; ทำตามแผนและผู้มีอำนาจตอบสนอง",
+        "en": "1. Prepare: name incident owners, contacts and recovery plans.\n2. Detect and analyse: validate signals, correlate logs, identify affected systems/accounts, and separate facts from hypotheses.\n3. Contain: choose measures based on impact and the organisation's plan, such as isolating a host or revoking a session; check for approved maintenance or testing.\n4. Eradicate the cause and access path, then check whether the incident spread.\n5. Recover from trusted sources, monitor results and confirm with system owners.\n6. Review lessons and improve controls and detection.\nPreserve relevant logs, timestamps and decisions where feasible, but do not delay urgent containment. Follow the response plan and incident authority."
       }
     },
     {
