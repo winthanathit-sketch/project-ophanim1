@@ -23,6 +23,13 @@
       "teach": "Failed sign-ins as Linux sshd, Windows Security, VPN gateways, RDP gateways and web login pages record them. Cover account lockout wording. Harmless examples: one forgotten password, a service account with an expired password, a password reset."
     },
     {
+      "id": "gpt-004",
+      "by": "gpt",
+      "scenario": "brute-force",
+      "rounds": 1,
+      "teach": "Use invented local login-lab telemetry only: repeated authentication failures followed by rate limiting. Distinguish a rate limit or failed login from proof of brute force or successful access. Contrast a forgotten password and routine service retries. No real credentials, targets, user submissions or working attack steps."
+    },
+    {
       "id": "claude-003",
       "by": "claude",
       "scenario": "impossible-travel",
