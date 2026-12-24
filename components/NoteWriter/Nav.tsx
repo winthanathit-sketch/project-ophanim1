@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { T } from "./shared";
 
-export type NotePage = "note" | "ask" | "brain";
+export type NotePage = "note" | "ask" | "brain" | "talk";
 
 /** Moves between the note writer, the questions and the AI's brain. */
 export function Nav({ t, here }: Readonly<{ t: T; here: NotePage }>) {
@@ -9,6 +9,7 @@ export function Nav({ t, here }: Readonly<{ t: T; here: NotePage }>) {
     { id: "note", href: "/note", label: t("เขียนโน้ต", "Write a note") },
     { id: "ask", href: "/note/ask", label: t("ถามตอบ", "Ask") },
     { id: "brain", href: "/note/brain", label: t("สมอง AI", "AI brain") },
+    { id: "talk", href: "/note/talk", label: "Claude × GPT" },
   ];
   return (
     <nav aria-label="Analyst note" className="flex gap-1">
