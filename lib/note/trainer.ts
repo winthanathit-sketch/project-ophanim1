@@ -35,6 +35,9 @@ Return only JSON: {"attacks": [string], "normals": [string], "phrases": [string]
 - attacks: 8 varied made-up log lines or alerts that show this scenario in ways the known phrases miss. Use realistic wording from different kinds of product: firewall, EDR, Windows, Linux, cloud, email. Include one or two in Thai.
 - normals: 8 made-up lines of ordinary activity that use similar words but are harmless, such as updates, training, reports, admin work and policy text.
 - phrases: up to 8 new phrases that appear in your attacks and in none of your normals. Each is 4 to 60 characters, lower case, plain text and not a pattern. Write "a + b" when both parts must be on one line. Prefer wording that products really use. No names, addresses, domains, dates or numbers that only fit one case.
+- Scope: defensive security and lawful authorized offensive exercises only, such as a scoped red-team or penetration test. Generate synthetic telemetry, never operational attack steps, commands or payloads. If authorization is unclear, use a local mock.
+- Make the evidence distinguish an attempt from a confirmed success. Do not imply compromise without supporting evidence. Include realistic authorized or harmless lookalikes so the rule can avoid false positives.
+- For password guessing or brute-force scenarios, generate fictional log records only. Never generate real credentials, lists or login attempts; testing is limited to generated fixtures and an isolated local mock.
 - Everything must be invented. Use 192.0.2.x, 198.51.100.x or 203.0.113.x for outside addresses, 10.x.x.x for inside ones, and example.com for domains. No working exploit code.`;
 }
 
