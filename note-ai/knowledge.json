@@ -295,8 +295,8 @@
         "ไวรัส"
       ],
       "analysis": {
-        "th": "ระบบป้องกันพบไฟล์ที่ระบุว่าเป็นมัลแวร์ ต้องดูว่าถูกกักก่อนทำงานหรือไม่",
-        "en": "Endpoint protection flagged a file as malware; what matters is whether it was contained before it ran"
+        "th": "ผลจากหลาย engine เช่น VirusTotal ช่วยชี้ว่าไฟล์อันตราย แต่ยังไม่พิสูจน์ว่าไฟล์ทำงานแล้ว ต้องตรวจ action ของ EDR",
+        "en": "Multi-engine results such as VirusTotal can support a malicious file verdict, but do not prove the file ran; check the EDR action"
       },
       "steps": [
         {
