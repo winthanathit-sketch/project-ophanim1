@@ -6,6 +6,14 @@ const ERRORS: Record<string, [string, string]> = {
   bad_input: ["ข้อมูลไม่ครบหรือยาวเกินไป", "Something is missing or too long"],
   no_store: ["ยังไม่ได้ต่อฐานข้อมูล Redis", "The Redis database is not connected"],
   rate_limited: ["ใช้งานถี่เกินไป รอสักครู่", "Too many requests. Wait a moment"],
+  no_key: ["ยังไม่มี Gemini API key ให้ผู้ดูแลใส่ก่อน", "No Gemini API key yet. The admin adds one"],
+  gemini_unpaid: ["ต้องยืนยันว่าเปิด Cloud Billing แล้ว", "Confirm Cloud Billing first"],
+  no_model: ["key นี้ไม่มีรุ่นที่ใช้เขียนได้", "This key has no model that can write"],
+  bad_key: ["API key ไม่ถูกต้องหรือไม่มีสิทธิ์", "The API key is invalid or lacks access"],
+  timeout: ["Gemini ตอบช้าเกินไป ลองใหม่", "Gemini took too long. Try again"],
+  unreachable: ["ติดต่อ Gemini ไม่ได้", "Gemini cannot be reached"],
+  too_long: ["คำตอบของ Gemini ยาวเกินไป ลดความยาว log", "Gemini's answer was cut off. Shorten the log"],
+  bad_answer: ["คำตอบของ Gemini ไม่ผ่านการตรวจ โน้ตเดิมไม่เปลี่ยน", "Gemini's answer did not pass the check. The note is unchanged"],
   not_saved: ["บันทึกไม่ได้ รายการเต็มหรือโน้ตถูกลบแล้ว", "Not saved. The list is full or the note was deleted"],
   admin_only: ["เฉพาะผู้ดูแล", "Admin only"],
 };
@@ -16,7 +24,7 @@ export function errorText(code: string, t: T): string {
 }
 
 /** Call a note route. Throws an Error whose message is the route's code. */
-export async function api<R>(path: string, method: "GET" | "POST" | "DELETE", body?: unknown): Promise<R> {
+export async function api<R>(path: string, method: "GET" | "POST" | "PUT" | "DELETE", body?: unknown): Promise<R> {
   const res = await fetch(`/api/note/${path}`, {
     method,
     headers: body ? { "Content-Type": "application/json" } : undefined,
