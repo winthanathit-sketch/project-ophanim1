@@ -86,30 +86,29 @@ export function Trainer({
     let problem = "";
     let studied = 0;
     let attempts = 0;
-    const total = passes * SCENARIOS.length;
+    const sequence = Array.from({ length: passes }, (_, pass) =>
+      SCENARIOS.map((scenario) => ({ pass, scenario })),
+    ).flat();
     const candidates: Candidate[] = [];
 
-    training:
-    for (let pass = 0; pass < passes; pass++) {
-      for (const scenario of SCENARIOS) {
-        if (attempts > 0) await wait(GAP_MS, control.signal);
-        if (control.signal.aborted) break training;
-        setStatus(
-          `${t("กำลังฝึก", "Training")} ${attempts + 1}/${total} · ${t("รอบ", "round")} ${pass + 1}/${passes}: ${scenario.name[lang]}`,
-        );
-        attempts++;
-        const outcome = await learnScenario(scenario, pass + 1, learned, candidates, t);
-        if (outcome.problem) {
-          problem = ` ${outcome.problem}`;
-          break training;
-        }
-        rejected += outcome.rejected;
-        if (!outcome.studied) continue;
-        studied++;
-        kept += outcome.learned.length;
-        candidates.push(...outcome.learned);
-        setFound([...candidates]);
+    for (const { pass, scenario } of sequence) {
+      if (attempts > 0) await wait(GAP_MS, control.signal);
+      if (control.signal.aborted) break;
+      setStatus(
+        `${t("กำลังฝึก", "Training")} ${attempts + 1}/${sequence.length} · ${t("รอบ", "round")} ${pass + 1}/${passes}: ${scenario.name[lang]}`,
+      );
+      attempts++;
+      const outcome = await learnScenario(scenario, pass + 1, learned, candidates, t);
+      if (outcome.problem) {
+        problem = ` ${outcome.problem}`;
+        break;
       }
+      rejected += outcome.rejected;
+      if (!outcome.studied) continue;
+      studied++;
+      kept += outcome.learned.length;
+      candidates.push(...outcome.learned);
+      setFound([...candidates]);
     }
 
     const rounds = passes > 1 ? t(`${passes} รอบ`, `${passes} rounds`) : t("หนึ่งรอบ", "one round");
