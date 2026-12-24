@@ -3,10 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { proposeWording, writeNote, type TeamKnowledge } from "@/lib/note/engine";
+import { applyHelp, type Help } from "@/lib/note/helper";
 import { createMasker } from "@/lib/note/mask";
+import { parseLog } from "@/lib/note/parse";
 import { addReputation, lookupable, lookUp, LOOKUP_LIMIT } from "@/lib/note/reputation";
 import type { SavedNote } from "@/lib/note/store";
 import { Saved } from "./Saved";
+import { Gemini } from "./Gemini";
 import { Team } from "./Team";
 import { api, codeOf, errorText, FIELD, type Lang, type T } from "./shared";
 
@@ -54,6 +57,7 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
   const [message, setMessage] = useState("");
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [saved, setSaved] = useState<SavedNote[]>([]);
+  const [gemini, setGemini] = useState<string | null>(null);
   const [team, setTeam] = useState<TeamKnowledge>(NO_TEAM);
   const output = useRef<HTMLDivElement>(null);
 
@@ -67,6 +71,7 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
     setWords(localStorage.getItem(WORDS_KEY) ?? "");
     void refresh();
     api<TeamKnowledge>("team", "GET").then(setTeam, () => undefined);
+    api<{ model: string | null }>("gemini", "GET").then((g) => setGemini(g.model), () => undefined);
   }, [refresh]);
 
   const write = () => {
@@ -97,6 +102,28 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
         ? t(`เพิ่มผลในข้อ 5 แล้ว ยังไม่ได้ตรวจอีก ${left} รายการ`, `Added to section 5. ${left} more not checked`)
         : t("เพิ่มผล VirusTotal ในข้อ 5 แล้ว", "VirusTotal results added to section 5"),
     );
+    setBusy(false);
+  };
+
+  const askGemini = async () => {
+    // Host names in the log are internal too, so they are hidden unasked.
+    const mask = createMasker([words, ...parseLog(log).hosts].join(","));
+    setBusy(true);
+    setMessage(t("Gemini กำลังช่วยเขียน…", "Gemini is helping…"));
+    try {
+      const help = await api<Help>("gemini", "POST", {
+        log: mask.hide(log),
+        th: mask.hide(note.th),
+        en: mask.hide(note.en),
+      });
+      const th = mask.show(applyHelp(mask.hide(note.th), "th", help));
+      const en = mask.show(applyHelp(mask.hide(note.en), "en", help));
+      setNote({ ...note, th, en, aiTh: th, aiEn: en });
+      const cut = help.dropped > 0 ? t(` ตัดออก ${help.dropped} ข้อที่ไม่มีหลักฐานรองรับ`, ` ${help.dropped} unsupported point(s) removed.`) : "";
+      setMessage(t("Gemini ช่วยเขียนข้อ 1, 6, 9, 10 แล้ว ตรวจก่อนใช้", "Gemini rewrote sections 1, 6, 9 and 10. Check them before use.") + cut);
+    } catch (err) {
+      setMessage(errorText(codeOf(err), t));
+    }
     setBusy(false);
   };
 
@@ -155,6 +182,7 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
     <main data-no-translate className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8">
       <h1 className="text-2xl font-semibold tracking-tight">Analyst note</h1>
       {admin && <Team t={t} team={team} onTeam={setTeam} />}
+      {admin && <Gemini t={t} model={gemini} onModel={setGemini} />}
 
       <section className="space-y-3">
         <label htmlFor="note-log" className="block font-semibold">
@@ -195,8 +223,8 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
         </div>
         <p className="max-w-prose text-sm text-muted-foreground">
           {t(
-            "log ถูกวิเคราะห์ในเบราว์เซอร์นี้และข้อความ log ไม่ถูกส่งไปที่ใด ตอนกดบันทึก IP ภายใน อีเมล ชื่อผู้ใช้ และคำที่ต้องปิดจะถูกซ่อนก่อนเก็บ",
-            "The log is analysed in this browser and its text is not sent anywhere. When you save, internal IPs, emails, usernames and the words to hide are hidden first.",
+            "log ถูกวิเคราะห์ในเบราว์เซอร์นี้และข้อความ log ไม่ถูกส่งออกถ้าไม่กดปุ่ม Gemini ตอนกดบันทึก IP ภายใน อีเมล ชื่อผู้ใช้ และคำที่ต้องปิดจะถูกซ่อนก่อนเก็บ",
+            "The log is analysed in this browser and its text is not sent out unless you press the Gemini button. When you save, internal IPs, emails, usernames and the words to hide are hidden first.",
           )}
         </p>
         <Button size="lg" disabled={!log.trim()} onClick={write}>
@@ -232,6 +260,11 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
           <Button size="lg" disabled={!ready || busy} onClick={save}>
             {t("บันทึก", "Save")}
           </Button>
+          {gemini && (
+            <Button size="lg" variant="outline" disabled={!ready || busy || !log.trim()} onClick={askGemini}>
+              {t("ให้ Gemini ช่วยเขียน", "Ask Gemini to help")}
+            </Button>
+          )}
           <Button size="lg" variant="outline" disabled={!ready || busy || iocs.length === 0} onClick={checkIocs}>
             {t("ตรวจ IOC กับ VirusTotal", "Check IOCs with VirusTotal")}
           </Button>
@@ -242,6 +275,11 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
             "การตรวจ IOC จะส่งเฉพาะ IP ภายนอก โดเมน และ hash (ไม่เกิน 4 รายการ) ไปยังแหล่งข้อมูลทั้งหมดของ CHECK ไม่ส่งข้อความ log",
             "Checking IOCs sends only outside IPs, domains and hashes (up to 4) to all of CHECK's sources, not the log text.",
           )}
+          {gemini &&
+            t(
+              " ปุ่ม Gemini ส่ง log และโน้ตไปที่ Google โดยซ่อน IP ภายใน อีเมล ชื่อผู้ใช้ ชื่อเครื่องที่อ่านได้ และคำที่ต้องปิดก่อน",
+              " The Gemini button sends the log and note to Google, with internal IPs, emails, usernames, recognised host names and the words to hide hidden first.",
+            )}
         </p>
         {proposals.length > 0 && (
           <div className="rounded-lg border border-border bg-card p-4">
