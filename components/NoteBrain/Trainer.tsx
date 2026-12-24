@@ -29,17 +29,13 @@ const wait = (ms: number, signal: AbortSignal) =>
 
 async function learnScenario(
   scenario: (typeof SCENARIOS)[number],
+  round: number,
   learned: Phrase[],
   candidates: Candidate[],
-  seen: Map<string, Set<string>>,
   t: T,
 ): Promise<LessonOutcome> {
   try {
-    const exclude = [...(seen.get(scenario.id) ?? new Set<string>())];
-    const lesson = await api<Lesson>("train", "POST", { scenario: scenario.id, exclude });
-    const scenarioSeen = seen.get(scenario.id) ?? new Set<string>();
-    for (const phrase of lesson.phrases) scenarioSeen.add(phrase);
-    seen.set(scenario.id, scenarioSeen);
+    const lesson = await api<Lesson>("train", "POST", { scenario: scenario.id, round });
 
     const currentKnowledge: Phrase[] = [
       ...learned,
@@ -92,7 +88,6 @@ export function Trainer({
     let attempts = 0;
     const total = passes * SCENARIOS.length;
     const candidates: Candidate[] = [];
-    const seen = new Map<string, Set<string>>();
 
     training:
     for (let pass = 0; pass < passes; pass++) {
@@ -103,7 +98,7 @@ export function Trainer({
           `${t("กำลังฝึก", "Training")} ${attempts + 1}/${total} · ${t("รอบ", "round")} ${pass + 1}/${passes}: ${scenario.name[lang]}`,
         );
         attempts++;
-        const outcome = await learnScenario(scenario, learned, candidates, seen, t);
+        const outcome = await learnScenario(scenario, pass + 1, learned, candidates, t);
         if (outcome.problem) {
           problem = ` ${outcome.problem}`;
           break training;
