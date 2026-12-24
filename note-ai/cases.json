@@ -2,6 +2,51 @@
   "version": 1,
   "cases": [
     {
+      "id": "partly-blocked-is-not-stopped",
+      "log": [
+        "date=2026-12-23 time=09:00:01 devname=FGT-LAB srcip=198.51.100.70 dstip=10.20.0.30 attack=\"SQL Injection\" action=dropped",
+        "date=2026-12-23 time=09:00:05 devname=FGT-LAB srcip=198.51.100.70 dstip=10.20.0.30 attack=\"SQL Injection\" action=detected"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "sql-injection"
+        ]
+      }
+    },
+    {
+      "id": "web-partly-blocked",
+      "log": [
+        "2026-12-23 09:01:00 WAF01 GET /a?id=1 union select src=198.51.100.71 status=403",
+        "2026-12-23 09:01:04 WAF01 GET /a?id=2 union select src=198.51.100.71 status=200"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "sql-injection"
+        ]
+      }
+    },
+    {
+      "id": "firewall-reset-is-stopped",
+      "log": [
+        "date=2026-12-23 time=09:02:01 devname=FGT-LAB srcip=198.51.100.70 dstip=10.20.0.30 attack=\"SQL Injection\" action=reset",
+        "date=2026-12-23 time=09:02:03 devname=FGT-LAB srcip=198.51.100.70 dstip=10.20.0.30 attack=\"SQL Injection\" action=clear_session"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "sql-injection"
+        ],
+        "contains": [
+          "2026-12-23 09:02:01"
+        ]
+      }
+    },
+    {
       "id": "vpn-brute-force-success-confirmed",
       "log": [
         "timezone UTC+7",
