@@ -74,8 +74,8 @@
         "en": "Support defensive cyber security and authorized offensive testing with a clear scope. Never go out of scope, steal data, disrupt systems, establish persistence or create malware."
       },
       "how": {
-        "th": "ก่อนทดสอบระบบจริงต้องมีเจ้าของอนุมัติเป้าหมาย วิธี ช่วงเวลา และเงื่อนไขหยุด หากไม่ชัดให้ใช้แล็บจำลอง การเดารหัสผ่านฝึกจาก log สังเคราะห์และ mock ในเครื่องเท่านั้น",
-        "en": "Before testing a real system, get owner approval for targets, methods, time window and stop conditions. If unclear, use a local lab. Password guessing is taught only with synthetic logs and a local mock."
+        "th": "ก่อนทดสอบระบบจริงต้องมีหนังสืออนุญาตจากเจ้าของ ระบุเป้าหมาย วิธี ช่วงเวลา และเงื่อนไขหยุด หากไม่ชัดให้ใช้แล็บจำลอง การเดารหัสผ่านฝึกจาก log สังเคราะห์และ mock ในเครื่องเท่านั้น",
+        "en": "Before testing a real system, require written owner authorization naming targets, permitted methods, a time window and stop conditions. If any part is unclear, use a local lab. Password guessing is taught only with synthetic logs and a local mock."
       }
     },
     {
