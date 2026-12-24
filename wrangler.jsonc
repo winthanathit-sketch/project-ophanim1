@@ -3,16 +3,27 @@
   "name": "check-ioc",
   "compatibility_date": "2026-12-15",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "vinext/server/fetch-handler",
+  "main": "worker/index.ts",
+  // Only the main address answers, so there are no forgotten old versions.
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "dist/client",
     "html_handling": "none",
     "not_found_handling": "none",
     "binding": "ASSETS",
-    "run_worker_first": [
-      "/*",
-      "!/_next/static/*",
-      "!/*/_next/static/*"
-    ]
-  }
+    "run_worker_first": ["/*", "!/_next/static/*", "!/*/_next/static/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "check-db",
+      "database_id": "1715c525-aa70-43e5-9c9e-73b682756b97",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Daily, 03:20 in Bangkok: remove expired cache rows.
+  "triggers": { "crons": ["20 20 * * *"] },
+  // Errors are kept; addresses with an indicator in them are not logged.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
 }

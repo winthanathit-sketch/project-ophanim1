@@ -1,4 +1,5 @@
 import { Redis } from "@upstash/redis";
+import { d1Store } from "@/lib/d1-store";
 import type { LookupType } from "@/lib/ioc";
 import type {
   AnyCheckResult,
@@ -69,6 +70,9 @@ function firstNonEmpty(...values: (string | undefined)[]): string | undefined {
 }
 
 function getClient(): Redis | null {
+  // On Cloudflare the database bound to the Worker answers the same calls.
+  const d1 = d1Store();
+  if (d1) return d1 as unknown as Redis;
   if (client !== undefined) return client;
   // Accept both the standard Upstash names and the KV_* names that Vercel's
   // Upstash Marketplace integration injects. Empty strings count as unset, so a
