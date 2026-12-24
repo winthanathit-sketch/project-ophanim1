@@ -31,7 +31,7 @@ const OUTCOME: Record<Finding["outcome"], Bilingual> = {
   unclear: { th: "ยังไม่รู้ผล", en: "outcome unknown" },
 };
 
-const defang = (text: string) =>
+export const defang = (text: string) =>
   text.replace(/^http/i, "hxxp").replaceAll(".", "[.]");
 const clip = (text: string) => {
   const safe = redactSecrets(text);

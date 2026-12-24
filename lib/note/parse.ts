@@ -46,10 +46,10 @@ const AUTHORISED = /\b(?:is|was|by) (?:an? |the |our )?(?:authori[sz]ed|approved
 const FALSE_ALARM = /\bfalse (?:positive|alarm)|แจ้งเตือนผิด/i;
 const NOT_FALSE = /\bnot (?:a )?false (?:positive|alarm)|ไม่ใช่การแจ้งเตือนผิด/i;
 
-const BLOCKED = /\b(?:block(?:ed)?|den(?:y|ied)|drop(?:ped)?|reject(?:ed)?|quarantined?|prevented|cleaned)\b|status=403|\baction="?(?:reset|clear_session|drop_session)|ถูกบล็อก|กักไฟล์/i;
+const BLOCKED = /\b(?:block(?:ed)?|den(?:y|ied)|drop(?:ped)?|reject(?:ed)?|quarantined?|prevented|cleaned)\b|status=403|\baction="?(?:reset|clear_session|drop_session)|HTTP\/[\d.]+" 4\d\d\b|ถูกบล็อก|กักไฟล์/i;
 const FAILED = /\b(?:fail(?:ed|ure)?|invalid (?:user|password)|incorrect|4625)\b|ไม่สำเร็จ|ล้มเหลว/i;
 const WORKED = /\b(?:success(?:ful|fully)?|succeeded|accepted|allow(?:ed)?|permit(?:ted)?|4624)\b|สำเร็จ/i;
-const SEEN = /\baction="?(?:detect(?:ed)?|alert|monitor(?:ed)?|pass(?:_session|through|ed)?)\b|\bstatus=2\d\d\b/i;
+const SEEN = /\baction="?(?:detect(?:ed)?|alert|monitor(?:ed)?|pass(?:_session|through|ed)?)\b|\bstatus=2\d\d\b|HTTP\/[\d.]+" 2\d\d\b/i;
 const AUTH = /\b(?:log[ -]?[io]n|logon|sign-?in|password|sshd?|auth(?:entication)?|4624|4625)\b|ล็อกอิน|เข้าสู่ระบบ/i;
 
 const USER = /\b(?:user(?:name)?|account|suser|duser)[=:] ?"?([\w.\\@$-]+)|\bfor (?:invalid user )?([\w.-]+) from\b/i;

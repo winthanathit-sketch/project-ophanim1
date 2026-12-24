@@ -47,6 +47,263 @@
       }
     },
     {
+      "id": "ignored-words-cannot-hide-malware",
+      "log": [
+        "2026-12-23 01:55:00 PC-14 EDR malware detected file=\"no malware.exe\" action=allowed"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "High",
+        "scenarios": [
+          "malware"
+        ]
+      }
+    },
+    {
+      "id": "windows-4625-then-4624",
+      "log": [
+        "2026-12-23 01:00:00 DC01 EventID=4625 An account failed to log on user=svc-web src=198.51.100.80",
+        "2026-12-23 01:01:00 DC01 EventID=4625 An account failed to log on user=svc-web src=198.51.100.80",
+        "2026-12-23 01:02:00 DC01 EventID=4625 An account failed to log on user=svc-web src=198.51.100.80",
+        "2026-12-23 01:03:00 DC01 EventID=4625 An account failed to log on user=svc-web src=198.51.100.80",
+        "2026-12-23 01:04:00 DC01 EventID=4625 An account failed to log on user=svc-web src=198.51.100.80",
+        "2026-12-23 01:06:00 DC01 EventID=4624 An account was successfully logged on user=svc-web src=198.51.100.80"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "High",
+        "scenarios": [
+          "account-compromise",
+          "brute-force"
+        ]
+      }
+    },
+    {
+      "id": "apache-path-traversal-200",
+      "log": [
+        "198.51.100.81 - - [23/Dec/2026:01:10:00 +0700] \"GET /../../etc/passwd HTTP/1.1\" 200 1200"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "web-exploit"
+        ]
+      }
+    },
+    {
+      "id": "apache-path-traversal-403",
+      "log": [
+        "198.51.100.81 - - [23/Dec/2026:01:10:00 +0700] \"GET /../../etc/passwd HTTP/1.1\" 403 199"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "web-exploit"
+        ]
+      }
+    },
+    {
+      "id": "normal-web-traffic",
+      "log": [
+        "198.51.100.82 - - [23/Dec/2026:01:11:00 +0700] \"GET /index.html HTTP/1.1\" 200 5120",
+        "198.51.100.82 - - [23/Dec/2026:01:11:01 +0700] \"GET /logo.png HTTP/1.1\" 200 812"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "antivirus-update-normal",
+      "log": [
+        "2026-12-23 01:12:00 PC-09 antivirus malware definitions updated successfully"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "antivirus-scan-clean",
+      "log": [
+        "2026-12-23 01:13:00 PC-09 scheduled scan finished, no malware found"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "backup-job-normal",
+      "log": [
+        "2026-12-23 01:14:00 BKP01 backup job finished user=svc-backup bytes=9000000"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "password-reset-normal",
+      "log": [
+        "2026-12-23 01:15:00 AD01 password reset completed for user=user12"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "defender-healthy",
+      "log": [
+        "2026-12-23 01:16:00 PC-09 Defender real-time protection enabled, nothing disabled"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "internal-brute-force-lockout",
+      "log": [
+        "2026-12-23 01:20:00 FILE01 login failed user=user13 src=10.20.1.7",
+        "2026-12-23 01:21:00 FILE01 login failed user=user13 src=10.20.1.7",
+        "2026-12-23 01:22:00 FILE01 login failed user=user13 src=10.20.1.7",
+        "2026-12-23 01:23:00 FILE01 login failed user=user13 src=10.20.1.7",
+        "2026-12-23 01:24:00 FILE01 login failed user=user13 src=10.20.1.7",
+        "2026-12-23 01:25:00 FILE01 login failed user=user13 src=10.20.1.7",
+        "2026-12-23 01:27:00 DC01 account locked out user=user13"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "brute-force"
+        ]
+      }
+    },
+    {
+      "id": "rdp-failures-other-user-ok",
+      "log": [
+        "2026-12-23 01:30:00 RDP01 login failed user=admin src=203.0.113.80",
+        "2026-12-23 01:31:00 RDP01 login failed user=admin src=203.0.113.80",
+        "2026-12-23 01:32:00 RDP01 login failed user=admin src=203.0.113.80",
+        "2026-12-23 01:33:00 RDP01 login failed user=admin src=203.0.113.80",
+        "2026-12-23 01:35:00 RDP01 login success user=user14 src=192.0.2.80"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "brute-force"
+        ]
+      }
+    },
+    {
+      "id": "ransomware-chain",
+      "log": [
+        "2026-12-23 01:40:00 PC-11 process=powershell.exe args=-enc SQBFAFgA",
+        "2026-12-23 01:41:00 PC-11 cmd=\"vssadmin delete shadows /all\"",
+        "2026-12-23 01:42:00 PC-11 EDR ransomware mass file encryption"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Critical",
+        "scenarios": [
+          "inhibit-recovery",
+          "powershell",
+          "ransomware"
+        ]
+      }
+    },
+    {
+      "id": "malware-found-then-quarantined",
+      "log": [
+        "2026-12-23 01:50:00 PC-12 EDR malware detected file=a.exe",
+        "2026-12-23 01:50:02 PC-12 EDR malware quarantined file=a.exe"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "malware"
+        ]
+      }
+    },
+    {
+      "id": "phishing-user-clicked",
+      "log": [
+        "User reported a phishing email and said they clicked the link and entered their password",
+        "link https://login.example.org/a"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "High",
+        "scenarios": [
+          "account-compromise",
+          "phishing"
+        ]
+      }
+    },
+    {
+      "id": "phishing-training-normal",
+      "log": [
+        "This phishing email was part of our authorized security awareness test"
+      ],
+      "expect": {
+        "verdict": "BTP",
+        "severity": "Low",
+        "scenarios": [
+          "phishing"
+        ]
+      }
+    },
+    {
+      "id": "zerologon-like-text-normal",
+      "log": [
+        "Reminder: apply the patch for CVE-2099-0001 before Friday"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "thai-ransomware",
+      "log": [
+        "แจ้งเตือน: เครื่อง FILE02 ไฟล์ถูกเข้ารหัสและมีข้อความเรียกค่าไถ่"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Critical",
+        "scenarios": [
+          "ransomware"
+        ]
+      }
+    },
+    {
+      "id": "thai-malware-stopped",
+      "log": [
+        "เครื่อง PC-13 พบมัลแวร์ ระบบกักไฟล์แล้ว"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "malware"
+        ]
+      }
+    },
+    {
       "id": "vpn-brute-force-success-confirmed",
       "log": [
         "timezone UTC+7",

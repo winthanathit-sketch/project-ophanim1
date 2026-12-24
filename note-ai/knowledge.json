@@ -109,7 +109,10 @@
         "account compromise",
         "account takeover",
         "compromised account",
-        "บัญชีถูกยึด"
+        "บัญชีถูกยึด",
+        "clicked + entered + password",
+        "clicked + entered + credentials",
+        "คลิก + กรอกรหัสผ่าน"
       ],
       "analysis": {
         "th": "มีการล็อกอินสำเร็จหลังล้มเหลวหลายครั้งจากต้นทางเดียวกัน บัญชีจึงน่าจะถูกใช้โดยผู้อื่น",
@@ -294,6 +297,17 @@
         "มัลแวร์",
         "ไวรัส"
       ],
+      "ignore": [
+        "malware definitions",
+        "malware signatures",
+        "virus definitions",
+        "no malware",
+        "no malware found",
+        "anti-malware",
+        "malware protection",
+        "ไม่พบมัลแวร์",
+        "ไม่พบไวรัส"
+      ],
       "analysis": {
         "th": "ระบบป้องกันพบไฟล์ที่ระบุว่าเป็นมัลแวร์ ต้องดูว่าถูกกักก่อนทำงานหรือไม่",
         "en": "Endpoint protection flagged a file as malware; what matters is whether it was contained before it ran"
@@ -341,6 +355,11 @@
         "mass file encryption",
         "เรียกค่าไถ่",
         "แรนซัมแวร์"
+      ],
+      "ignore": [
+        "no ransomware",
+        "anti-ransomware",
+        "ransomware protection"
       ],
       "analysis": {
         "th": "พบสัญญาณการเข้ารหัสไฟล์เพื่อเรียกค่าไถ่ ซึ่งลามได้เร็วและกระทบทั้งระบบ",
@@ -537,7 +556,8 @@
         "command injection",
         "/etc/passwd",
         "exploit attempt",
-        "cve-"
+        "exploit + cve-",
+        "attack= + cve-"
       ],
       "analysis": {
         "th": "คำขอมีรูปแบบการโจมตีช่องโหว่ของเว็บหรือแอปพลิเคชัน",
@@ -1029,6 +1049,11 @@
         "edr + disabled",
         "tamper protection + off",
         "sensor + uninstalled"
+      ],
+      "ignore": [
+        "nothing disabled",
+        "not disabled",
+        "none disabled"
       ],
       "analysis": {
         "th": "ระบบป้องกันบนเครื่องถูกปิดหรือแก้ไข ทำให้มองไม่เห็นสิ่งที่เกิดหลังจากนั้น",
