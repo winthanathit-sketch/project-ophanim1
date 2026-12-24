@@ -17,6 +17,10 @@ export async function noteCaller(): Promise<Caller | Response> {
   const refused = await requireSession();
   if (refused) return refused;
   if (process.env.NODE_ENV === "development") return { email: "dev@localhost", admin: true };
+  // The session cookie is SameSite=Lax. This refuses another site's request
+  // even if that ever changes. Browsers set the header and pages cannot.
+  const { headers } = await import("next/headers");
+  if ((await headers()).get("sec-fetch-site") === "cross-site") return refuse("cross_site", 403);
   const { auth } = await import("@/auth");
   const email = (await auth())?.user?.email;
   if (!email) return Response.json({ error: "unauthorized" }, { status: 401 });

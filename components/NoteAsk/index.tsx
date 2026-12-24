@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Nav } from "@/components/NoteWriter/Nav";
 import { api, codeOf, errorText, FIELD, type Lang, type T } from "@/components/NoteWriter/shared";
 import { Button } from "@/components/ui/button";
-import { answer, isGeneral, QUESTION_MAX, TOPICS, type Answer } from "@/lib/note/ask";
+import { answer, QUESTION_MAX, TOPICS, type Answer } from "@/lib/note/ask";
 import type { Bilingual } from "@/lib/note/engine";
 import { createMasker } from "@/lib/note/mask";
 import { parseLog } from "@/lib/note/parse";
@@ -45,7 +45,7 @@ function TurnCard({ turn, t, lang, canAsk, onGemini }: Readonly<{ turn: Turn; t:
       ))}
       {turn.own.length === 0 && !turn.gemini && (
         <p className="text-sm text-muted-foreground">
-          {t("AI ของเรายังไม่รู้เรื่องนี้ ลองใช้คำอื่น หรือถาม Gemini", "Our AI does not know this yet. Try other words, or ask Gemini.")}
+          {t("AI ของเรายังไม่รู้เรื่องนี้ ลองใช้คำอื่น หรือดูหัวข้อตัวอย่างด้านบน", "Our AI does not know this yet. Try other words, or the examples above.")}
         </p>
       )}
       {turn.gemini && (
@@ -82,11 +82,6 @@ export function NoteAsk({ lang }: Readonly<{ lang: Lang }>) {
     setTurns((all) => all.map((x) => (x.id === id ? { ...x, ...part } : x)));
 
   const askGemini = async (turn: Turn) => {
-    // The server checks this too. Here it saves sending the text at all.
-    if (!gemini.paid && !isGeneral(turn.question)) {
-      change(turn.id, { status: "general_only" });
-      return;
-    }
     const mask = createMasker(parseLog(turn.question).hosts.join(","));
     change(turn.id, { status: "busy" });
     try {
@@ -141,13 +136,13 @@ export function NoteAsk({ lang }: Readonly<{ lang: Lang }>) {
         </div>
         <p className="max-w-prose text-sm text-muted-foreground">
           {t(
-            "AI ของเราตอบในเบราว์เซอร์นี้ คำถามจะไปถึง Google เมื่อกดถาม Gemini เท่านั้น ถ้าใช้ key ฟรีจะถามได้เฉพาะเรื่องทั่วไปที่ไม่มี IP โดเมน หรือชื่อบัญชี คำถามไม่ถูกบันทึก",
-            "Our AI answers in this browser. A question reaches Google only when you press Ask Gemini. With a free key, only general questions with no IP, domain or account name are allowed. Questions are not saved.",
+            "AI ของเราตอบในเบราว์เซอร์นี้ คำถามไม่ถูกบันทึกและไม่ถูกใช้เทรน ปุ่มถาม Gemini มีเฉพาะเมื่อใช้ key แบบเสียเงิน เพราะ key ฟรีอนุญาตให้ Google นำคำถามไปเทรนได้",
+            "Our AI answers in this browser. Questions are not saved or used for training. Ask Gemini appears only with a billed key, because a free key lets Google train on what is asked.",
           )}
         </p>
       </form>
       {turns.map((turn) => (
-        <TurnCard key={turn.id} turn={turn} t={t} lang={lang} canAsk={gemini.model !== null} onGemini={askGemini} />
+        <TurnCard key={turn.id} turn={turn} t={t} lang={lang} canAsk={gemini.paid} onGemini={askGemini} />
       ))}
     </main>
   );

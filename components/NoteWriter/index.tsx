@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { proposeWording, writeNote, type TeamKnowledge } from "@/lib/note/engine";
+import { writeNote, type TeamKnowledge } from "@/lib/note/engine";
 import { applyHelp, type Help } from "@/lib/note/helper";
 import { createMasker } from "@/lib/note/mask";
 import { parseLog } from "@/lib/note/parse";
@@ -27,7 +27,6 @@ interface Note {
 const BLANK: Note = { caseId: "", th: "", en: "", aiTh: "", aiEn: "" };
 const NO_TEAM: TeamKnowledge = { rules: [], wording: [] };
 const WORDS_KEY = "check-note-hide-words";
-type Proposal = { from: string; to: string };
 
 function CopyButton({ text, label, t }: Readonly<{ text: string; label: string; t: T }>) {
   const [done, setDone] = useState(false);
@@ -56,7 +55,6 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
   const [note, setNote] = useState<Note>(BLANK);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [proposals, setProposals] = useState<Proposal[]>([]);
   const [saved, setSaved] = useState<SavedNote[]>([]);
   const [gemini, setGemini] = useState<{ model: string | null; paid: boolean }>({ model: null, paid: false });
   const [team, setTeam] = useState<TeamKnowledge>(NO_TEAM);
@@ -78,7 +76,6 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
   const write = () => {
     const { th, en } = writeNote(log, { caseId: caseId.trim(), analyst: analyst.trim(), now: new Date() }, team);
     setNote({ caseId: caseId.trim(), th, en, aiTh: th, aiEn: en });
-    setProposals([]);
     setMessage(t("เขียนเสร็จแล้ว ตรวจกับ log จริงก่อนใช้", "Done. Check it against the real logs before use"));
     output.current?.scrollIntoView({ block: "start" });
   };
@@ -140,9 +137,6 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
         th: mask.hide(note.th),
         en: mask.hide(note.en),
       });
-      if (admin) {
-        setProposals([...proposeWording(note.aiTh, note.th), ...proposeWording(note.aiEn, note.en)]);
-      }
       setNote({ ...note, id: stored.id, aiTh: note.th, aiEn: note.en });
       setMessage(t("บันทึกแล้ว โดยปิดข้อมูลภายในก่อนเก็บ", "Saved, with internal data hidden first"));
       await refresh();
@@ -152,19 +146,9 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
     setBusy(false);
   };
 
-  const teach = async (p: Proposal) => {
-    try {
-      setTeam(await api<TeamKnowledge>("team", "POST", { kind: "wording", ...p }));
-      setProposals((all) => all.filter((x) => x !== p));
-    } catch (err) {
-      setMessage(errorText(codeOf(err), t));
-    }
-  };
-
   const openSaved = (n: SavedNote) => {
     if (busy) return;
     setNote({ id: n.id, caseId: n.caseId, th: n.th, en: n.en, aiTh: n.th, aiEn: n.en });
-    setProposals([]);
     setMessage("");
     output.current?.scrollIntoView({ block: "start" });
   };
@@ -285,24 +269,6 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
               " The Gemini button sends the log and note to Google, with internal IPs, emails, usernames, recognised host names and the words to hide hidden first.",
             )}
         </p>
-        {proposals.length > 0 && (
-          <div className="rounded-lg border border-border bg-card p-4">
-            <h2 className="pb-2 text-sm font-semibold">
-              {t("AI เรียนรู้จากที่คุณแก้: ใช้สำนวนนี้ทุกครั้งไหม เลือกเฉพาะข้อที่ไม่มีข้อมูลลูกค้า", "Learned from your edit: always use this wording? Pick only those with no customer data")}
-            </h2>
-            <ul>
-              {proposals.map((p) => (
-                <li key={p.from} className="flex items-center gap-3 border-t border-border py-2 text-sm">
-                  <span className="min-w-0 flex-1 wrap-anywhere">{`"${p.from}" → "${p.to}"`}</span>
-                  <Button onClick={() => teach(p)}>{t("สอน AI", "Teach")}</Button>
-                  <Button variant="outline" onClick={() => setProposals((all) => all.filter((x) => x !== p))}>
-                    {t("ไม่ใช้", "Skip")}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </section>
 
       <Saved t={t} notes={saved} onOpen={openSaved} onDelete={remove} />

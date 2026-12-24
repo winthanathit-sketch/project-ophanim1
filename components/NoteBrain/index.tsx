@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Nav } from "@/components/NoteWriter/Nav";
 import { api, type Lang, type T } from "@/components/NoteWriter/shared";
@@ -8,6 +8,7 @@ import type { TeamKnowledge } from "@/lib/note/engine";
 import {
   areas, practice, scoreOf, sitBlindExam, sitTrainingExam, type BlindResult, type Mark,
 } from "@/lib/note/brain";
+import rules from "@/note-ai/rules.json";
 import { Brain3D } from "./Brain3D";
 import { Network } from "./Network";
 import { Trainer } from "./Trainer";
@@ -64,7 +65,7 @@ function Answers({ results, t, lang }: Readonly<{ results: BlindResult[]; t: T; 
 }
 
 export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean }>) {
-  const t: T = (th, en) => (lang === "th" ? th : en);
+  const t: T = useCallback((th, en) => (lang === "th" ? th : en), [lang]);
   const [team, setTeam] = useState<TeamKnowledge>({ rules: [], wording: [], phrases: [] });
   const before = useMemo(() => scoreOf(sitBlindExam()), []);
   const results = useMemo(() => sitBlindExam(team.phrases), [team]);
@@ -133,6 +134,18 @@ export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean
       <section className="space-y-2">
         <h2 className="font-semibold">{t("ข้อสอบลับทีละข้อ", "The blind exam, question by question")}</h2>
         <Answers results={results} t={t} lang={lang} />
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">{t("กฎของ AI", "The AI's rules")}</h2>
+        <ol className="grid gap-x-8 md:grid-cols-2">
+          {rules.rules.map((r, i) => (
+            <li key={r.id} className="space-y-1 border-t border-border py-3 text-sm">
+              <p className="font-medium">{i + 1}. {r.rule[lang]}</p>
+              <p className="text-muted-foreground">{r.how[lang]}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <p className="max-w-prose text-sm text-muted-foreground">

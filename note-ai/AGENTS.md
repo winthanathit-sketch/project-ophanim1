@@ -2,8 +2,13 @@
 
 You are improving a rule-based analyst: it reads a security log and writes a note. You train it by editing two data files. You do not need any API key.
 
+## The AI's rules come first
+
+Read `note-ai/rules.json`. Rule 1: nothing entered on the site may train any AI. Do not weaken or remove a rule. Only the owner may change them.
+
 ## Edit only these files
 
+- `note-ai/orders.json`: what Gemini should teach next.
 - `note-ai/knowledge.json`: what it knows. One entry per attack scenario.
 - `note-ai/cases.json`: the exam. A made-up log and the correct answer.
 - `note-ai/topics.json`: answers for the question page. `ask` holds phrases a person would type. Keep answers defensive, in both languages, and leave out laws, figures or versions you have not checked.
@@ -28,6 +33,18 @@ Do not change anything outside `note-ai/`. If the reasoning in `lib/note/` looks
 - `attempt`: `true` if the activity is only an attempt, so no sign of success means it failed.
 - `techniques`: check each ID and name at https://attack.mitre.org. IDs do change.
 - `analysis`, `steps`, `unknowns`: always both `th` and `en`, saying the same thing. State what the log can prove, and mention the innocent explanation where there is one.
+
+## orders.json: tell Gemini what to teach
+
+Claude and GPT are the teachers and Gemini is the tutor. An order runs by itself when the admin opens `/note/brain`. Nobody needs to press a button.
+
+- `id`: `gpt-001`, `gpt-002` and so on (`claude-…` for Claude). Never reuse an id: finished orders do not run again. To repeat a lesson, add a new order.
+- `by`: `gpt` or `claude`.
+- `scenario`: an id from `knowledge.json`.
+- `rounds`: 1 to 3 lessons. A free key allows only a few requests, so choose what matters.
+- `teach`: up to 400 characters in English. Say which products and wording to cover, and which harmless activity looks similar. Nothing private, no address or domain, no working attack, and nothing from `blind.json`.
+
+What Gemini suggests is checked against the exam, then waits for the admin to accept it. Good phrases should later be moved into `knowledge.json` with a case.
 
 ## cases.json
 

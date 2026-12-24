@@ -34,3 +34,13 @@ describe("redactSecrets", () => {
     );
   });
 });
+
+it("stays fast on text made to slow it down", () => {
+  const long = ["a", "a-", "a.", "1.", "password", "a@", "user=", 'password="'].map((s) => s.repeat(Math.ceil(100_000 / s.length)));
+  for (const text of long) {
+    const start = performance.now();
+    redactSecrets(text);
+    createMasker("acme").hide(text);
+    expect(performance.now() - start, text.slice(0, 12)).toBeLessThan(1500);
+  }
+});
