@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { buildBrain, project } from "./brain3d";
+import { arrived, buildBrain, onItsWay, project } from "./brain3d";
 
 const brain = buildBrain(24, 600);
 
@@ -41,4 +41,29 @@ it("stays on the screen from every side, nearer points bigger", () => {
   const back = project({ x: 0, y: 0, z: -1 }, 0, 0, 100, 100);
   expect(front.scale).toBeGreaterThan(back.scale);
   expect(front.depth).toBeGreaterThan(back.depth);
+});
+
+it("winds lines along the folds, each on one half only", () => {
+  expect(brain.folds.length).toBeGreaterThan(1500);
+  for (const { a, b, owner } of brain.folds) {
+    expect(a.x * b.x).toBeGreaterThan(0);
+    expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeLessThan(0.15);
+    expect(owner).toBeGreaterThanOrEqual(0);
+  }
+});
+
+it("starts empty, and ends with every piece exactly in place", () => {
+  for (const p of brain.points) {
+    expect(p.born >= 0 && p.born <= 1).toBe(true);
+    expect(arrived(p.born, 0)).toBe(0);
+    expect(arrived(p.born, 1)).toBe(1);
+  }
+  const p = brain.points[5];
+  expect(onItsWay(p, 1)).toBe(p);
+  const away = (here: number) => {
+    const q = onItsWay(p, here);
+    return Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z);
+  };
+  expect(away(0)).toBeGreaterThan(away(0.6));
+  expect(away(0.6)).toBeGreaterThan(away(0.95));
 });
