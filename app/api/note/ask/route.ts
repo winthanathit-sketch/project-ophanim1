@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { openNote, readBody, refuse, textField } from "@/lib/note/access";
-import { askPrompt, isGeneral, QUESTION_MAX, readReply } from "@/lib/note/ask";
+import { askPrompt, QUESTION_MAX, readReply } from "@/lib/note/ask";
 import { askGemini, geminiFailure, readGemini, unseal } from "@/lib/note/gemini";
 import { redactSecrets } from "@/lib/note/mask";
 import { overLimit } from "@/lib/rate-limit";
@@ -21,8 +21,9 @@ export async function POST(request: NextRequest): Promise<Response> {
   const config = await readGemini(store);
   const key = config && unseal(config.sealed, secret);
   if (!config || !key) return refuse("no_key", 409);
-  // Google may use what is sent with an unpaid key to improve its products.
-  if (config.paid !== true && !isGeneral(question)) return refuse("general_only", 409);
+  // Rule 1: nothing typed here may train any AI, and Google may use what an
+  // unpaid key sends to improve its models.
+  if (config.paid !== true) return refuse("gemini_unpaid", 409);
   const { limited } = await overLimit(store, `ask:${caller.email}`, PER_MINUTE);
   if (limited) return refuse("rate_limited", 429);
   try {

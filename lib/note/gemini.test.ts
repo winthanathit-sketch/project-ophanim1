@@ -6,8 +6,10 @@ const state = vi.hoisted(() => ({
   data: new Map<string, unknown>(),
   email: "boss@gmail.com",
   redis: true,
+  site: "",
 }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { email: state.email } }) }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(state.site ? { "sec-fetch-site": state.site } : {}) }));
 vi.mock("@/lib/ti/cache", () => ({
   getRedis: () =>
     state.redis
@@ -20,13 +22,16 @@ vi.mock("@/lib/ti/cache", () => ({
             return n;
           },
           expire: async () => 1,
+          hgetall: async (k: string) => state.data.get(k) ?? null,
+          hset: async (k: string, f: object) => state.data.set(k, { ...(state.data.get(k) as object), ...f }),
         }
       : null,
 }));
 
 import { DELETE, GET, POST, PUT } from "@/app/api/note/gemini/route";
 import { POST as ask } from "@/app/api/note/ask/route";
-import { POST as train } from "@/app/api/note/train/route";
+import { GET as progress, POST as train } from "@/app/api/note/train/route";
+import { ORDERS } from "./orders";
 import { seal, unseal } from "./gemini";
 
 const req = (body: unknown) => new Request("http://x/", { method: "POST", body: JSON.stringify(body) }) as NextRequest;
@@ -48,6 +53,7 @@ beforeEach(() => {
   state.data.clear();
   state.email = "boss@gmail.com";
   state.redis = true;
+  state.site = "";
   sent.length = 0;
   reply = () => say(GOOD);
   vi.stubEnv("ADMIN_EMAIL", "boss@gmail.com");
@@ -106,29 +112,39 @@ it("never sends a note with a free key, but lets it train", async () => {
   expect((await POST(req(NOTE))).status).toBe(409);
   expect(sent).toEqual([]);
 
-  reply = () => say(JSON.stringify({ attacks: ["a"], normals: ["b", "c", "d"], phrases: ["Odd Thing"] }));
+  reply = () => say(JSON.stringify({ attacks: ["saw an odd thing"], normals: ["b", "c", "d"], phrases: ["Odd Thing", "from 198.51.100.4"] }));
   const lesson = await train(req({ scenario: "ransomware", log: "SECRET LOG" }));
-  expect(await lesson.json()).toEqual({ attacks: ["a"], normals: ["b", "c", "d"], phrases: ["odd thing"] });
+  const { waiting, ...result } = (await lesson.json()) as { waiting: { find: string }[] };
+  expect(result).toEqual({ kept: 1, rejected: 0, done: {} });
+  expect(waiting.map((p) => p.find)).toEqual(["odd thing"]);
+  // An order in git says what to teach. Text sent along is ignored.
+  const ordered = await train(req({ order: ORDERS[0].id, teach: "SECRET LOG" }));
+  expect(await ordered.json()).toMatchObject({ done: { [ORDERS[0].id]: 1 } });
+  expect(sent[1]).toContain(JSON.stringify(ORDERS[0].teach).slice(1, -1));
+  expect(sent[1]).not.toContain("SECRET LOG");
+  expect(await (await progress()).json()).toMatchObject({ done: { [ORDERS[0].id]: 1 } });
   expect(sent[0]).not.toContain("SECRET LOG");
   expect((await train(req({ scenario: "nope" }))).status).toBe(400);
   reply = () => say("sorry");
   expect((await train(req({ scenario: "ransomware" }))).status).toBe(502);
   reply = () => new Response("", { status: 429 });
   expect(await (await train(req({ scenario: "ransomware" }))).json()).toEqual({ error: "rate_limited" });
-  for (let i = 0; i < 8; i++) await train(req({ scenario: "ransomware" }));
+  for (let i = 0; i < 7; i++) await train(req({ scenario: "ransomware" }));
   expect((await train(req({ scenario: "ransomware" }))).status).toBe(429);
   await DELETE();
   expect((await train(req({ scenario: "ransomware" }))).status).toBe(409);
   state.email = "staff@gmail.com";
+  expect((await progress()).status).toBe(403);
   expect((await train(req({ scenario: "ransomware" }))).status).toBe(403);
 });
 
-it("answers security questions, keeping private ones from a free key", async () => {
+it("answers security questions, but never with a free key", async () => {
   expect((await ask(req({ question: "What is SIEM" }))).status).toBe(409);
   await PUT(req({ key: "k" }));
   expect((await ask(req({}))).status).toBe(400);
-  expect(await (await ask(req({ question: "is 10.1.2.3 safe" }))).json()).toEqual({ error: "general_only" });
+  expect(await (await ask(req({ question: "What is SIEM" }))).json()).toEqual({ error: "gemini_unpaid" });
   expect(sent).toEqual([]);
+  await PUT(req({ paid: true }));
   reply = () => say('{"onTopic":true,"th":"ก","en":"a"}');
   expect(await (await ask(req({ question: "What is SIEM" }))).json()).toEqual({ th: "ก", en: "a" });
   reply = () => say('{"onTopic":false}');
@@ -137,9 +153,8 @@ it("answers security questions, keeping private ones from a free key", async () 
   expect((await ask(req({ question: "What is SIEM" }))).status).toBe(502);
   reply = () => new Response("", { status: 500 });
   expect((await ask(req({ question: "What is SIEM" }))).status).toBe(502);
-  await PUT(req({ paid: true }));
   reply = () => say('{"onTopic":true,"th":"ก","en":"a"}');
-  expect((await ask(req({ question: "is 10.1.2.3 safe" }))).status).toBe(200);
+  expect((await ask(req({ question: "is MASKED_INTERNAL_IP_1 safe" }))).status).toBe(200);
   await ask(req({ question: "What is SIEM" }));
   expect((await ask(req({ question: "What is SIEM" }))).status).toBe(429);
 });

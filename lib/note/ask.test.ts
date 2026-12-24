@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answer, askPrompt, isGeneral, readReply, TOPICS } from "./ask";
+import { answer, askPrompt, readReply, TOPICS } from "./ask";
 import { SCENARIOS } from "./engine";
 
 const ids = (q: string) => answer(q).map((a) => a.id);
@@ -22,16 +22,6 @@ describe("answer", () => {
     const all = [...TOPICS, ...SCENARIOS].map((x) => x.id);
     expect(new Set(all).size).toBe(all.length);
   });
-});
-
-it("lets only general questions out with a free key", () => {
-  expect(isGeneral("ควรเริ่มทำ Zero Trust อย่างไร")).toBe(true);
-  for (const q of [
-    "ใครใช้ 10.1.2.3", "is 198.51.100.4 bad", "is bad.example.com safe", "why did user=somchai fail", "a@example.com got mail",
-    "password=hunter2 ok?", "x".repeat(301), "1\n2\n3\n4", `hash ${"a".repeat(64)}`, "host=FILE01 is slow",
-  ]) {
-    expect(isGeneral(q), q).toBe(false);
-  }
 });
 
 it("reads a reply, and passes on a refusal", () => {

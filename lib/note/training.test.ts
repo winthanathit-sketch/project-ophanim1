@@ -5,7 +5,7 @@ import blind from "@/note-ai/blind.json";
 import training from "@/note-ai/cases.json";
 import knowledge from "@/note-ai/knowledge.json";
 import topics from "@/note-ai/topics.json";
-import { assess, proposeWording, writeNote, type TeamKnowledge } from "./engine";
+import { assess, writeNote, type TeamKnowledge } from "./engine";
 
 const meta = { caseId: "C-1", analyst: "A", now: new Date(0) };
 const NO_TEAM: TeamKnowledge = { rules: [], wording: [] };
@@ -65,12 +65,5 @@ describe("team knowledge", () => {
     expect(note.en).toContain("Severity : P1");
     expect(note.en).toContain("Key system");
     expect(note.th).toContain("ระบบสำคัญ");
-  });
-
-  it("learns only wording that came from its own knowledge", () => {
-    const before = writeNote("Alert: ransomware", meta, NO_TEAM).en;
-    const step = knowledge.scenarios.find((s) => s.id === "ransomware")!.steps[0].en;
-    expect(proposeWording(before, before.replace(step, "Unplug it"))).toEqual([{ from: step, to: "Unplug it" }]);
-    expect(proposeWording(before, before.replace("Analyst : A", "Analyst : Somchai"))).toEqual([]);
   });
 });

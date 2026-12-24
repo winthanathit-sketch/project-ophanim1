@@ -1,11 +1,9 @@
 /**
  * Questions about cyber security. The AI answers from its own knowledge first,
- * in the browser. Gemini can add to that when a key is set.
+ * in the browser. Gemini can add to that when a billed key is set.
  */
 import topics from "@/note-ai/topics.json";
 import { matches, SCENARIOS, type Bilingual, type Scenario } from "./engine";
-import { createMasker } from "./mask";
-import { parseLog } from "./parse";
 
 export interface Answer {
   id: string;
@@ -15,7 +13,6 @@ export interface Answer {
 
 export const TOPICS = topics.topics as { id: string; ask: string[]; title: Bilingual; answer: Bilingual }[];
 export const QUESTION_MAX = 2000;
-const GENERAL_MAX = 300;
 
 function aboutScenario(s: Scenario): Answer {
   const ids = s.techniques.map((t) => `${t.id} ${t.name}`).join(", ");
@@ -44,17 +41,6 @@ export function answer(question: string): Answer[] {
     .map((t) => ({ id: t.id, title: t.title, text: t.answer }));
   const scenario = SCENARIOS.filter((s) => [...namesOf(s), ...s.find].some((n) => matches(question, n))).map(aboutScenario);
   return [...topic, ...scenario].slice(0, 2);
-}
-
-/**
- * Whether a question is general: short, and naming no address, domain, hash,
- * account or secret. Only such a question may go out with a free key.
- */
-export function isGeneral(question: string): boolean {
-  const text = question.trim();
-  const { iocs, internalIps, users, hosts } = parseLog(text);
-  const named = iocs.length + internalIps.length + users.length + hosts.length > 0;
-  return text.length <= GENERAL_MAX && text.split("\n").length <= 3 && !named && createMasker().hide(text) === text;
 }
 
 export function askPrompt(question: string): string {
