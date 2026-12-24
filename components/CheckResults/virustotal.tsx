@@ -54,12 +54,16 @@ export function VirusTotalTile({
     else if (result?.status === "rate_limited") message = "VirusTotal rate limit reached";
     else if (!pending) message = "No VirusTotal result";
 
+    let note = "Unavailable";
+    if (result?.status === "ok") note = "Multi-engine reputation";
+    else if (pending) note = "Checking";
+
     return (
         <Tile
             span={12}
             id="virustotal"
             title="VirusTotal report"
-            note={result?.status === "ok" ? "Multi-engine reputation" : pending ? "Checking" : "Unavailable"}
+            note={note}
             className="space-y-3"
         >
             <div className="flex flex-wrap items-start justify-between gap-3">
