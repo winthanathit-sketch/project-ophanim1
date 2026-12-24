@@ -72,6 +72,7 @@ export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean
   const lessons = useMemo(() => practice(), []);
   const groups = useMemo(() => areas(), []);
   // Starts complete, so the page reads without motion. Play runs it again.
+  const [learning, setLearning] = useState<string[]>([]);
   const [done, setDone] = useState(results.length);
   const playing = done < results.length;
 
@@ -87,6 +88,13 @@ export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean
   const seen = results.slice(0, done);
   const score = scoreOf(seen);
   const current = playing ? results[done] : null;
+  let statusText = t("เขียว = จับได้ แดง = มองไม่เห็น น้ำเงิน = ข้อสอบลับยังไม่มีเรื่องนี้ จุดใหญ่ = ฝึกมามาก เส้นวิ่งเฉพาะตอนเรียนรู้จริง ลากเพื่อหมุน", "Green = caught. Red = missed. Dark blue = not in the blind exam yet. Bigger dot = more practice. Lines run only while it is really learning. Drag to turn.");
+  if (learning.length > 0) {
+    const names = groups.flatMap((g) => g.scenarios).filter((x) => learning.includes(x.id)).map((x) => x.name[lang]);
+    statusText = `${t("กำลังเรียนรู้", "Learning")}: ${names.join(", ")} · ${t("ฟ้า = ความรู้เข้า ทอง = คำถามออก", "Blue = knowledge in. Gold = questions out.")}`;
+  } else if (current) {
+    statusText = `${t("ข้อ", "Question")} ${done + 1}/${results.length}: ${current.name[lang]}`;
+  }
   const known = groups.reduce((n, g) => n + g.scenarios.length, 0);
 
   return (
@@ -102,12 +110,10 @@ export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean
             {t("เล่นการทำข้อสอบ", "Play the exam")}
           </Button>
           <p role="status" className="min-w-0 flex-1 text-sm text-muted-foreground">
-            {current
-              ? `${t("ข้อ", "Question")} ${done + 1}/${results.length}: ${current.name[lang]}`
-              : t("เขียว = จับได้ แดง = มองไม่เห็น น้ำเงิน = ข้อสอบลับยังไม่มีเรื่องนี้ จุดใหญ่ = ฝึกมามาก เส้นวิ่งฟ้า = ข้อมูลเข้า เส้นวิ่งทอง = คำตอบออก ลากเพื่อหมุน", "Green = caught. Red = missed. Dark blue = not in the blind exam yet. Bigger dot = more practice. Blue line = data in. Gold line = answer out. Drag to turn.")}
+            {statusText}
           </p>
         </div>
-        <Brain3D groups={groups} lessons={lessons} seen={seen} current={current} lang={lang} />
+        <Brain3D groups={groups} lessons={lessons} seen={seen} current={current} learning={learning} lang={lang} />
         <details className="rounded-lg border border-border bg-card">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium">{t("ดูเป็นแผนผัง", "See it as a map")}</summary>
           <div className="px-4 pb-4">
@@ -122,7 +128,7 @@ export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean
         <Bar label={t("ตอบถูกทั้งข้อ", "Fully right answers")} value={score.right} total={score.total} colour="bg-emerald-500" note={t("รวมเรื่องปกติที่ตอบถูกว่าไม่มีอะไร", "Includes normal activity correctly left alone.")} />
       </section>
 
-      {admin && <Trainer t={t} lang={lang} team={team} onTeam={setTeam} />}
+      {admin && <Trainer t={t} lang={lang} team={team} onTeam={setTeam} onLearning={setLearning} />}
 
       <section className="space-y-2">
         <h2 className="font-semibold">{t("ข้อสอบลับทีละข้อ", "The blind exam, question by question")}</h2>

@@ -8,6 +8,8 @@ import { judge, type Lesson } from "@/lib/note/trainer";
 
 /** A free key allows only a few requests a minute. */
 const GAP_MS = 7000;
+/** How long the brain shows phrases going in once they are saved. */
+const TAUGHT_MS = 6000;
 
 type Candidate = Omit<Phrase, "id">;
 
@@ -26,7 +28,15 @@ export function Trainer({
   lang,
   team,
   onTeam,
-}: Readonly<{ t: T; lang: Lang; team: TeamKnowledge; onTeam: (team: TeamKnowledge) => void }>) {
+  onLearning,
+}: Readonly<{
+  t: T;
+  lang: Lang;
+  team: TeamKnowledge;
+  onTeam: (team: TeamKnowledge) => void;
+  /** The scenarios being learned at this moment; empty when none is. */
+  onLearning: (scenarios: string[]) => void;
+}>) {
   const [running, setRunning] = useState(false);
   const [status, setStatus] = useState("");
   const [found, setFound] = useState<Candidate[]>([]);
@@ -47,6 +57,7 @@ export function Trainer({
       if (i > 0) await wait(GAP_MS, control.signal);
       if (control.signal.aborted) break;
       setStatus(`${t("กำลังฝึก", "Training")} ${i + 1}/${SCENARIOS.length}: ${scenario.name[lang]}`);
+      onLearning([scenario.id]);
       try {
         const lesson = await api<Lesson>("train", "POST", { scenario: scenario.id });
         const result = judge(scenario.id, lesson, learned);
@@ -59,6 +70,8 @@ export function Trainer({
         if (codeOf(err) === "bad_answer") continue;
         problem = ` ${errorText(codeOf(err), t)}`;
         break;
+      } finally {
+        onLearning([]);
       }
     }
     setStatus(
@@ -75,6 +88,8 @@ export function Trainer({
       onTeam(await api<TeamKnowledge>("team", "POST", { kind: "phrases", phrases: found }));
       setStatus(t(`สอนแล้ว ${found.length} คำ ดูคะแนนใหม่ด้านบน`, `Taught ${found.length} phrases. See the new score above.`));
       setFound([]);
+      onLearning([...new Set(found.map((p) => p.scenario))]);
+      setTimeout(() => onLearning([]), TAUGHT_MS);
     } catch (err) {
       setStatus(errorText(codeOf(err), t));
     }

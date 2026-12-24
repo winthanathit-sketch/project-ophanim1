@@ -21,13 +21,15 @@ interface Props {
   lessons: Map<string, number>;
   seen: BlindResult[];
   current: BlindResult | null;
+  /** Scenarios being learned right now. Only these have lines. */
+  learning: string[];
   lang: Lang;
 }
 
 /** The AI as a 3D brain, each part coloured by how well it knows one thing,
- *  with light running in and out along the lines. It sways by itself and can be dragged.
+ *  with light running in and out only while it learns. It sways by itself and can be dragged.
  *  The flat map below it says the same thing in words. */
-export function Brain3D({ groups, lessons, seen, current, lang }: Readonly<Props>) {
+export function Brain3D({ groups, lessons, seen, current, learning, lang }: Readonly<Props>) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scenarios = useMemo(() => groups.flatMap((g) => g.scenarios), [groups]);
   const places = useMemo(() => placeSpots(scenarios.length), [scenarios]);
@@ -38,6 +40,7 @@ export function Brain3D({ groups, lessons, seen, current, lang }: Readonly<Props
     label: s.name[lang].replace(/\s*\(.*\)$/, ""),
     state: stateOf(s.id, seen),
     active: active.includes(s.id),
+    learning: learning.includes(s.id),
     strength: Math.min(1, (lessons.get(s.id) ?? 0) / 8),
   }));
   // The drawing loop reads these, so a new answer never restarts the turning.
@@ -144,7 +147,7 @@ export function Brain3D({ groups, lessons, seen, current, lang }: Readonly<Props
     <canvas
       ref={canvas}
       role="img"
-      aria-label={lang === "th" ? "สมอง AI แบบสามมิติ มีเส้นวิ่งเข้าและออก ลากเพื่อหมุน" : "The AI's brain in 3D, with lines running in and out. Drag to turn it"}
+      aria-label={lang === "th" ? "สมอง AI แบบสามมิติ มีเส้นวิ่งเข้าออกตอนเรียนรู้ ลากเพื่อหมุน" : "The AI's brain in 3D, with lines running in and out while it learns. Drag to turn it"}
       className="block w-full cursor-grab touch-pan-y rounded-lg border border-border bg-[#060a16] active:cursor-grabbing"
       style={{ height: HEIGHT }}
     />

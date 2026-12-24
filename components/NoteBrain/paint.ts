@@ -4,7 +4,10 @@ import type { SpotState } from "./state";
 export interface Spot {
   label: string;
   state: SpotState;
+  /** In the exam question being asked. */
   active: boolean;
+  /** Being learned right now, which is when its lines run. */
+  learning: boolean;
   /** How much it has been trained, 0 to 1. */
   strength: number;
 }
@@ -28,16 +31,16 @@ interface Line {
   way: "in" | "out";
   /** Meets the far side of the brain, so the brain covers its end. */
   behind: boolean;
-  active: boolean;
   offset: number;
 }
 
-type Tone = SpotState | "active";
+type Tone = SpotState | "active" | "learning";
 const RGB: Record<Tone, string> = {
   caught: "52,231,160",
   missed: "255,86,102",
   idle: "84,132,255",
   active: "120,200,255",
+  learning: "150,225,255",
 };
 const WAY = { in: "70,205,255", out: "255,190,70" };
 const FONT = '500 13px "Noto Sans Thai", "Sarabun", Inter, system-ui, sans-serif';
@@ -50,9 +53,16 @@ const TAIL = 0.2;
 const TAIL_STEPS = 9;
 
 /** How brightly the net glows in each part. */
-const POWER: Record<Tone, number> = { caught: 0.8, missed: 0.8, idle: 0.55, active: 1.5 };
+const POWER: Record<Tone, number> = { caught: 0.8, missed: 0.8, idle: 0.55, active: 1.4, learning: 2 };
 
-const toneOf = (spot: Spot): Tone => (spot.active ? "active" : spot.state);
+/** Strands in each bundle of lines, and lights on each strand. */
+const STRANDS = 6;
+const LIGHTS = 2;
+
+function toneOf(spot: Spot): Tone {
+  if (spot.learning) return "learning";
+  return spot.active ? "active" : spot.state;
+}
 
 /** Colour and brightness of every spot's part of the brain, then of the rest. */
 export function coloursOf(spots: Spot[]): Float32Array {
@@ -70,20 +80,22 @@ function glow(c: CanvasRenderingContext2D, x: number, y: number, radius: number,
   c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 }
 
-/** Two lines for each spot, from the edge of the picture in and back out. */
+/** A bundle of lines in and one out, for the spots being learned. */
 function linesOf(ports: Port[], at: Projected[], spots: Spot[], view: View): Line[] {
-  return ports.flatMap((port, i) => {
-    const edge = view.width / 2 + port.side * (view.width / 2 + 10);
+  const bundle = (i: number, way: Line["way"]) => {
+    const { side, row } = ports[i];
     const spot = at[i];
-    const line = (way: Line["way"]): Line => {
-      const shift = way === "in" ? -7 : 7;
-      const far = { x: edge, y: 14 + port.row * (view.height - 28) + shift };
-      const bend = { x: (edge + spot.x) / 2 + port.side * view.width * 0.04, y: far.y + shift };
+    const edge = view.width / 2 + side * (view.width / 2 + 10);
+    return Array.from({ length: STRANDS }, (_, k): Line => {
+      const spread = 12 + k * 20;
+      const y = view.height * (0.25 + row * 0.5) + (way === "in" ? -spread : spread);
+      const far = { x: edge, y };
+      const bend = { x: (edge + spot.x) / 2 + side * view.width * 0.04, y };
       const [from, to] = way === "in" ? [far, spot] : [spot, far];
-      return { from, bend, to, way, behind: spot.z < FACING, active: spots[i].active, offset: (i * 0.37 + (way === "in" ? 0 : 0.5)) % 1 };
-    };
-    return [line("in"), line("out")];
-  });
+      return { from, bend, to, way, behind: spot.z < FACING, offset: (k * 0.37 + (way === "in" ? 0 : 0.5)) % 1 };
+    });
+  };
+  return spots.flatMap((spot, i) => (spot.learning ? [...bundle(i, "in"), ...bundle(i, "out")] : []));
 }
 
 function along({ from, bend, to }: Line, t: number): Dot {
@@ -94,17 +106,9 @@ function along({ from, bend, to }: Line, t: number): Dot {
   };
 }
 
-/** The line itself, faint, and a streak of light running along it. */
-function drawLine(c: CanvasRenderingContext2D, line: Line, time: number) {
+/** One light with a tail, `head` of the way along. */
+function drawLight(c: CanvasRenderingContext2D, line: Line, head: number) {
   const rgb = WAY[line.way];
-  c.strokeStyle = `rgba(${rgb},${line.active ? 0.7 : 0.2})`;
-  c.lineWidth = line.active ? 1.8 : 1;
-  c.beginPath();
-  c.moveTo(line.from.x, line.from.y);
-  c.quadraticCurveTo(line.bend.x, line.bend.y, line.to.x, line.to.y);
-  c.stroke();
-
-  const head = ((time * (line.active ? 0.9 : 0.32) + line.offset) % 1) * (1 + TAIL);
   for (let k = 0; k < TAIL_STEPS; k++) {
     const a = head - (TAIL * (k + 1)) / TAIL_STEPS;
     const b = head - (TAIL * k) / TAIL_STEPS;
@@ -118,18 +122,28 @@ function drawLine(c: CanvasRenderingContext2D, line: Line, time: number) {
     c.lineTo(q.x, q.y);
     c.stroke();
   }
-  if (head < 1) {
-    const p = along(line, head);
-    glow(c, p.x, p.y, line.active ? 14 : 9, rgb, 0.9);
-  }
+  if (head >= 1) return;
+  const p = along(line, head);
+  glow(c, p.x, p.y, 10, rgb, 0.9);
+}
+
+/** The line itself, faint, and the lights running along it. */
+function drawLine(c: CanvasRenderingContext2D, line: Line, time: number) {
+  c.strokeStyle = `rgba(${WAY[line.way]},0.28)`;
+  c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(line.from.x, line.from.y);
+  c.quadraticCurveTo(line.bend.x, line.bend.y, line.to.x, line.to.y);
+  c.stroke();
+  for (let k = 0; k < LIGHTS; k++) drawLight(c, line, ((time * 0.55 + line.offset + k / LIGHTS) % 1) * (1 + TAIL));
 }
 
 function drawSpots(c: CanvasRenderingContext2D, view: View, at: Projected[], spots: Spot[], near: boolean) {
   for (const [i, spot] of spots.entries()) {
     const { x, y, z, scale } = at[i];
     if (z >= FACING !== near) continue;
-    const beat = spot.active ? 1.3 + 0.35 * Math.sin(view.time * 12) : 1;
-    const radius = (spot.state === "idle" && !spot.active ? 16 : 26 + spot.strength * 16) * scale * beat;
+    const beat = spot.active || spot.learning ? 1.3 + 0.35 * Math.sin(view.time * 12) : 1;
+    const radius = (spot.state === "idle" && !spot.active && !spot.learning ? 16 : 26 + spot.strength * 16) * scale * beat;
     glow(c, x, y, radius, RGB[toneOf(spot)], 0.9);
     c.fillStyle = "rgba(255,255,255,0.95)";
     c.beginPath();
@@ -145,8 +159,8 @@ function drawLabels(c: CanvasRenderingContext2D, view: View, at: Projected[], sp
   const taken: { x: number; y: number; w: number }[] = [];
   const order = spots
     .map((spot, i) => ({ spot, p: at[i] }))
-    .filter(({ spot, p }) => spot.active || p.z >= FACING)
-    .sort((a, b) => Number(b.spot.active) - Number(a.spot.active) || b.p.z - a.p.z);
+    .filter(({ spot, p }) => spot.active || spot.learning || p.z >= FACING)
+    .sort((a, b) => Number(b.spot.active || b.spot.learning) - Number(a.spot.active || a.spot.learning) || b.p.z - a.p.z);
   const most = view.width < NARROW ? NARROW_NAMES : order.length;
   for (const { spot, p } of order) {
     if (taken.length >= most) break;

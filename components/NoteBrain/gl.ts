@@ -38,7 +38,7 @@ void main() {
 }`;
 
 /** Dark folded glass under a glowing net. The net takes the colour of the spot
- *  that owns each part, and light runs along its threads. */
+ *  that owns each part, and light runs along the threads of a part while it is being learned. */
 const FRAGMENT = `#version 300 es
 precision highp float;
 in vec3 vNormal;
@@ -75,7 +75,7 @@ void main() {
   float node = (1.0 - smoothstep(0.7, 1.9, length(off))) * room;
   float run = off.x < off.y ? vGrid.y : vGrid.x;
   float lane = off.x < off.y ? floor(vGrid.x + 0.5) : floor(vGrid.y + 0.5) + 7.0;
-  float pulse = pow(0.5 + 0.5 * sin(run * 0.7 - time * 2.4 + lane * 2.1), 22.0);
+  float pulse = pow(0.5 + 0.5 * sin(run * 0.7 - time * 2.4 + lane * 2.1), 22.0) * step(1.7, power);
   float strength = power * (0.3 + 0.7 * ridge) + pulse * 0.8;
   c += tint * (thread * strength * 1.35 + halo * (power + pulse * 2.0));
   c += mix(tint, vec3(1.0), 0.4) * node * (0.12 + power * 0.75);
