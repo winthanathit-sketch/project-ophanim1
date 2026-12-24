@@ -58,7 +58,7 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
   const [message, setMessage] = useState("");
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [saved, setSaved] = useState<SavedNote[]>([]);
-  const [gemini, setGemini] = useState<string | null>(null);
+  const [gemini, setGemini] = useState<{ model: string | null; paid: boolean }>({ model: null, paid: false });
   const [team, setTeam] = useState<TeamKnowledge>(NO_TEAM);
   const output = useRef<HTMLDivElement>(null);
 
@@ -72,7 +72,7 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
     setWords(localStorage.getItem(WORDS_KEY) ?? "");
     void refresh();
     api<TeamKnowledge>("team", "GET").then(setTeam, () => undefined);
-    api<{ model: string | null }>("gemini", "GET").then((g) => setGemini(g.model), () => undefined);
+    api<{ model: string | null; paid: boolean }>("gemini", "GET").then(setGemini, () => undefined);
   }, [refresh]);
 
   const write = () => {
@@ -186,7 +186,7 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
         <Link href="/note/brain" className="text-sm text-brand hover:underline">{t("ดูสมอง AI", "See the AI's brain")}</Link>
       </div>
       {admin && <Team t={t} team={team} onTeam={setTeam} />}
-      {admin && <Gemini t={t} model={gemini} onModel={setGemini} />}
+      {admin && <Gemini t={t} model={gemini.model} paid={gemini.paid} onChange={setGemini} />}
 
       <section className="space-y-3">
         <label htmlFor="note-log" className="block font-semibold">
@@ -264,7 +264,7 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
           <Button size="lg" disabled={!ready || busy} onClick={save}>
             {t("บันทึก", "Save")}
           </Button>
-          {gemini && (
+          {gemini.paid && (
             <Button size="lg" variant="outline" disabled={!ready || busy || !log.trim()} onClick={askGemini}>
               {t("ให้ Gemini ช่วยเขียน", "Ask Gemini to help")}
             </Button>
@@ -279,7 +279,7 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
             "การตรวจ IOC จะส่งเฉพาะ IP ภายนอก โดเมน และ hash (ไม่เกิน 4 รายการ) ไปยังแหล่งข้อมูลทั้งหมดของ CHECK ไม่ส่งข้อความ log",
             "Checking IOCs sends only outside IPs, domains and hashes (up to 4) to all of CHECK's sources, not the log text.",
           )}
-          {gemini &&
+          {gemini.paid &&
             t(
               " ปุ่ม Gemini ส่ง log และโน้ตไปที่ Google โดยซ่อน IP ภายใน อีเมล ชื่อผู้ใช้ ชื่อเครื่องที่อ่านได้ และคำที่ต้องปิดก่อน",
               " The Gemini button sends the log and note to Google, with internal IPs, emails, usernames, recognised host names and the words to hide hidden first.",

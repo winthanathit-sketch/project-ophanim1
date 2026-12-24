@@ -4,7 +4,9 @@
  * everywhere else in the app, so here it counts as the admin.
  */
 import { adminEmail, isAdmin } from "@/lib/auth-access";
+import { authSecret } from "@/lib/auth-secret";
 import { requireSession } from "@/lib/require-session";
+import { getRedis } from "@/lib/ti/cache";
 
 export interface Caller {
   email: string;
@@ -40,4 +42,14 @@ export function textField(value: unknown, max: number): string | null {
   if (typeof value !== "string") return null;
   const text = value.trim();
   return text.length <= max ? text : null;
+}
+
+/** The caller, storage and secret a Gemini route needs, or the refusal. */
+export async function openNote(adminOnly: boolean) {
+  const caller: Caller | Response = await noteCaller();
+  if (caller instanceof Response) return caller;
+  if (adminOnly && !caller.admin) return refuse("admin_only", 403);
+  const store = getRedis();
+  const secret = authSecret();
+  return store && secret ? { caller, store, secret } : refuse("no_store", 503);
 }

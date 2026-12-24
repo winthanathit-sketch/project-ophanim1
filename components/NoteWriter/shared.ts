@@ -7,7 +7,7 @@ const ERRORS: Record<string, [string, string]> = {
   no_store: ["ยังไม่ได้ต่อฐานข้อมูล Redis", "The Redis database is not connected"],
   rate_limited: ["ใช้งานถี่เกินไป รอสักครู่", "Too many requests. Wait a moment"],
   no_key: ["ยังไม่มี Gemini API key ให้ผู้ดูแลใส่ก่อน", "No Gemini API key yet. The admin adds one"],
-  gemini_unpaid: ["ต้องยืนยันว่าเปิด Cloud Billing แล้ว", "Confirm Cloud Billing first"],
+  gemini_unpaid: ["key ฟรีใช้กับ log จริงไม่ได้ ใช้ฝึก AI เท่านั้น", "A free key cannot be used on real logs, only for training"],
   no_model: ["key นี้ไม่มีรุ่นที่ใช้เขียนได้", "This key has no model that can write"],
   bad_key: ["API key ไม่ถูกต้องหรือไม่มีสิทธิ์", "The API key is invalid or lacks access"],
   timeout: ["Gemini ตอบช้าเกินไป ลองใหม่", "Gemini took too long. Try again"],

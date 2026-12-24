@@ -8,7 +8,7 @@
  *   saved notes are never used to train anything.
  */
 import { randomUUID } from "node:crypto";
-import type { TeamKnowledge, TeamRule, Wording } from "./engine";
+import type { Phrase, TeamKnowledge, TeamRule, Wording } from "./engine";
 
 /** The slice of the Upstash client used here, so tests can pass a fake. */
 export interface NoteStore {
@@ -23,6 +23,7 @@ export interface NoteStore {
 
 export const TEAM_KEY = "note:team";
 const TEAM_LIMIT = 200;
+const PHRASE_LIMIT = 500;
 export const SAVED_LIMIT = 300;
 
 export interface SavedNote {
@@ -34,7 +35,7 @@ export interface SavedNote {
 }
 
 export async function readTeam(store: NoteStore): Promise<TeamKnowledge> {
-  return { rules: [], wording: [], ...((await store.get(TEAM_KEY)) as Partial<TeamKnowledge> | null) };
+  return { rules: [], wording: [], phrases: [], ...((await store.get(TEAM_KEY)) as Partial<TeamKnowledge> | null) };
 }
 
 async function writeTeam(store: NoteStore, team: TeamKnowledge): Promise<TeamKnowledge> {
@@ -54,11 +55,20 @@ export async function addWording(store: NoteStore, wording: Omit<Wording, "id">)
   return writeTeam(store, { ...team, wording: [{ ...wording, id: randomUUID() }, ...others].slice(0, TEAM_LIMIT) });
 }
 
+/** Add phrases learned in training, leaving out any already known. */
+export async function addPhrases(store: NoteStore, phrases: Omit<Phrase, "id">[]): Promise<TeamKnowledge> {
+  const team = await readTeam(store);
+  const old = team.phrases ?? [];
+  const fresh = phrases.filter((p) => !old.some((o) => o.scenario === p.scenario && o.find === p.find));
+  return writeTeam(store, { ...team, phrases: [...fresh.map((p) => ({ ...p, id: randomUUID() })), ...old].slice(0, PHRASE_LIMIT) });
+}
+
 export async function forget(store: NoteStore, id: string): Promise<TeamKnowledge> {
   const team = await readTeam(store);
   return writeTeam(store, {
     rules: team.rules.filter((r) => r.id !== id),
     wording: team.wording.filter((w) => w.id !== id),
+    phrases: (team.phrases ?? []).filter((p) => p.id !== id),
   });
 }
 

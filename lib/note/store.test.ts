@@ -64,7 +64,21 @@ it("lets the admin teach and forget, and everyone read", async () => {
   as("boss@gmail.com");
   expect((await forget(req({}))).status).toBe(400);
   await forget(req({ id: seen.rules[0].id }));
-  expect(await (await forget(req({ id: seen.wording[0].id }))).json()).toEqual({ rules: [], wording: [] });
+  expect(await (await forget(req({ id: seen.wording[0].id }))).json()).toEqual({ rules: [], wording: [], phrases: [] });
+});
+
+it("learns clean phrases once, for known scenarios only", async () => {
+  const phrases = [
+    { scenario: "ransomware", find: "Renamed To + .Locked" },
+    { scenario: "nope", find: "something" },
+    { scenario: "ransomware", find: "from 198.51.100.4" },
+  ];
+  const send = async () => (await (await teach(req({ kind: "phrases", phrases }))).json()) as TeamKnowledge;
+  await send();
+  const { phrases: kept } = await send();
+  expect(kept?.map((p) => p.find)).toEqual(["renamed to + .locked"]);
+  expect((await teach(req({ kind: "phrases", phrases: "x" }))).status).toBe(400);
+  expect(await (await forget(req({ id: kept![0].id }))).json()).toMatchObject({ phrases: [] });
 });
 
 it("keeps saved notes to their owner", async () => {

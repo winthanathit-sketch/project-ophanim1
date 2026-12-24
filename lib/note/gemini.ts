@@ -23,6 +23,8 @@ export class GeminiError extends Error {
 export interface GeminiConfig {
   sealed: string;
   model: string;
+  /** Confirmed as billed. Without it, only made-up training data is sent. */
+  paid?: boolean;
 }
 
 export async function readGemini(store: NoteStore): Promise<GeminiConfig | null> {
@@ -97,4 +99,11 @@ export async function askGemini(key: string, model: string, prompt: string): Pro
   const text = (candidate?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? "").join("");
   if (!text.trim()) throw new GeminiError("failed");
   return text;
+}
+
+/** The response for a failed call: a code, never the provider's message. */
+export function geminiFailure(err: unknown): Response {
+  if (err instanceof GeminiError) return Response.json({ error: err.code }, { status: 502 });
+  console.error("[note] gemini failed:", err instanceof Error ? err.name : "unknown");
+  return Response.json({ error: "failed" }, { status: 500 });
 }

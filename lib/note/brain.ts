@@ -7,7 +7,7 @@
  */
 import blind from "@/note-ai/blind.json";
 import training from "@/note-ai/cases.json";
-import { assess, SCENARIOS, type Bilingual, type Scenario } from "./engine";
+import { assess, SCENARIOS, type Bilingual, type Phrase, type Scenario } from "./engine";
 
 export type Mark = "right" | "partial" | "missed" | "false-alarm";
 
@@ -55,17 +55,17 @@ function markOf(c: Case, saw: string[], verdict: string): Mark {
   return hits === c.expect.scenarios.length && verdict === c.expect.verdict ? "right" : "partial";
 }
 
-export function sitBlindExam(): BlindResult[] {
+export function sitBlindExam(learned: Phrase[] = []): BlindResult[] {
   return blind.cases.map((c) => {
-    const result = assess(c.log.join("\n"));
+    const result = assess(c.log.join("\n"), [], learned);
     const saw = result.findings.map((f) => f.scenario.id);
     return { id: c.id, name: c.name, attack: c.kind === "attack", mark: markOf(c, saw, result.verdict), saw, should: c.expect.scenarios };
   });
 }
 
-export function sitTrainingExam(): { passed: number; total: number } {
+export function sitTrainingExam(learned: Phrase[] = []): { passed: number; total: number } {
   const passed = training.cases.filter((c) => {
-    const a = assess(c.log.join("\n"));
+    const a = assess(c.log.join("\n"), [], learned);
     return a.verdict === c.expect.verdict && a.severity === c.expect.severity;
   }).length;
   return { passed, total: training.cases.length };
