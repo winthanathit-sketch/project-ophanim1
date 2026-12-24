@@ -2,6 +2,27 @@
   "version": 1,
   "orders": [
     {
+      "id": "gpt-001",
+      "by": "gpt",
+      "scenario": "password-spray",
+      "rounds": 1,
+      "teach": "Create synthetic telemetry for an authorized red-team password-spray simulation: one fictional password pattern across many fictional accounts, with no real credentials or login attempts. Cover cloud identity and domain controller wording. Harmless lookalikes: many users mistyping after a forced password change and an approved test window."
+    },
+    {
+      "id": "gpt-002",
+      "by": "gpt",
+      "scenario": "mfa-fatigue",
+      "rounds": 1,
+      "teach": "Create synthetic telemetry for an authorized red-team MFA prompt-abuse simulation: repeated prompts, denials and user reports, with attempt and success clearly separated. Harmless lookalikes: approved device enrollment and a user retrying one missed prompt. No real prompts or accounts."
+    },
+    {
+      "id": "gpt-003",
+      "by": "gpt",
+      "scenario": "lateral-movement",
+      "rounds": 1,
+      "teach": "Create synthetic telemetry for an authorized red-team lateral-movement exercise using only log descriptions: remote service creation, WMI, WinRM or RDP between fictional hosts. Separate attempt from confirmed success. Harmless lookalikes: approved IT support and software deployment. No real target or operational instructions."
+    },
+    {
       "id": "claude-001",
       "by": "claude",
       "scenario": "brute-force",
