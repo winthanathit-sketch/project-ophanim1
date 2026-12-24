@@ -23,18 +23,19 @@ export interface Judged {
   rejected: number;
 }
 
-export function trainingPrompt(s: Scenario, known: string[]): string {
+export function trainingPrompt(s: Scenario, known: string[], round = 1): string {
   return `You are a senior cyber security specialist training a rule-based SOC log analyser to think like one. It finds a scenario by looking for phrases in a log line. Scenario: ${s.name.en}. Meaning: ${s.analysis.en}
 
 It already knows these phrases:
 ${known.map((k) => `- ${k}`).join("\n")}
 
-Return only JSON: {"attacks": [string], "normals": [string], "phrases": [string]}
-- Scope: cybersecurity telemetry and SOC work only. Use security events from authentication, EDR/antivirus, firewall/WAF, Windows/Linux security audit, cloud audit, DNS security and email security. Do not create general IT, business, personal or unrelated software examples.
-- attacks: 8 varied made-up security log lines or alerts that show this scenario in ways the known phrases miss. Include different security products and one or two examples in Thai. In later training rounds, change the products, wording and attack evidence instead of paraphrasing a previous round.
-- normals: 8 made-up cybersecurity events that use similar words but are harmless, such as approved scans, antivirus updates, security training, routine SOC reports and authorized firewall policy changes. Include benign lookalikes for the new attacks.
-- phrases: up to 8 new phrases that appear in your attacks and in none of your normals. Do not repeat any phrase already known above. Each is 4 to 60 characters, lower case, plain text and not a pattern. Write "a + b" when both parts must be on one line. Prefer wording that products really use. No names, addresses, domains, dates or numbers that only fit one case.
-- Everything must be invented. Use 192.0.2.x, 198.51.100.x or 203.0.113.x for outside addresses, 10.x.x.x for inside ones, and example.com for domains. No working exploit code.`;
+Training pass: ${round}. Return only JSON: {"attacks": [string], "normals": [string], "phrases": [string]}
+- Scope: lawful, defensive cybersecurity telemetry and SOC work only. Use security events from authentication, EDR/antivirus, firewall/WAF, Windows/Linux security audit, cloud audit, DNS security and email security. Do not create general IT, business, personal or unrelated software examples.
+- attacks: 12 varied, invented security log lines or alerts that show this scenario in ways the known phrases miss. Include different security products and one or two examples in Thai. On pass 2, change the products, wording and evidence instead of paraphrasing pass 1.
+- normals: 12 invented cybersecurity events that use similar words but are harmless, such as approved scans, antivirus updates, security training, routine SOC reports and authorized firewall policy changes. Include benign lookalikes for the new attacks.
+- phrases: up to 12 new phrases that appear in your attacks and in none of your normals. Do not repeat any phrase already known above. Each is 4 to 60 characters, lower case, plain text and not a pattern. Write "a + b" when both parts must be on one line. Prefer wording that products really use. No names, addresses, domains, dates or numbers that only fit one case.
+- For brute-force or password-guessing scenarios, write synthetic log records only. Do not generate passwords, credential lists, commands, scripts, or instructions that attempt logins. Testing is only against synthetic fixtures or a local mock, never a real account, host, or network.
+- Everything must be invented. Use 192.0.2.x, 198.51.100.x or 203.0.113.x for outside addresses, 10.x.x.x for inside ones, and example.com for domains. No working exploit code or real indicators.`;
 }
 
 /** A phrase safe to keep: short plain text that is not tied to one case. */
