@@ -76,6 +76,18 @@ export async function runProjectAgent(assess) {
     steps.push({ check: "synthetic shared gateway control", ai: control,
       passed: !control.findings.some((f) => f.id === "brute-force"),
       note: "Three different users alone do not establish repeated guessing of one account." });
+    const mixed = [
+      "2026-12-24 09:03:00 login failed user=alice src=198.51.100.15",
+      "2026-12-24 09:03:01 login failed user=alice src=198.51.100.15",
+      "2026-12-24 09:03:02 login failed user=alice src=198.51.100.15",
+      "2026-12-24 09:03:03 login failed user=bob src=198.51.100.15",
+      "2026-12-24 09:03:04 login accepted user=bob src=198.51.100.15",
+    ].join("\n");
+    const mixedControl = summarize(assess(mixed));
+    steps.push({ check: "synthetic mixed-account control", ai: mixedControl,
+      passed: mixedControl.findings.some((f) => f.id === "brute-force") &&
+        !mixedControl.findings.some((f) => f.id === "account-compromise"),
+      note: "A single failure for another account does not establish account compromise." });
     return { scope: "temporary 127.0.0.1 only", steps };
   } finally { await lab.close(); }
 }
