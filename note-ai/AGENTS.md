@@ -19,6 +19,7 @@ Do not change anything outside `note-ai/`. If the reasoning in `lib/note/` looks
 ## knowledge.json
 
 - `find`: phrases to look for, not regular expressions. Case is ignored and whole words are matched. `a + b` needs both on one line. Prefer phrases that normal activity does not contain.
+- `ignore` (optional): harmless wording such as "malware definitions". It is cut from the line before searching.
 - `severity`: how bad it is when it worked: `Low`, `Medium`, `High` or `Critical`.
 - `certain`: `true` only if seeing it means it already happened.
 - `attempt`: `true` if the activity is only an attempt, so no sign of success means it failed.
@@ -37,5 +38,6 @@ This repository is public.
 - Passwords, keys or tokens.
 - Working exploit code or malware.
 - Text copied from books, vendors or other tools.
+- Results from VirusTotal or any other lookup service. Their terms limit republishing and training on them.
 
 Use `192.0.2.x`, `198.51.100.x` and `203.0.113.x` for outside addresses, `10.x.x.x` for inside ones, and `example.com`, `example.net` or `example.org` for domains. The exam rejects anything else.

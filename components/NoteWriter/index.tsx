@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { proposeWording, writeNote, type TeamKnowledge } from "@/lib/note/engine";
 import { createMasker } from "@/lib/note/mask";
+import { addReputation, lookupable, lookUp, LOOKUP_LIMIT } from "@/lib/note/reputation";
 import type { SavedNote } from "@/lib/note/store";
 import { Saved } from "./Saved";
 import { Team } from "./Team";
@@ -74,6 +75,29 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
     setProposals([]);
     setMessage(t("เขียนเสร็จแล้ว ตรวจกับ log จริงก่อนใช้", "Done. Check it against the real logs before use"));
     output.current?.scrollIntoView({ block: "start" });
+  };
+
+  // A word to hide may be the customer's own domain, which must not be sent.
+  const hidden = words.toLowerCase().split(",").map((w) => w.trim()).filter(Boolean);
+  const iocs = lookupable(log).filter((x) => !hidden.some((w) => x.ioc.toLowerCase().includes(w)));
+  const checkIocs = async () => {
+    setBusy(true);
+    setMessage(t("กำลังตรวจ IOC…", "Checking the IOCs…"));
+    const results = await Promise.all(iocs.slice(0, LOOKUP_LIMIT).map((x) => lookUp(x.ioc, x.kind)));
+    setNote((n) => ({
+      ...n,
+      th: addReputation(n.th, "th", results),
+      en: addReputation(n.en, "en", results),
+      aiTh: addReputation(n.aiTh, "th", results),
+      aiEn: addReputation(n.aiEn, "en", results),
+    }));
+    const left = iocs.length - results.length;
+    setMessage(
+      left > 0
+        ? t(`เพิ่มผลในข้อ 5 แล้ว ยังไม่ได้ตรวจอีก ${left} รายการ`, `Added to section 5. ${left} more not checked`)
+        : t("เพิ่มผล VirusTotal ในข้อ 5 แล้ว", "VirusTotal results added to section 5"),
+    );
+    setBusy(false);
   };
 
   const save = async () => {
@@ -171,8 +195,8 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
         </div>
         <p className="max-w-prose text-sm text-muted-foreground">
           {t(
-            "log ถูกวิเคราะห์ในเบราว์เซอร์นี้และไม่ถูกส่งไปที่ใด ตอนกดบันทึก IP ภายใน อีเมล ชื่อผู้ใช้ และคำที่ต้องปิดจะถูกซ่อนก่อนเก็บ",
-            "The log is analysed in this browser and is not sent anywhere. When you save, internal IPs, emails, usernames and the words to hide are hidden first.",
+            "log ถูกวิเคราะห์ในเบราว์เซอร์นี้และข้อความ log ไม่ถูกส่งไปที่ใด ตอนกดบันทึก IP ภายใน อีเมล ชื่อผู้ใช้ และคำที่ต้องปิดจะถูกซ่อนก่อนเก็บ",
+            "The log is analysed in this browser and its text is not sent anywhere. When you save, internal IPs, emails, usernames and the words to hide are hidden first.",
           )}
         </p>
         <Button size="lg" disabled={!log.trim()} onClick={write}>
@@ -208,8 +232,17 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
           <Button size="lg" disabled={!ready || busy} onClick={save}>
             {t("บันทึก", "Save")}
           </Button>
+          <Button size="lg" variant="outline" disabled={!ready || busy || iocs.length === 0} onClick={checkIocs}>
+            {t("ตรวจ IOC กับ VirusTotal", "Check IOCs with VirusTotal")}
+          </Button>
           <CopyButton t={t} text={ready ? `${note.th}\n\n${"-".repeat(40)}\n\n${note.en}` : ""} label={t("คัดลอกทั้งคู่", "Copy both")} />
         </div>
+        <p className="max-w-prose text-sm text-muted-foreground">
+          {t(
+            "การตรวจ IOC จะส่งเฉพาะ IP ภายนอก โดเมน และ hash (ไม่เกิน 4 รายการ) ไปยังแหล่งข้อมูลทั้งหมดของ CHECK ไม่ส่งข้อความ log",
+            "Checking IOCs sends only outside IPs, domains and hashes (up to 4) to all of CHECK's sources, not the log text.",
+          )}
+        </p>
         {proposals.length > 0 && (
           <div className="rounded-lg border border-border bg-card p-4">
             <h2 className="pb-2 text-sm font-semibold">

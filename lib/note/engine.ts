@@ -32,6 +32,9 @@ export interface Scenario {
   techniques: { id: string; name: string }[];
   /** Phrases; "a + b" needs both on one line. */
   find: string[];
+  /** Harmless wording, cut from a line before searching it. Cutting rather
+   *  than skipping the line means it cannot be used to hide a real finding. */
+  ignore?: string[];
   analysis: Bilingual;
   steps: Bilingual[];
   unknowns: Bilingual[];
@@ -107,6 +110,13 @@ export function matches(line: string, find: string): boolean {
   return parts.length > 0 && parts.every((p) => hasPhrase(low, p));
 }
 
+/** Whether a line shows a scenario, once its harmless wording is cut. */
+function shows(scenario: Scenario, raw: string): boolean {
+  let line = raw.toLowerCase();
+  for (const phrase of scenario.ignore ?? []) line = line.split(phrase.toLowerCase()).join(" ");
+  return scenario.find.some((f) => matches(line, f));
+}
+
 function authFacts(events: LogEvent[]): AuthFact[] {
   const bySource = new Map<string, AuthFact>();
   for (const event of events) {
@@ -139,7 +149,7 @@ function findScenarios(parsed: ParsedLog, auth: AuthFact[]): Finding[] {
     if (scenario) found.set(id, { scenario, outcome, lines });
   };
   for (const scenario of SCENARIOS) {
-    const hits = parsed.events.filter((e) => scenario.find.some((f) => matches(e.raw, f)));
+    const hits = parsed.events.filter((e) => shows(scenario, e.raw));
     if (hits.length > 0) add(scenario.id, outcomeOf(scenario, hits), hits.map((e) => e.raw));
   }
   for (const fact of auth) {
