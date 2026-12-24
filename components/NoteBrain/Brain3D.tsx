@@ -3,17 +3,12 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { Lang } from "@/components/NoteWriter/shared";
 import type { Area, BlindResult } from "@/lib/note/brain";
-import { buildBrain, placePorts, placeSpots } from "@/lib/note/brain3d";
-import { brainRenderer } from "./gl";
-import { coloursOf, paint, type Spot, type View } from "./paint";
+import { buildBrain } from "@/lib/note/brain3d";
+import { paint, type Spot, type View } from "./paint";
 import { stateOf } from "./state";
 
 const HEIGHT = 520;
-/** A three-quarter view, which shows both halves and the side. */
-const START = 0.62;
-const PITCH = 0.18;
-const SWAY = 0.4;
-const SWAY_SPEED = 0.45;
+const SPIN = 0.2;
 const MAX_PITCH = 0.9;
 
 interface Props {
@@ -21,20 +16,19 @@ interface Props {
   lessons: Map<string, number>;
   seen: BlindResult[];
   current: BlindResult | null;
-  /** Scenarios being learned right now. Only these have lines. */
+  /** Scenarios being learned right now. */
   learning: string[];
   lang: Lang;
 }
 
-/** The AI as a 3D brain, each part coloured by how well it knows one thing,
- *  with light running in and out only while it learns. It sways by itself and can be dragged.
- *  The flat map below it says the same thing in words. */
+/** The AI as a net in the shape of a brain, each part coloured by how well it
+ *  knows one thing. Signals always run along the threads; lines run in and out
+ *  only while it learns or answers. It turns by itself and can be dragged. The
+ *  flat map below it says the same thing in words. */
 export function Brain3D({ groups, lessons, seen, current, learning, lang }: Readonly<Props>) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scenarios = useMemo(() => groups.flatMap((g) => g.scenarios), [groups]);
-  const places = useMemo(() => placeSpots(scenarios.length), [scenarios]);
-  const mesh = useMemo(() => buildBrain(places), [places]);
-  const ports = useMemo(() => placePorts(places, START, PITCH), [places]);
+  const shape = useMemo(() => buildBrain(scenarios.length), [scenarios]);
   const active = current ? [...current.should, ...current.saw] : [];
   const spots: Spot[] = scenarios.map((s) => ({
     label: s.name[lang].replace(/\s*\(.*\)$/, ""),
@@ -56,28 +50,21 @@ export function Brain3D({ groups, lessons, seen, current, learning, lang }: Read
     const c = el?.getContext("2d");
     if (!el || !c) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
-    const view: View = { yaw: START, pitch: PITCH, width: 0, height: HEIGHT, time: 0 };
+    const view: View = { yaw: 0.7, pitch: 0.18, width: 0, height: HEIGHT, time: 0 };
     let frame = 0;
     let last = 0;
-    // Turned by hand. The sway is added on top, so its lines stay on their own side.
-    let turned = START;
     let visible = true;
     let drag: { x: number; y: number } | null = null;
 
-    const renderer = brainRenderer(mesh);
-    let ratio = 1;
-
     const draw = () => {
-      if (view.width === 0) return;
-      const now = latest.current;
-      const brain = renderer?.draw(view, ratio, coloursOf(now)) ?? null;
-      paint(c, view, { mesh, places, ports, spots: now, brain });
+      if (view.width > 0) paint(c, view, shape, latest.current);
     };
     const tick = (now: number) => {
-      const step = Math.min(0.05, (now - last) / 1000);
+      // The first frame can carry a time from just before run() was called.
+      const step = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       view.time += step;
-      view.yaw = turned + SWAY * Math.sin(view.time * SWAY_SPEED);
+      if (!drag) view.yaw += step * SPIN;
       draw();
       frame = requestAnimationFrame(tick);
     };
@@ -95,7 +82,7 @@ export function Brain3D({ groups, lessons, seen, current, learning, lang }: Read
     };
 
     const size = new ResizeObserver(([entry]) => {
-      ratio = Math.min(2, devicePixelRatio || 1);
+      const ratio = Math.min(2, devicePixelRatio || 1);
       view.width = entry.contentRect.width;
       el.width = Math.round(view.width * ratio);
       el.height = Math.round(HEIGHT * ratio);
@@ -112,13 +99,10 @@ export function Brain3D({ groups, lessons, seen, current, learning, lang }: Read
     };
     const move = (e: PointerEvent) => {
       if (!drag) return;
-      turned += (e.clientX - drag.x) * 0.008;
+      view.yaw += (e.clientX - drag.x) * 0.008;
       view.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, view.pitch + (e.clientY - drag.y) * 0.006));
       drag = { x: e.clientX, y: e.clientY };
-      if (still.matches) {
-        view.yaw = turned;
-        draw();
-      }
+      if (still.matches) draw();
     };
     const up = () => {
       drag = null;
@@ -132,7 +116,6 @@ export function Brain3D({ groups, lessons, seen, current, learning, lang }: Read
     el.addEventListener("pointercancel", up);
     return () => {
       cancelAnimationFrame(frame);
-      renderer?.dispose();
       size.disconnect();
       seenOnScreen.disconnect();
       still.removeEventListener("change", run);
@@ -141,13 +124,13 @@ export function Brain3D({ groups, lessons, seen, current, learning, lang }: Read
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
     };
-  }, [mesh, places, ports]);
+  }, [shape]);
 
   return (
     <canvas
       ref={canvas}
       role="img"
-      aria-label={lang === "th" ? "สมอง AI แบบสามมิติ มีเส้นวิ่งเข้าออกตอนเรียนรู้ ลากเพื่อหมุน" : "The AI's brain in 3D, with lines running in and out while it learns. Drag to turn it"}
+      aria-label={lang === "th" ? "สมอง AI แบบสามมิติ มีเส้นวิ่งเข้าออกตอนเรียนรู้และทำข้อสอบ ลากเพื่อหมุน" : "The AI's brain in 3D, with lines running in and out while it learns or answers. Drag to turn it"}
       className="block w-full cursor-grab touch-pan-y rounded-lg border border-border bg-[#060a16] active:cursor-grabbing"
       style={{ height: HEIGHT }}
     />
