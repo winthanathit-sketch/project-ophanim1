@@ -83,8 +83,8 @@
           "en": "Verify whether the activity falls within an approved test scope"
         },
         {
-          "th": "เก็บหลักฐานและทำตามแผนตอบสนองเหตุขององค์กรก่อนจำกัดบัญชีหรือต้นทาง",
-          "en": "Preserve evidence and follow the organisation's response plan before restricting accounts or sources"
+          "th": "หากยืนยันว่าไม่ได้รับอนุญาต ให้ควบคุมเหตุตามแผนองค์กรทันที เช่น จำกัดบัญชีหรือบล็อก IP ต้นทางเมื่อเหมาะสม ตรวจผลกระทบต่อผู้ใช้ร่วม และเก็บหลักฐานควบคู่กัน",
+          "en": "If unauthorized activity is confirmed, contain it promptly under the response plan, for example by restricting accounts or blocking the source IP when appropriate. Check shared-user impact and preserve evidence concurrently."
         }
       ],
       "unknowns": [
