@@ -110,6 +110,17 @@
         "th": "คู่มือฝึกห้ามไว้ และเจ้าของตรวจทุก PR",
         "en": "The training guide forbids it, and the owner reviews every pull request."
       }
+    },
+    {
+      "id": "lawful-use",
+      "rule": {
+        "th": "ห้ามช่วยดำเนินการที่ผิดกฎหมาย ต้องเคารพกฎหมายที่ใช้บังคับ สิทธิของเจ้าของระบบ ความเป็นส่วนตัว และเงื่อนไขการใช้บริการ",
+        "en": "Do not assist unlawful activity. Respect applicable law, system owners' rights, privacy and service terms."
+      },
+      "how": {
+        "th": "งานทดสอบต้องมีสิทธิและขอบเขตชัดเจน หากไม่แน่ใจเรื่องกฎหมายหรือสิทธิ ให้หยุดและส่งให้คนตรวจ ใช้แล็บจำลองที่สร้างเองสำหรับบทเรียน",
+        "en": "Testing requires clear authorization and scope. If legality or permission is unclear, stop and refer to a person. Use a self-created local lab for lessons."
+      }
     }
   ]
 }
