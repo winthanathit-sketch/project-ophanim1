@@ -127,15 +127,17 @@ function authLine(f: AuthFact, lang: Lang): string {
 function evidence(a: Assessment, lang: Lang): string[] {
   const covered = new Set(a.auth.flatMap((f) => f.failures.map((e) => e.raw)));
   const lines = a.findings.flatMap((f) => f.lines).filter((l) => !covered.has(l));
-  return [...a.auth.map((f) => authLine(f, lang)), ...[...new Set(lines)].slice(0, 8).map(clip)];
+  return [...a.auth.map((f) => authLine(f, lang)), ...a.signals.map((s) => s.fact[lang]), ...[...new Set(lines)].slice(0, 8).map(clip)];
 }
 
 /** The steps of one attack, in the order attacks usually run. */
-function chainLine({ link, stages, findings }: Chain, lang: Lang): string {
+function chainLine({ links, stages, findings, inOrder }: Chain, lang: Lang): string {
   const path = stages.map((s) => `${STAGES[s][lang]} (${findings.filter((f) => f.scenario.stage === s).map((f) => f.scenario.name[lang]).join(", ")})`).join(" → ");
+  const link = links.join(", ");
+  const order = inOrder ? { th: " เรียงตามเวลาจริง", en: ", in the order attacks run" }[lang] : "";
   return lang === "th"
-    ? `เหตุการณ์เหล่านี้น่าจะเป็นการโจมตีเดียวกัน เพราะเกี่ยวข้องกับ ${link} และครอบคลุม ${stages.length} ขั้น: ${path}`
-    : `These events read as one attack: they share ${link} and cover ${stages.length} stages: ${path}`;
+    ? `เหตุการณ์เหล่านี้น่าจะเป็นการโจมตีเดียวกัน เพราะเชื่อมกันด้วย ${link} และครอบคลุม ${stages.length} ขั้น${order}: ${path}`
+    : `These events read as one attack: they are joined by ${link} and cover ${stages.length} stages${order}: ${path}`;
 }
 
 function analysis(a: Assessment, lang: Lang): string[] {

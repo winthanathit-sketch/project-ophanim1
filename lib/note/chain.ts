@@ -6,6 +6,7 @@
  */
 import type { Bilingual, Finding } from "./engine";
 import type { LogEvent } from "./parse";
+import { longestRise, unionFind } from "./text";
 
 export type Stage = "entry" | "run" | "persist" | "hide" | "spread" | "damage";
 export const STAGES: Record<Stage, Bilingual> = {
@@ -21,39 +22,55 @@ const ORDER = Object.keys(STAGES) as Stage[];
 const MIN_STAGES = 3;
 
 export interface Chain {
-  /** What the findings have in common, as written in the log. */
-  link: string;
+  /** What joins the findings, as written in the log, the busiest first. */
+  links: string[];
   stages: Stage[];
   findings: Finding[];
+  /** The stages also happened in the order attacks run. */
+  inOrder: boolean;
 }
 
 const IP = /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/g;
-/** Shared accounts and products appear everywhere, so they join nothing. */
+/** Shared accounts appear everywhere, so they join nothing. */
 const COMMON = new Set(["system", "root", "administrator", "admin", "unknown", "www-data"]);
+/** Equipment that reports on others. Its name is on unrelated events. */
+const REPORTER = /^(?:fw|fgt|pa-?\d|ids|ips|waf|proxy|dns|dc|siem|edge|sw|vpn|mail|smtp|ndr|edr)[\w-]*\d/i;
+const LINKS_SHOWN = 3;
+const IN_ORDER = 4;
 
 /** The users, addresses and numbered machines an event is about. */
 function linksOf(event: LogEvent): string[] {
-  const host = event.source && /\d/.test(event.source) ? [event.source] : [];
+  const host = event.source && /\d/.test(event.source) && !REPORTER.test(event.source) ? [event.source] : [];
   const all = [...(event.user ? [event.user] : []), ...host, ...(event.raw.match(IP) ?? [])];
   return all.filter((v) => !COMMON.has(v.toLowerCase()));
 }
 
+/** Findings are joined through any shared name, directly or by way of another
+ *  finding, so an attack is followed from one user or machine to the next. */
 export function findChain(findings: Finding[], events: LogEvent[]): Chain | null {
-  const byLink = new Map<string, { name: string; findings: Set<Finding> }>();
-  for (const finding of findings) {
-    if (finding.outcome === "stopped") continue;
-    for (const event of events) {
-      if (!finding.lines.includes(event.raw)) continue;
-      for (const name of linksOf(event)) {
-        const entry = byLink.get(name.toLowerCase()) ?? { name, findings: new Set<Finding>() };
-        entry.findings.add(finding);
-        byLink.set(name.toLowerCase(), entry);
-      }
+  const live = findings.filter((f) => f.outcome !== "stopped");
+  const groups = unionFind(live.length);
+  const owners = new Map<string, { name: string; ids: Set<number> }>();
+  const first = live.map((f) => events.findIndex((e) => f.lines.includes(e.raw)));
+  for (const [i, finding] of live.entries()) {
+    for (const name of events.filter((e) => finding.lines.includes(e.raw)).flatMap(linksOf)) {
+      const owner = owners.get(name.toLowerCase()) ?? { name, ids: new Set<number>() };
+      for (const other of owner.ids) groups.join(i, other);
+      owner.ids.add(i);
+      owners.set(name.toLowerCase(), owner);
     }
   }
-  const chains = [...byLink.values()].map(({ name, findings: set }): Chain => {
-    const seen = new Set([...set].map((f) => f.scenario.stage));
-    return { link: name, stages: ORDER.filter((s) => seen.has(s)), findings: [...set] };
+  const chains = [...new Set(live.map((_, i) => groups.find(i)))].map((root): Chain => {
+    const ids = live.map((_, i) => i).filter((i) => groups.find(i) === root);
+    const seen = new Set(ids.map((i) => live[i].scenario.stage));
+    const shared = [...owners.values()].filter((o) => o.ids.size > 1 && ids.some((i) => o.ids.has(i)));
+    const inTime = [...ids].sort((a, b) => first[a] - first[b]).map((i) => ORDER.indexOf(live[i].scenario.stage));
+    return {
+      links: shared.sort((a, b) => b.ids.size - a.ids.size).slice(0, LINKS_SHOWN).map((o) => o.name),
+      stages: ORDER.filter((s) => seen.has(s)),
+      findings: ids.map((i) => live[i]),
+      inOrder: longestRise(inTime) >= IN_ORDER,
+    };
   });
   const best = chains.sort((a, b) => b.stages.length - a.stages.length || b.findings.length - a.findings.length)[0];
   return best && best.stages.length >= MIN_STAGES ? best : null;

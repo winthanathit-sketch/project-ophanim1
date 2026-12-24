@@ -6,6 +6,8 @@
  * Only the listed shapes are found, so the page also takes a list of words
  * (company and server names) to hide.
  */
+import { isThaiId, passesLuhn } from "./text";
+
 // Every repeat below has a limit. Without one, a long run of ordinary
 // characters is rescanned from each position, and a pasted text could tie up
 // the server.
@@ -18,10 +20,19 @@ const USER_RE =
   /\b(?:user(?:_?name|_?id)?|account(?:_?name)?|login|uid|suser|duser)["']?\s*[=:]\s*["']?([A-Za-z0-9][\w.\\$-]{2,63})/gi;
 const NOT_A_USER =
   /^(?:MASKED_.*|\d+|admin|administrator|root|guest|system|anonymous|failed|success|unknown|none|null)$/i;
+/** A payment card: 13 to 19 digits, plain or in groups. */
+const CARD_RE = /(?<![\d.-])[3-6]\d{3}(?:[ -]?\d{4}){2}[ -]?\d{1,7}(?![\d.-])/g;
+/** A Thai national ID, written in groups or named as one. */
+const THAI_ID_RE = /(?<![\d-])\d-\d{4}-\d{5}-\d{2}-\d(?![\d-])/g;
+const NAMED_ID_RE = /((?:บัตรประชาชน|เลขประจำตัว|citizen[ _-]?id|national[ _-]?id|id[ _-]?card)[^\d\n]{0,20})(\d{13})(?!\d)/gi;
 const TOKEN_RE = /MASKED_[A-Z_]+_\d+/g;
 
 export function redactSecrets(text: string): string {
-  return text.replace(SECRET_RE, "$1$2[REDACTED]");
+  return text
+    .replace(SECRET_RE, "$1$2[REDACTED]")
+    .replace(THAI_ID_RE, (id) => (isThaiId(id.replaceAll("-", "")) ? "[THAI_ID]" : id))
+    .replace(NAMED_ID_RE, (all, name: string, id: string) => (isThaiId(id) ? `${name}[THAI_ID]` : all))
+    .replace(CARD_RE, (card) => (passesLuhn(card.replaceAll(/[ -]/g, "")) ? "[CARD]" : card));
 }
 
 function literal(value: string): string {

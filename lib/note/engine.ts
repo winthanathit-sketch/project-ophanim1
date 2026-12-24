@@ -11,6 +11,7 @@ import knowledge from "@/note-ai/knowledge.json";
 import { findChain, type Chain, type Stage } from "./chain";
 import { parseLog, type LogEvent, type ParsedLog } from "./parse";
 import { renderNote } from "./render";
+import { findSignals, looksGuessed, type Signal } from "./signals";
 
 export interface Bilingual {
   th: string;
@@ -88,6 +89,8 @@ export interface Assessment {
   auth: AuthFact[];
   /** Set when several findings read as one attack. */
   chain: Chain | null;
+  /** What was measured rather than read: rhythm, randomness, size, spelling. */
+  signals: Signal[];
   verdict: Verdict;
   severity: Severity;
   confidence: Confidence;
@@ -144,7 +147,7 @@ function authFacts(events: LogEvent[]): AuthFact[] {
       fact.success ??= event;
     }
   }
-  return [...bySource.values()].filter((f) => f.failures.length >= MIN_FAILURES);
+  return [...bySource.values()].filter((f) => f.failures.length >= MIN_FAILURES && looksGuessed(f.failures, MIN_FAILURES));
 }
 
 function outcomeOf(scenario: Scenario, events: LogEvent[]): Outcome {
@@ -155,14 +158,15 @@ function outcomeOf(scenario: Scenario, events: LogEvent[]): Outcome {
   return "unclear";
 }
 
-function findScenarios(parsed: ParsedLog, auth: AuthFact[], learned: Phrase[]): Finding[] {
+function findScenarios(parsed: ParsedLog, auth: AuthFact[], learned: Phrase[], signals: Signal[]): Finding[] {
   const found = new Map<string, Finding>();
   const add = (id: string, outcome: Outcome, lines: string[]) => {
     const scenario = SCENARIOS.find((s) => s.id === id);
     if (scenario) found.set(id, { scenario, outcome, lines });
   };
   for (const scenario of SCENARIOS) {
-    const hits = parsed.events.filter((e) => shows(scenario, e.raw, learned));
+    const measured = new Set(signals.filter((s) => s.scenario === scenario.id).flatMap((s) => s.events));
+    const hits = parsed.events.filter((e) => measured.has(e) || shows(scenario, e.raw, learned));
     if (hits.length > 0) add(scenario.id, outcomeOf(scenario, hits), hits.map((e) => e.raw));
   }
   for (const fact of auth) {
@@ -184,6 +188,19 @@ const worst = (list: Severity[]): Severity =>
 
 type Judgement = Pick<Assessment, "verdict" | "severity" | "confidence">;
 
+/** When nothing is known to have worked and the events are not one attack. */
+function judgeAttempts(findings: Finding[]): Judgement {
+  if (findings.every((f) => f.outcome === "stopped")) {
+    // A blocked call home still means something inside is infected.
+    const inside = findings.some((f) => f.scenario.id === "c2" || f.scenario.id === "dns-tunnel");
+    return { verdict: "TP", severity: inside ? "Medium" : "Low", confidence: "High" };
+  }
+  if (findings.every((f) => f.outcome === "stopped" || (f.scenario.attempt && f.scenario.id !== "phishing"))) {
+    return { verdict: "TP", severity: "Low", confidence: "Medium" };
+  }
+  return { verdict: "UNDETERMINED", severity: "Medium", confidence: "Low" };
+}
+
 function judge(parsed: ParsedLog, findings: Finding[], chain: Chain | null): Judgement {
   const { confirmed, authorised, falseAlarm } = parsed.statements;
   if (findings.length === 0) return { verdict: "UNDETERMINED", severity: "Low", confidence: "Low" };
@@ -201,17 +218,9 @@ function judge(parsed: ParsedLog, findings: Finding[], chain: Chain | null): Jud
   }
   // Each step alone proves little. Three stages on one user or machine do.
   if (chain) {
-    return { verdict: "TP", severity: worst(["High", ...chain.findings.map((f) => f.scenario.severity)]), confidence: "Medium" };
+    return { verdict: "TP", severity: worst(["High", ...chain.findings.map((f) => f.scenario.severity)]), confidence: chain.inOrder ? "High" : "Medium" };
   }
-  if (findings.every((f) => f.outcome === "stopped")) {
-    // A blocked call home still means something inside is infected.
-    const inside = findings.some((f) => f.scenario.id === "c2" || f.scenario.id === "dns-tunnel");
-    return { verdict: "TP", severity: inside ? "Medium" : "Low", confidence: "High" };
-  }
-  if (findings.every((f) => f.outcome === "stopped" || (f.scenario.attempt && f.scenario.id !== "phishing"))) {
-    return { verdict: "TP", severity: "Low", confidence: "Medium" };
-  }
-  return { verdict: "UNDETERMINED", severity: "Medium", confidence: "Low" };
+  return judgeAttempts(findings);
 }
 
 const ruleMatches = (rule: TeamRule, raw: string[]) => {
@@ -222,7 +231,8 @@ const ruleMatches = (rule: TeamRule, raw: string[]) => {
 export function assess(log: string, rules: TeamRule[] = [], learned: Phrase[] = []): Assessment {
   const parsed = parseLog(log);
   const auth = authFacts(parsed.events);
-  const findings = findScenarios(parsed, auth, learned);
+  const signals = findSignals(parsed.events);
+  const findings = findScenarios(parsed, auth, learned, signals);
   const applied = rules.filter((r) => ruleMatches(r, log.split("\n")));
   const chain = findChain(findings, parsed.events);
   const judged = judge(parsed, findings, chain);
@@ -232,6 +242,7 @@ export function assess(log: string, rules: TeamRule[] = [], learned: Phrase[] = 
     findings,
     auth,
     chain,
+    signals,
     ...judged,
     severity: forced.length > 0 ? worst(forced) : judged.severity,
     rules: applied,

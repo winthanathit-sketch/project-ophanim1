@@ -11,11 +11,11 @@ it("knows the stage of every scenario", () => {
 
 it("reads three stages on one user as one attack, and says so in both notes", () => {
   const a = assess(log(...STEPS));
-  expect(a.chain).toMatchObject({ link: "dao", stages: ["entry", "run", "persist"] });
+  expect(a.chain).toMatchObject({ links: expect.arrayContaining(["dao"]), stages: ["entry", "run", "persist"] });
   expect([a.verdict, a.severity]).toEqual(["TP", "High"]);
   const note = writeNote(log(...STEPS), { caseId: "", analyst: "", now: new Date(0) }, { rules: [], wording: [] });
-  expect(note.en).toContain("they share dao and cover 3 stages: getting in");
-  expect(note.th).toContain("เกี่ยวข้องกับ dao และครอบคลุม 3 ขั้น");
+  expect(note.en).toContain("joined by dao, PC-31 and cover 3 stages: getting in");
+  expect(note.th).toContain("เชื่อมกันด้วย dao, PC-31 และครอบคลุม 3 ขั้น");
 });
 
 it("keeps apart what only looks joined", () => {

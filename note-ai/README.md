@@ -59,6 +59,25 @@ flowchart LR
 
 key ฟรีใช้ได้เฉพาะการฝึกนี้ ระบบไม่ส่ง log จริงด้วย key ฟรี และไม่ส่งข้อสอบลับให้ Gemini
 
+## อัลกอริทึม
+
+| อัลกอริทึม | ใช้ทำอะไร | ไฟล์ |
+|---|---|---|
+| Phrase matching (AND/OR) | หาแบบการโจมตีใน log | `engine.ts` |
+| Decision list | ตัดสินทีละข้อ ข้อแรกที่ใช่คือคำตอบ | `engine.ts` |
+| Sliding window | นับล็อกอินผิดที่เกิดใกล้กัน | `signals.ts` |
+| ส่วนเบี่ยงเบนของช่วงเวลา | จับการติดต่อออกเป็นจังหวะ (beacon) | `signals.ts` |
+| Shannon entropy | จับชื่อสุ่มใน DNS | `signals.ts` |
+| Median + MAD | จับอัปโหลดที่ใหญ่ผิดปกติ | `signals.ts` |
+| Homoglyph + edit distance | จับโดเมนที่สะกดเลียนแบบแบรนด์ | `signals.ts` |
+| Union-Find | เชื่อมเหตุการณ์ข้ามผู้ใช้และเครื่อง | `chain.ts` |
+| Longest increasing subsequence | ดูว่าขั้นของการโจมตีเรียงตามเวลาไหม | `chain.ts` |
+| Damerau-Levenshtein | เข้าใจคำถามที่สะกดผิด | `ask.ts` |
+| BM25 | หาคำตอบที่ใกล้ที่สุด | `ask.ts` |
+| Luhn และ modulo 11 | ซ่อนเลขบัตรและเลขบัตรประชาชน | `mask.ts` |
+
+เคยลอง Naive Bayes แล้วไม่ใช้ เพราะไม่ช่วยข้อสอบลับเลยและเดาผิดกับเหตุการณ์ปกติ
+
 ## ทั้งเว็บ CHECK
 
 ```mermaid
