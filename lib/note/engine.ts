@@ -13,6 +13,7 @@ import { conceptsIn } from "./concepts";
 import { parseLog, type LogEvent, type ParsedLog } from "./parse";
 import { renderNote } from "./render";
 import { findSignals, looksGuessed, type Signal } from "./signals";
+import { cvesIn } from "./vulns";
 
 export interface Bilingual {
   th: string;
@@ -94,6 +95,8 @@ export interface Assessment {
   chain: Chain | null;
   /** What was measured rather than read: rhythm, randomness, size, spelling. */
   signals: Signal[];
+  /** CVE numbers written in the log. */
+  cves: string[];
   verdict: Verdict;
   severity: Severity;
   confidence: Confidence;
@@ -258,6 +261,7 @@ export function assess(log: string, rules: TeamRule[] = [], learned: Phrase[] = 
     auth,
     chain,
     signals,
+    cves: cvesIn(log),
     ...judged,
     severity: forced.length > 0 ? worst(forced) : judged.severity,
     rules: applied,

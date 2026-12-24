@@ -7,6 +7,7 @@ AI แบบกฎความรู้ (expert system) อ่าน alert ห�
 - `blind.json` ข้อสอบลับ ห้ามใช้ฝึก ใช้วัดความเก่งจริงที่หน้า `/note/brain`
 - `rules.json` กฎของ AI เจ้าของเท่านั้นที่แก้ได้
 - `topics.json` คำตอบของหน้าถามตอบ `/note/ask`
+- `kev.json` ช่องโหว่ที่ถูกใช้โจมตีจริงจาก CISA และ `attack.json` เทคนิคทั้งหมดของ MITRE ATT&CK สร้างจากไฟล์ทางการ อัปเดตด้วย `bun scripts/update-vulns.mjs` ห้ามแก้ด้วยมือ
 - [`AGENTS.md`](AGENTS.md) คู่มือให้ GPT หรือ Claude เข้ามาเทรน
 - [`NOTICE.md`](NOTICE.md) สิทธิ์การใช้ MITRE ATT&CK
 

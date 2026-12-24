@@ -4,6 +4,7 @@ import type { Assessment, AuthFact, Bilingual, Confidence, Finding, NoteMeta, Ve
 import { STAGES } from "./chain";
 import { redactSecrets } from "./mask";
 import type { LogEvent } from "./parse";
+import { cveFact } from "./vulns";
 
 type Lang = keyof Bilingual;
 
@@ -127,7 +128,7 @@ function authLine(f: AuthFact, lang: Lang): string {
 function evidence(a: Assessment, lang: Lang): string[] {
   const covered = new Set(a.auth.flatMap((f) => f.failures.map((e) => e.raw)));
   const lines = a.findings.flatMap((f) => f.lines).filter((l) => !covered.has(l));
-  return [...a.auth.map((f) => authLine(f, lang)), ...a.signals.map((s) => s.fact[lang]), ...[...new Set(lines)].slice(0, 8).map(clip)];
+  return [...a.auth.map((f) => authLine(f, lang)), ...a.signals.map((s) => s.fact[lang]), ...a.cves.map((id) => cveFact(id)[lang]), ...[...new Set(lines)].slice(0, 8).map(clip)];
 }
 
 /** The steps of one attack, in the order attacks usually run. */
@@ -151,6 +152,9 @@ function analysis(a: Assessment, lang: Lang): string[] {
 
 function unknowns(a: Assessment, lang: Lang): string[] {
   const out = a.findings.slice(0, 4).flatMap((f) => f.scenario.unknowns.map((u) => u[lang]));
+  if (a.cves.length > 0) {
+    out.push(lang === "th" ? "ระบบปลายทางใช้เวอร์ชันที่มีช่องโหว่ตาม CVE นี้หรือไม่" : "Whether the target runs a version this CVE affects");
+  }
   if (a.parsed.timezone === "unknown" && a.parsed.events.some((e) => e.time)) {
     out.push(lang === "th" ? "Timezone ของ log จึงแสดงเวลาตามต้นฉบับ" : "The log's timezone, so times are shown as written");
   }

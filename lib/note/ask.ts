@@ -5,6 +5,7 @@
 import topics from "@/note-ai/topics.json";
 import { matches, SCENARIOS, type Bilingual, type Scenario } from "./engine";
 import { editDistance } from "./text";
+import { lookUp } from "./vulns";
 
 export interface Answer {
   id: string;
@@ -104,10 +105,12 @@ function byPhrase(asked: string): Answer[] {
     .map((f) => f.make());
 }
 
-/** What the AI itself knows about a question, the best two answers: by phrase,
- *  then with misspellings repaired, then the closest text. */
+/** What the AI itself knows about a question, the best two answers: a CVE,
+ *  technique or product it names, then by phrase, then with misspellings repaired, then the closest text. */
 export function answer(question: string): Answer[] {
   const asked = question.trim();
+  const named = lookUp(asked);
+  if (named.length > 0) return named;
   const direct = byPhrase(asked);
   if (direct.length > 0) return direct;
   const fixed = repair(asked);

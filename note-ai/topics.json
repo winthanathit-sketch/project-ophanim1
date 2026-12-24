@@ -1258,6 +1258,214 @@
         "th": "- ใช้ password manager และรหัสไม่ซ้ำกัน\n- เปิด MFA โดยเฉพาะอีเมลและธนาคาร\n- อัปเดตมือถือและคอมพิวเตอร์\n- ไม่บอก OTP กับใคร\n- สำรองข้อมูลสำคัญ\n- วางสายแล้วโทรกลับเบอร์ทางการเมื่อสงสัย",
         "en": "- Use a password manager and unique passwords\n- Turn on MFA, above all for email and banking\n- Update your phone and computer\n- Never tell anyone an OTP\n- Back up what matters\n- When in doubt, hang up and call the official number"
       }
+    },
+    {
+      "id": "vuln-types",
+      "ask": [
+        "ประเภทช่องโหว่",
+        "ชนิดช่องโหว่",
+        "ช่องโหว่ + ประเภท",
+        "types of vulnerabilit",
+        "vulnerability types",
+        "cwe"
+      ],
+      "title": {
+        "th": "ช่องโหว่มีกี่ประเภท",
+        "en": "What types of vulnerability are there?"
+      },
+      "answer": {
+        "th": "- ฉีดคำสั่ง (Injection): SQL, OS command, XSS\n- หน่วยความจำ: buffer overflow, use-after-free\n- สิทธิ์: ข้ามการล็อกอิน, IDOR, ยกระดับสิทธิ์\n- ไฟล์และข้อมูล: path traversal, deserialization, SSRF\n- ตั้งค่าผิดและรหัสฝังในโค้ด\nCWE คือรหัสของประเภทจุดอ่อน ส่วน CVE คือรหัสของช่องโหว่แต่ละตัว",
+        "en": "- Injection: SQL, OS command, XSS\n- Memory: buffer overflow, use-after-free\n- Access: login bypass, IDOR, privilege escalation\n- Files and data: path traversal, deserialization, SSRF\n- Bad settings and hard-coded passwords\nCWE numbers a kind of weakness. CVE numbers one specific hole."
+      }
+    },
+    {
+      "id": "kev-epss",
+      "ask": [
+        "cisa kev",
+        "kev คือ",
+        "epss",
+        "ช่องโหว่ไหนแก้ก่อน",
+        "แก้ช่องโหว่ + ก่อน",
+        "which vulnerability first"
+      ],
+      "title": {
+        "th": "KEV, EPSS และ CVSS ใช้อย่างไร",
+        "en": "How to use KEV, EPSS and CVSS"
+      },
+      "answer": {
+        "th": "- KEV: รายการของ CISA ว่าถูกใช้โจมตีจริงแล้ว แก้ก่อนเสมอ\n- EPSS: โอกาสที่จะถูกใช้โจมตีใน 30 วัน\n- CVSS: ความรุนแรงถ้าถูกใช้ ไม่ใช่โอกาส\nลำดับ: อยู่ใน KEV และเปิดสู่อินเทอร์เน็ต > EPSS สูง > CVSS สูงบนระบบสำคัญ\nถามด้วยเลข CVE หรือชื่อผลิตภัณฑ์ได้ เช่น \"ช่องโหว่ Fortinet\"",
+        "en": "- KEV: CISA's list of holes already used in attacks. Always fix first\n- EPSS: the chance of use in the next 30 days\n- CVSS: how bad it is if used, not how likely\nOrder: on KEV and internet-facing > high EPSS > high CVSS on key systems\nAsk with a CVE number or a product name, such as \"Fortinet vulnerabilities\"."
+      }
+    },
+    {
+      "id": "zero-day",
+      "ask": [
+        "zero-day",
+        "zero day",
+        "0-day",
+        "0day",
+        "n-day",
+        "ซีโร่เดย์"
+      ],
+      "title": {
+        "th": "Zero-day คืออะไร รับมืออย่างไร",
+        "en": "What is a zero-day, and how to cope?"
+      },
+      "answer": {
+        "th": "คือช่องโหว่ที่ถูกใช้ก่อนมีแพตช์ ส่วน n-day คือมีแพตช์แล้วแต่ยังไม่ได้ติดตั้ง\nระหว่างรอแพตช์\n- จำกัดการเข้าถึงและปิดฟังก์ชันที่เกี่ยวข้อง\n- ใช้กฎ WAF หรือ IPS ชั่วคราว\n- เฝ้าดูพฤติกรรมหลังการเจาะ เช่น โปรเซสลูกผิดปกติ\n- ค้น log ย้อนหลังเมื่อมี IOC",
+        "en": "A hole used before a patch exists. An n-day has a patch that was not installed.\nWhile waiting\n- Limit access and turn off the affected feature\n- Use a temporary WAF or IPS rule\n- Watch for what follows a break-in, such as odd child processes\n- Search old logs once IOCs appear"
+      }
+    },
+    {
+      "id": "rce",
+      "ask": [
+        "rce",
+        "remote code execution",
+        "รันโค้ดจากระยะไกล"
+      ],
+      "title": {
+        "th": "RCE คืออะไร",
+        "en": "What is RCE?"
+      },
+      "answer": {
+        "th": "Remote code execution คือช่องโหว่ที่ให้ผู้โจมตีรันคำสั่งบนเครื่องเราจากระยะไกล\nตรวจจับ: เว็บเซิร์ฟเวอร์เปิด shell, ไฟล์ใหม่ในโฟลเดอร์เว็บ, การเชื่อมต่อออกจากเซิร์ฟเวอร์\nป้องกัน: แพตช์, รันบริการด้วยสิทธิ์ต่ำ, จำกัดการออกอินเทอร์เน็ตของเซิร์ฟเวอร์",
+        "en": "Remote code execution lets an attacker run commands on our machine from afar.\nDetect: a web server starting a shell, new files in web folders, outbound connections from servers\nPrevent: patch, run services with low rights, limit servers' internet access"
+      }
+    },
+    {
+      "id": "buffer-overflow",
+      "ask": [
+        "buffer overflow",
+        "memory corruption",
+        "use after free",
+        "use-after-free",
+        "บัฟเฟอร์"
+      ],
+      "title": {
+        "th": "Buffer overflow คืออะไร",
+        "en": "What is a buffer overflow?"
+      },
+      "answer": {
+        "th": "คือการเขียนข้อมูลเกินพื้นที่หน่วยความจำ ทำให้โปรแกรมล่มหรือถูกบังคับให้รันโค้ด\nป้องกัน: ใช้ภาษาที่ปลอดภัยด้านหน่วยความจำ เปิด ASLR และ DEP ทดสอบด้วย fuzzing\nสัญญาณ: โปรแกรมล่มซ้ำแบบเดิมหลังได้รับข้อมูลยาวผิดปกติ",
+        "en": "It is writing past a block of memory, which crashes a program or makes it run code.\nPrevent: memory-safe languages, ASLR and DEP, fuzz testing\nSign: the same crash again and again after unusually long input"
+      }
+    },
+    {
+      "id": "deserialization",
+      "ask": [
+        "deserialization",
+        "deserialisation"
+      ],
+      "title": {
+        "th": "Insecure deserialization คืออะไร",
+        "en": "What is insecure deserialization?"
+      },
+      "answer": {
+        "th": "คือการแปลงข้อมูลที่ไม่น่าเชื่อถือกลับเป็นวัตถุในโปรแกรม แล้วเกิดการรันโค้ด พบใน Java, .NET, PHP และ Python\nป้องกัน: ใช้ JSON แบบกำหนดชนิด ตรวจลายเซ็นข้อมูล อัปเดตไลบรารี\nตรวจจับ: โปรเซสของแอปเปิด shell หลังได้รับคำขอ",
+        "en": "It is turning untrusted data back into program objects, which can run code. Seen in Java, .NET, PHP and Python.\nPrevent: use typed JSON, sign the data, update libraries\nDetect: the app's process starting a shell after a request"
+      }
+    },
+    {
+      "id": "ssrf",
+      "ask": [
+        "ssrf",
+        "server-side request forgery"
+      ],
+      "title": {
+        "th": "SSRF คืออะไร",
+        "en": "What is SSRF?"
+      },
+      "answer": {
+        "th": "คือการหลอกให้เซิร์ฟเวอร์ของเราไปเรียกที่อยู่ที่ผู้โจมตีต้องการ มักใช้เข้าระบบภายในหรือขโมยสิทธิ์จาก cloud metadata\nป้องกัน: อนุญาตเฉพาะปลายทางที่กำหนด บล็อก IP ภายใน และใช้ IMDSv2\nตรวจจับ: เว็บเซิร์ฟเวอร์เรียก IP ภายในที่ไม่เคยเรียก",
+        "en": "It tricks our server into calling an address the attacker wants, often to reach internal systems or steal cloud metadata credentials.\nPrevent: allow only set destinations, block internal IPs, use IMDSv2\nDetect: a web server calling internal IPs it never did before"
+      }
+    },
+    {
+      "id": "csrf",
+      "ask": [
+        "csrf",
+        "cross-site request forgery"
+      ],
+      "title": {
+        "th": "CSRF คืออะไร",
+        "en": "What is CSRF?"
+      },
+      "answer": {
+        "th": "คือเว็บอื่นหลอกให้เบราว์เซอร์ของผู้ใช้ที่ล็อกอินอยู่ส่งคำสั่งแทน\nป้องกัน: cookie แบบ SameSite, CSRF token, ตรวจ Origin และให้ยืนยันซ้ำก่อนงานสำคัญ",
+        "en": "Another site makes a signed-in user's browser send a command for them.\nPrevent: SameSite cookies, CSRF tokens, checking Origin, and asking again before important actions"
+      }
+    },
+    {
+      "id": "auth-bypass",
+      "ask": [
+        "authentication bypass",
+        "auth bypass",
+        "ข้ามการล็อกอิน",
+        "broken authentication"
+      ],
+      "title": {
+        "th": "Authentication bypass คืออะไร",
+        "en": "What is an authentication bypass?"
+      },
+      "answer": {
+        "th": "คือช่องโหว่ที่เข้าใช้ได้โดยไม่ต้องล็อกอินให้ถูกต้อง MFA จึงอาจช่วยไม่ได้ พบได้ในอุปกรณ์อย่าง VPN และไฟร์วอลล์\nทำ: แพตช์ทันที ปิดหน้าจัดการจากอินเทอร์เน็ต ตรวจบัญชีผู้ดูแลที่ถูกสร้างใหม่ และเปลี่ยนรหัสที่อยู่ในอุปกรณ์",
+        "en": "A hole that lets someone in without a proper sign-in, so MFA may not help. It is found in devices such as VPNs and firewalls.\nDo: patch now, take the admin page off the internet, look for new admin accounts, and change passwords stored on the device"
+      }
+    },
+    {
+      "id": "edge-devices",
+      "ask": [
+        "edge device",
+        "อุปกรณ์ขอบเครือข่าย",
+        "vpn + ถูกเจาะ",
+        "ไฟร์วอลล์ + ถูกเจาะ",
+        "firewall + ถูกเจาะ",
+        "vpn + breached",
+        "firewall + breached"
+      ],
+      "title": {
+        "th": "อุปกรณ์ VPN หรือไฟร์วอลล์ถูกเจาะต้องทำอะไร",
+        "en": "What if a VPN or firewall is breached?"
+      },
+      "answer": {
+        "th": "1. จำกัดการเข้าถึงอุปกรณ์ทันที พร้อมเก็บ log และภาพระบบ\n2. ถือว่ารหัส กุญแจ และใบรับรองในเครื่องหลุดทั้งหมด\n3. ติดตั้งเฟิร์มแวร์ใหม่ตามคู่มือผู้ผลิต การแพตช์อย่างเดียวอาจไม่ลบสิ่งที่ฝังไว้\n4. เปลี่ยนรหัสและเพิกถอน session ทั้งหมด\n5. ตามหาการขยายวงจาก IP ของอุปกรณ์",
+        "en": "1. Limit access to the device now, and save its logs and a system image\n2. Assume every password, key and certificate on it is stolen\n3. Reinstall firmware as the maker says; a patch alone may leave implants\n4. Change passwords and revoke all sessions\n5. Hunt for movement coming from the device's IP"
+      }
+    },
+    {
+      "id": "exploit-terms",
+      "ask": [
+        "exploit คือ",
+        "what is an exploit",
+        "payload คือ",
+        "exploit + payload"
+      ],
+      "title": {
+        "th": "Exploit, Payload และช่องโหว่ต่างกันอย่างไร",
+        "en": "Exploit, payload and vulnerability: the difference"
+      },
+      "answer": {
+        "th": "- Vulnerability: จุดอ่อน\n- Exploit: วิธีหรือโค้ดที่ใช้จุดอ่อนนั้น\n- Payload: สิ่งที่ทำงานหลังเข้าได้ เช่น มัลแวร์\nหยุดได้ทั้งสามจุด: แพตช์จุดอ่อน ใช้ WAF หรือ EDR หยุด exploit และใช้การควบคุมโปรแกรมหยุด payload",
+        "en": "- Vulnerability: the weakness\n- Exploit: the method or code that uses it\n- Payload: what runs once inside, such as malware\nEach can be stopped: patch the weakness, stop the exploit with a WAF or EDR, and stop the payload with application control"
+      }
+    },
+    {
+      "id": "vuln-management",
+      "ask": [
+        "vulnerability management",
+        "บริหารช่องโหว่",
+        "จัดการช่องโหว่",
+        "บริหารจัดการช่องโหว่",
+        "vuln management"
+      ],
+      "title": {
+        "th": "บริหารจัดการช่องโหว่อย่างไร",
+        "en": "How to run vulnerability management"
+      },
+      "answer": {
+        "th": "1. รู้ว่ามีระบบอะไร\n2. สแกนสม่ำเสมอ ทั้งภายนอกและภายใน\n3. จัดลำดับด้วย KEV การเปิดสู่อินเทอร์เน็ต และความสำคัญ\n4. กำหนดเวลาแก้และผู้รับผิดชอบ\n5. สแกนซ้ำยืนยัน และบันทึกข้อยกเว้นพร้อมวันหมดอายุ",
+        "en": "1. Know what you have\n2. Scan regularly, outside and inside\n3. Rank by KEV, internet exposure and importance\n4. Set deadlines, with an owner\n5. Rescan to confirm, and record exceptions with an end date"
+      }
     }
   ]
 }
