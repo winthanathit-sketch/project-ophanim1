@@ -27,7 +27,7 @@
       "by": "gpt",
       "scenario": "brute-force",
       "rounds": 1,
-      "teach": "Use invented local login-lab telemetry only: repeated authentication failures followed by rate limiting. Distinguish a rate limit or failed login from proof of brute force or successful access. Contrast a forgotten password and routine service retries. No real credentials, targets, user submissions or working attack steps."
+      "teach": "Use invented login lab telemetry: repeated failed sign-ins, requests near a throttle window boundary, and a request body left incomplete. Explain the observed control and outcome. Contrast a forgotten password and service retries. A rate limit is not proof of compromise. No real data or targets."
     },
     {
       "id": "claude-003",
