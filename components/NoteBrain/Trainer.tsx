@@ -149,8 +149,8 @@ export function Trainer({
       <h2 className="font-semibold">{t("ให้ Gemini ฝึก AI", "Have Gemini train the AI")}</h2>
       <p className="max-w-prose text-sm text-muted-foreground">
         {t(
-          "ใช้ key ฟรีได้ เพราะส่งเฉพาะความรู้ที่เปิดเผยอยู่แล้ว ไม่ส่ง log โน้ต หรือข้อมูลลูกค้า Gemini แต่งตัวอย่างขึ้นเอง แล้ว AI ของเราตรวจก่อนรับ ปุ่มฝึกเชิงลึกทำ 2 รอบในทุกหัวข้อ ใช้เวลาประมาณ 10–20 นาที",
-          "A free key is fine: only knowledge that is already public is sent, never a log, note or customer data. Gemini invents examples and our AI checks them before keeping anything. Deep training makes two passes over every topic and takes about 10 to 20 minutes.",
+          "ใช้ key ฟรีได้ เพราะส่งเฉพาะความรู้ที่เปิดเผยอยู่แล้ว ไม่ส่ง log โน้ต หรือข้อมูลลูกค้า Gemini สร้างเฉพาะตัวอย่าง cybersecurity แล้ว AI ของเราตรวจก่อนรับ ฝึกเชิงลึกทำ 2 รอบในทุกหัวข้อ ใช้เวลาประมาณ 10–20 นาที",
+          "A free key is fine: only public knowledge is sent, never a log, note or customer data. Gemini generates cybersecurity examples only, and our AI checks them before keeping anything. Deep cyber training makes two passes over every topic and takes about 10 to 20 minutes.",
         )}
       </p>
       <div className="flex flex-wrap items-center gap-3">
@@ -159,7 +159,7 @@ export function Trainer({
         ) : (
           <>
             <Button size="lg" onClick={() => train()}>{t("เริ่มฝึก", "Start training")}</Button>
-            <Button size="lg" variant="outline" onClick={() => train(2)}>{t("ฝึกเชิงลึก ×2", "Deep train ×2")}</Button>
+            <Button size="lg" variant="outline" onClick={() => train(2)}>{t("ฝึกไซเบอร์เชิงลึก ×2", "Deep cyber train ×2")}</Button>
           </>
         )}
         {!running && found.length > 0 && (
