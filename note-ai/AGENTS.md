@@ -2,6 +2,10 @@
 
 You are improving a rule-based analyst: it reads a security log and writes a note. You train it by editing two data files. You do not need any API key.
 
+## AI operating rules
+
+`operating-rules.md` is the policy for how the note AI and Gemini training work. Read and follow it before adding scenarios, changing prompts, or proposing knowledge. Keep the system defensive, evidence-based, privacy-preserving, and human-reviewed.
+
 ## Customer privacy and lawful training
 
 - Never use customer-submitted website logs, notes, IOCs, identifiers or other customer data to train, fine-tune, evaluate or improve a model. Never copy them into this public repository, a test fixture, or an assistant conversation.
