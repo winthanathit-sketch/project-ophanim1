@@ -25,6 +25,7 @@ vi.mock("@/lib/ti/cache", () => ({
 }));
 
 import { DELETE, GET, POST, PUT } from "@/app/api/note/gemini/route";
+import { POST as train } from "@/app/api/note/train/route";
 import { seal, unseal } from "./gemini";
 
 const req = (body: unknown) => new Request("http://x/", { method: "POST", body: JSON.stringify(body) }) as NextRequest;
@@ -65,15 +66,14 @@ afterEach(() => {
 });
 
 it("saves a paid key sealed, and never gives it back", async () => {
-  expect((await PUT(req({ key: "AIsecret" }))).status).toBe(409);
   const bad = await PUT(req({ key: "wrong", paid: true }));
   expect(await bad.json()).toEqual({ error: "bad_key" });
   const saved = await (await PUT(req({ key: "AIsecret", paid: true }))).text();
-  expect(JSON.parse(saved)).toEqual({ model: "gemini-flash-latest", models: ["gemini-flash-latest", "gemini-9-pro"] });
+  expect(JSON.parse(saved)).toEqual({ model: "gemini-flash-latest", models: ["gemini-flash-latest", "gemini-9-pro"], paid: true });
   expect(saved + (await (await GET()).text()) + JSON.stringify([...state.data])).not.toContain("AIsecret");
-  expect(await (await PUT(req({ model: "gemini-9-pro" }))).json()).toMatchObject({ model: "gemini-9-pro" });
+  expect(await (await PUT(req({ model: "gemini-9-pro" }))).json()).toMatchObject({ model: "gemini-9-pro", paid: true });
   expect(await (await DELETE()).json()).toEqual({ model: null });
-  expect(await (await GET()).json()).toEqual({ model: null });
+  expect(await (await GET()).json()).toEqual({ model: null, paid: false });
   expect((await PUT(req({}))).status).toBe(400);
   expect((await PUT(req({ key: "a b", paid: true }))).status).toBe(400);
 });
@@ -94,6 +94,32 @@ it("lets anyone signed in ask, but only the admin manage the key", async () => {
   expect((await POST(req({}))).status).toBe(400);
   for (let i = 0; i < 6; i++) await POST(req(NOTE));
   expect((await POST(req(NOTE))).status).toBe(429);
+});
+
+it("never sends a note with a free key, but lets it train", async () => {
+  await PUT(req({ key: "k" }));
+  expect(await (await POST(req(NOTE))).json()).toEqual({ error: "gemini_unpaid" });
+  // A key saved before free keys were told apart counts as free.
+  const config = state.data.get("note:gemini") as { paid?: boolean };
+  delete config.paid;
+  expect((await POST(req(NOTE))).status).toBe(409);
+  expect(sent).toEqual([]);
+
+  reply = () => say(JSON.stringify({ attacks: ["a"], normals: ["b", "c", "d"], phrases: ["Odd Thing"] }));
+  const lesson = await train(req({ scenario: "ransomware", log: "SECRET LOG" }));
+  expect(await lesson.json()).toEqual({ attacks: ["a"], normals: ["b", "c", "d"], phrases: ["odd thing"] });
+  expect(sent[0]).not.toContain("SECRET LOG");
+  expect((await train(req({ scenario: "nope" }))).status).toBe(400);
+  reply = () => say("sorry");
+  expect((await train(req({ scenario: "ransomware" }))).status).toBe(502);
+  reply = () => new Response("", { status: 429 });
+  expect(await (await train(req({ scenario: "ransomware" }))).json()).toEqual({ error: "rate_limited" });
+  for (let i = 0; i < 8; i++) await train(req({ scenario: "ransomware" }));
+  expect((await train(req({ scenario: "ransomware" }))).status).toBe(429);
+  await DELETE();
+  expect((await train(req({ scenario: "ransomware" }))).status).toBe(409);
+  state.email = "staff@gmail.com";
+  expect((await train(req({ scenario: "ransomware" }))).status).toBe(403);
 });
 
 it("reports each way Gemini can fail", async () => {

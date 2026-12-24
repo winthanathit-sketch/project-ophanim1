@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { api, codeOf, errorText, FIELD, type T } from "./shared";
 
 interface View {
   model: string | null;
+  paid: boolean;
   models?: string[];
 }
 
@@ -13,8 +15,9 @@ interface View {
 export function Gemini({
   t,
   model,
-  onModel,
-}: Readonly<{ t: T; model: string | null; onModel: (model: string | null) => void }>) {
+  paid: savedPaid,
+  onChange,
+}: Readonly<{ t: T; model: string | null; paid: boolean; onChange: (view: { model: string | null; paid: boolean }) => void }>) {
   const [key, setKey] = useState("");
   const [paid, setPaid] = useState(false);
   const [models, setModels] = useState<string[]>([]);
@@ -26,7 +29,7 @@ export function Gemini({
     setStatus(t("กำลังตรวจ…", "Checking…"));
     try {
       const view = await api<View>("gemini", method, body);
-      onModel(view.model);
+      onChange({ model: view.model, paid: view.paid === true });
       setModels(view.models ?? []);
       setKey("");
       setStatus(view.model ? t("Gemini พร้อมใช้", "Gemini is ready") : t("ลบ key แล้ว", "Key deleted"));
@@ -39,7 +42,7 @@ export function Gemini({
   return (
     <details className="rounded-lg border border-border bg-card">
       <summary className="cursor-pointer px-4 py-3 font-semibold">
-        Gemini API key{model ? ` · ${t("พร้อมใช้", "ready")}` : ""}
+        Gemini API key{model ? ` · ${savedPaid ? t("แบบเสียเงิน ใช้ได้ทุกอย่าง", "paid, everything on") : t("แบบฟรี ใช้ฝึก AI เท่านั้น", "free, training only")}` : ""}
       </summary>
       <fieldset disabled={busy} className="max-w-2xl space-y-3 px-4 pb-4">
         <input
@@ -55,14 +58,19 @@ export function Gemini({
         <label className="flex items-start gap-3 text-sm">
           <input id="gemini-paid" type="checkbox" className="mt-1 size-4" checked={paid} onChange={(e) => setPaid(e.target.checked)} />
           {t(
-            "ยืนยันว่า key นี้อยู่ในโปรเจกต์ที่เปิด Cloud Billing แล้ว ถ้าเป็นแบบฟรี Google นำข้อมูลที่ส่งไปพัฒนาผลิตภัณฑ์และโมเดลได้ จึงไม่ให้ใช้",
-            "This key belongs to a project with active Cloud Billing. Google may use what is sent with a free key to improve its products and models, so free keys are not accepted.",
+            "key นี้อยู่ในโปรเจกต์ที่เปิด Cloud Billing แล้ว ถ้าเป็นแบบฟรีอย่าติ๊ก เพราะ Google นำข้อมูลที่ส่งไปพัฒนาโมเดลได้ ระบบจะใช้ key ฟรีฝึก AI ด้วยเคสสมมติเท่านั้น และไม่ส่ง log จริง",
+            "This key belongs to a project with active Cloud Billing. Leave it unticked for a free key: Google may use what is sent to improve its models, so a free key only trains the AI on made-up cases and never gets a real log.",
           )}
         </label>
         <div className="flex flex-wrap gap-2">
-          <Button size="lg" disabled={!key.trim() || !paid} onClick={() => send("PUT", { key, paid })}>
+          <Button size="lg" disabled={!key.trim()} onClick={() => send("PUT", { key, paid })}>
             {t("บันทึก key", "Save key")}
           </Button>
+          {model && (
+            <Link href="/note/brain" className="inline-flex items-center text-sm text-brand hover:underline">
+              {t("ไปฝึก AI", "Train the AI")}
+            </Link>
+          )}
           {model && (
             <Button size="lg" variant="outline" onClick={() => send("DELETE")}>
               {t("ลบ key", "Delete key")}

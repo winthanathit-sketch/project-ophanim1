@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { Lang, T } from "@/components/NoteWriter/shared";
+import { api, type Lang, type T } from "@/components/NoteWriter/shared";
+import type { TeamKnowledge } from "@/lib/note/engine";
 import {
   areas, practice, scoreOf, sitBlindExam, sitTrainingExam, type BlindResult, type Mark,
 } from "@/lib/note/brain";
 import { Network } from "./Network";
+import { Trainer } from "./Trainer";
 
 const STEP_MS = 450;
 
@@ -60,16 +62,21 @@ function Answers({ results, t, lang }: Readonly<{ results: BlindResult[]; t: T; 
   );
 }
 
-export function NoteBrain({ lang }: Readonly<{ lang: Lang }>) {
+export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean }>) {
   const t: T = (th, en) => (lang === "th" ? th : en);
-  const results = useMemo(() => sitBlindExam(), []);
-  const training = useMemo(() => sitTrainingExam(), []);
+  const [team, setTeam] = useState<TeamKnowledge>({ rules: [], wording: [], phrases: [] });
+  const before = useMemo(() => scoreOf(sitBlindExam()), []);
+  const results = useMemo(() => sitBlindExam(team.phrases), [team]);
+  const training = useMemo(() => sitTrainingExam(team.phrases), [team]);
   const lessons = useMemo(() => practice(), []);
   const groups = useMemo(() => areas(), []);
   // Starts complete, so the page reads without motion. Play runs it again.
   const [done, setDone] = useState(results.length);
   const playing = done < results.length;
 
+  useEffect(() => {
+    api<TeamKnowledge>("team", "GET").then(setTeam, () => undefined);
+  }, []);
   useEffect(() => {
     if (!playing) return;
     const timer = setTimeout(() => setDone((n) => n + 1), STEP_MS);
@@ -103,10 +110,12 @@ export function NoteBrain({ lang }: Readonly<{ lang: Lang }>) {
       </section>
 
       <section className="grid gap-8 md:grid-cols-3">
-        <Bar label={t("สังเกตเห็นการโจมตี", "Attacks noticed")} value={score.noticed} total={score.attacks} colour="bg-red-500" note={t("ข้อสอบลับที่ไม่เคยใช้ฝึก ยิ่งมากยิ่งดี", "Blind exam, never used in training. Higher is better.")} />
-        <Bar label={t("แจ้งผิดกับเรื่องปกติ", "False alarms on normal activity")} value={score.falseAlarms} total={score.normals} colour="bg-amber-500" note={t("ยิ่งน้อยยิ่งดี", "Lower is better.")} />
+        <Bar label={t("สังเกตเห็นการโจมตี", "Attacks noticed")} value={score.noticed} total={score.attacks} colour="bg-red-500" note={`${t("ข้อสอบลับที่ไม่เคยใช้ฝึก ยิ่งมากยิ่งดี", "Blind exam, never used in training. Higher is better.")} ${t("ก่อนสอนบนเว็บ", "Before teaching here")}: ${before.noticed}/${before.attacks}`} />
+        <Bar label={t("แจ้งผิดกับเรื่องปกติ", "False alarms on normal activity")} value={score.falseAlarms} total={score.normals} colour="bg-amber-500" note={t("ยิ่งน้อยยิ่งดี", "Lower is better.") + ` ${t("ก่อนสอนบนเว็บ", "Before teaching here")}: ${before.falseAlarms}/${before.normals}`} />
         <Bar label={t("ตอบถูกทั้งข้อ", "Fully right answers")} value={score.right} total={score.total} colour="bg-emerald-500" note={t("รวมเรื่องปกติที่ตอบถูกว่าไม่มีอะไร", "Includes normal activity correctly left alone.")} />
       </section>
+
+      {admin && <Trainer t={t} lang={lang} team={team} onTeam={setTeam} />}
 
       <section className="space-y-2">
         <h2 className="font-semibold">{t("ข้อสอบลับทีละข้อ", "The blind exam, question by question")}</h2>

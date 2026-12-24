@@ -56,9 +56,16 @@ export interface Wording {
   from: string;
   to: string;
 }
+/** A phrase learned in training on the page, added to a scenario's own. */
+export interface Phrase {
+  id: string;
+  scenario: string;
+  find: string;
+}
 export interface TeamKnowledge {
   rules: TeamRule[];
   wording: Wording[];
+  phrases?: Phrase[];
 }
 
 export interface Finding {
@@ -111,10 +118,11 @@ export function matches(line: string, find: string): boolean {
 }
 
 /** Whether a line shows a scenario, once its harmless wording is cut. */
-function shows(scenario: Scenario, raw: string): boolean {
+function shows(scenario: Scenario, raw: string, learned: Phrase[]): boolean {
   let line = raw.toLowerCase();
   for (const phrase of scenario.ignore ?? []) line = line.split(phrase.toLowerCase()).join(" ");
-  return scenario.find.some((f) => matches(line, f));
+  const taught = learned.filter((p) => p.scenario === scenario.id).map((p) => p.find);
+  return [...scenario.find, ...taught].some((f) => matches(line, f));
 }
 
 function authFacts(events: LogEvent[]): AuthFact[] {
@@ -142,14 +150,14 @@ function outcomeOf(scenario: Scenario, events: LogEvent[]): Outcome {
   return "unclear";
 }
 
-function findScenarios(parsed: ParsedLog, auth: AuthFact[]): Finding[] {
+function findScenarios(parsed: ParsedLog, auth: AuthFact[], learned: Phrase[]): Finding[] {
   const found = new Map<string, Finding>();
   const add = (id: string, outcome: Outcome, lines: string[]) => {
     const scenario = SCENARIOS.find((s) => s.id === id);
     if (scenario) found.set(id, { scenario, outcome, lines });
   };
   for (const scenario of SCENARIOS) {
-    const hits = parsed.events.filter((e) => shows(scenario, e.raw));
+    const hits = parsed.events.filter((e) => shows(scenario, e.raw, learned));
     if (hits.length > 0) add(scenario.id, outcomeOf(scenario, hits), hits.map((e) => e.raw));
   }
   for (const fact of auth) {
@@ -202,10 +210,10 @@ const ruleMatches = (rule: TeamRule, raw: string[]) => {
   return raw.some((line) => phrases.some((p) => matches(line, p)));
 };
 
-export function assess(log: string, rules: TeamRule[] = []): Assessment {
+export function assess(log: string, rules: TeamRule[] = [], learned: Phrase[] = []): Assessment {
   const parsed = parseLog(log);
   const auth = authFacts(parsed.events);
-  const findings = findScenarios(parsed, auth);
+  const findings = findScenarios(parsed, auth, learned);
   const applied = rules.filter((r) => ruleMatches(r, log.split("\n")));
   const judged = judge(parsed, findings);
   const forced = applied.map((r) => r.severity).filter((s): s is Severity => s !== "");
@@ -221,7 +229,7 @@ export function assess(log: string, rules: TeamRule[] = []): Assessment {
 
 /** Write the note in both languages. */
 export function writeNote(log: string, meta: NoteMeta, team: TeamKnowledge): Bilingual {
-  const assessment = assess(log, team.rules);
+  const assessment = assess(log, team.rules, team.phrases);
   const reword = (text: string) =>
     team.wording.reduce((out, w) => (w.from ? out.split(w.from).join(w.to) : out), text);
   return {
