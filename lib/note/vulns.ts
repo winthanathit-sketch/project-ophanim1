@@ -111,9 +111,15 @@ const ABOUT_HOLES = /ช่องโหว่|แพตช์|\b(?:cves?|vulnera
 const LATEST = /ล่าสุด|ใหม่|\b(?:latest|newest|recent)\b/i;
 const LISTED = 5;
 /** Product names that are also ordinary words, so a question rarely means them. */
-const ORDINARY = new Set(
-  "auditor backup client compact controllers core daemon desktop director docs edge enterprise firewall forms framework frontend helpdesk kernel meta nice platform progress project publisher reader routers runtime sense server tools viewer webmail word workspace".split(" "),
-);
+const ORDINARY = new Set([
+  "auditor", "backup", "client", "client view", "command center", "compact", "configuration manager",
+  "controllers", "core", "daemon", "desktop", "device management", "director", "docs", "edge", "email security gateway",
+  "email server", "enterprise", "file manager plugin", "firewall", "forms", "framework", "frontend", "graphics component",
+  "helpdesk", "kernel", "live update", "media server", "meta", "mobile devices", "nice", "page builder", "partner center",
+  "platform", "progress", "project", "publisher", "reader", "remote support", "routers", "runtime", "secure email gateway",
+  "security gateway", "sense", "server", "software center", "streaming service", "task scheduler", "tools", "viewer",
+  "web appliance", "web server", "webmail", "word", "workspace",
+]);
 const NAMES = [...new Set(EXPLOITED.flatMap((v) => [v.product, v.vendor]))]
   .filter((n) => n.length > 2 && !/^multiple/i.test(n) && !ORDINARY.has(n.toLowerCase()))
   .sort((a, b) => b.length - a.length);

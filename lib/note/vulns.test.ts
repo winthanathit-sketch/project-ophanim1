@@ -42,6 +42,10 @@ it("lists exploited holes by product or maker, or the latest", () => {
   expect(lookUp("ตั้งค่า Fortinet อย่างไร")).toEqual([]);
   expect(lookUp("ช่องโหว่คืออะไร")).toEqual([]);
   expect(lookUp("server patch policy for a new project")).toEqual([]);
+  expect(lookUp("what are web server vulnerabilities?")).toEqual([]);
+  // "IPs" are addresses here, not an intrusion prevention system.
+  expect(answer("how do I block malicious IPs?").map((x) => x.id)).not.toContain("firewall");
+  expect(first("what is an IPS?").id).toBe("firewall");
 });
 
 it("adds what is known of a CVE to the note, without claiming the target has it", () => {
