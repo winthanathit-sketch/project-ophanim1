@@ -48,10 +48,12 @@ it("stays on the screen from every side, nearer points bigger", () => {
   for (const [width, height] of [[390, 520], [1200, 520]]) {
     for (let yaw = 0; yaw < 6.3; yaw += 0.5) {
       for (const pitch of [-0.9, 0.1, 0.9]) {
-        for (const p of corners) {
+        // One check for each view: a check for each corner is far too slow.
+        const outside = corners.filter((p) => {
           const s = project(p, yaw, pitch, width, height);
-          expect(s.x > 0 && s.x < width && s.y > 0 && s.y < height).toBe(true);
-        }
+          return s.x <= 0 || s.x >= width || s.y <= 0 || s.y >= height;
+        });
+        expect(outside).toEqual([]);
       }
     }
   }
