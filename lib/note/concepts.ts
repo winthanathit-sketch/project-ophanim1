@@ -19,6 +19,7 @@ export const CONCEPT_RULES = file.rules as { scenario: string; all: string[] }[]
 const NEAR = 90;
 const NEGATED = 14;
 const LINE_MAX = 600;
+const FIELD_NAME = /\b(?:updated|ticket|class)(?=\s?[:=])/g;
 
 interface Spot {
   start: number;
@@ -38,20 +39,23 @@ function spotsOf(line: string, words: string[]): Spot[] {
   return spots;
 }
 
-/** Whether one place for each idea fits within reach, starting from each place
- *  of the first idea. */
+/** Whether one place for each idea fits in a stretch of NEAR letters. The
+ *  stretch starts at one of the places, so each is tried as its start. */
 function meet(places: Spot[][]): boolean {
-  return places[0].some((first) =>
-    places.slice(1).every((list) => list.some((s) => Math.max(s.end, first.end) - Math.min(s.start, first.start) <= NEAR && s.start !== first.start)),
-  );
+  return places.flat().some(({ start }) => {
+    const inside = places.map((list) => list.filter((s) => s.start >= start && s.end <= start + NEAR));
+    return inside.every((list) => list.length > 0) && new Set(inside.flat().map((s) => s.start)).size >= places.length;
+  });
 }
 
 /** The scenarios whose ideas meet in a line. */
 export function conceptsIn(raw: string): string[] {
   const line = raw.toLowerCase().slice(0, LINE_MAX);
-  // "Scheduled task" names a thing, not a routine.
-  if (spotsOf(line.replaceAll("scheduled task", "task"), CONCEPTS.routine).length > 0) return [];
-  const negated = spotsOf(line, CONCEPTS.negation);
+  // "Scheduled task" names a thing, and "updated:" a field. Neither is routine.
+  const said = line.replaceAll("scheduled task", "task").replace(FIELD_NAME, " ");
+  if (spotsOf(said, CONCEPTS.routine).length > 0) return [];
+  // "Not only was it switched off" says that it was.
+  const negated = spotsOf(line, CONCEPTS.negation).filter((n) => !/^\s*(?:only|just)\b/.test(line.slice(n.end)));
   const cache = new Map<string, Spot[]>();
   const places = (concept: string) => {
     const known = cache.get(concept);

@@ -36,6 +36,9 @@ const IP = /(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/g;
 const COMMON = new Set(["system", "root", "administrator", "admin", "unknown", "www-data"]);
 /** Equipment that reports on others. Its name is on unrelated events. */
 const REPORTER = /^(?:fw|fgt|pa-?\d|ids|ips|waf|proxy|dns|dc|siem|edge|sw|vpn|mail|smtp|ndr|edr)[\w-]*\d/i;
+/** An account without its domain: CORP\\Administrator and administrator@corp
+ *  are the same shared account. */
+const bare = (name: string) => name.toLowerCase().replace(/^.*\\/, "").replace(/@.*$/, "");
 const LINKS_SHOWN = 3;
 const IN_ORDER = 4;
 
@@ -47,7 +50,7 @@ function linksOf(event: LogEvent): { name: string; actor: boolean }[] {
   const actors = [event.user, ...host, event.src].filter((v): v is string => Boolean(v));
   const touched = (event.raw.match(IP) ?? []).filter((ip) => !actors.includes(ip));
   return [...actors.map((name) => ({ name, actor: true })), ...touched.map((name) => ({ name, actor: false }))]
-    .filter((l) => !COMMON.has(l.name.toLowerCase()));
+    .filter((l) => !COMMON.has(bare(l.name)));
 }
 
 /** When each finding began: by the clock, or by its place in the log when any

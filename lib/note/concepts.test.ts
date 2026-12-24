@@ -27,3 +27,21 @@ it("never decides on meaning alone", () => {
   const a = assess("2026-12-24 10:00:00 PC-1 user=dao hundreds of wrong passwords entered");
   expect([a.findings[0].meant, a.verdict, a.confidence]).toEqual([true, "UNDETERMINED", "Low"]);
 });
+
+it("reads a field name and \"not only\" for what they are", () => {
+  expect(conceptsIn("updated: recovery points destroyed")).toEqual(["inhibit-recovery"]);
+  expect(conceptsIn("recovery points updated and old ones destroyed")).toEqual([]);
+  expect(conceptsIn("not only was endpoint protection switched off")).toEqual(["defense-disabled"]);
+  expect(conceptsIn("endpoint protection was not switched off")).toEqual([]);
+});
+
+it("keeps all the ideas of a rule within one short stretch", () => {
+  const gap = " x".repeat(30);
+  expect(conceptsIn("bulk database records deleted")).toEqual(["data-destruction"]);
+  expect(conceptsIn(`bulk${gap} deleted${gap} database records`)).toEqual([]);
+});
+
+it("keeps what a line means when it also holds a known phrase", () => {
+  const ids = assess("2026-12-24 10:00:00 DB-1 malware detected; bulk database records deleted").findings.map((f) => f.scenario.id);
+  expect(ids).toEqual(expect.arrayContaining(["malware", "data-destruction"]));
+});

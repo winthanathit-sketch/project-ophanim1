@@ -172,9 +172,9 @@ function findScenarios(parsed: ParsedLog, auth: AuthFact[], learned: Phrase[], s
     const hits = parsed.events.filter((e) => measured.has(e) || shows(scenario, e.raw, learned));
     if (hits.length > 0) add(scenario.id, outcomeOf(scenario, hits), hits.map((e) => e.raw));
   }
-  // Meaning is weaker proof than a known phrase, so it fills gaps only, and
+  // Meaning is weaker proof than a known phrase, so it never replaces one, and
   // never says by itself that something worked.
-  const meant = parsed.events.map((e) => ({ e, ids: found.size > 0 && [...found.values()].some((f) => f.lines.includes(e.raw)) ? [] : conceptsIn(e.raw) }));
+  const meant = parsed.events.map((e) => ({ e, ids: conceptsIn(e.raw) }));
   for (const id of new Set(meant.flatMap((m) => m.ids))) {
     const hits = meant.filter((m) => m.ids.includes(id)).map((m) => m.e);
     const scenario = SCENARIOS.find((s) => s.id === id);

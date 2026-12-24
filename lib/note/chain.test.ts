@@ -38,6 +38,7 @@ it("keeps apart what only looks joined", () => {
     STEPS.map((l) => `${l} action=blocked`),
     // Shared accounts and product names join nothing.
     STEPS.map((l, i) => l.replace("PC-31", "EDR").replace("dao", "SYSTEM") + ` id=${i}`),
+    STEPS.map((l, i) => l.replace("PC-31", `PC-3${i}`).replace("dao", String.raw`CORP\Administrator`)),
   ];
   for (const lines of apart) expect(assess(log(...lines)).chain).toBeNull();
   expect(assess(`${log(...STEPS)}\nNote: authorized penetration test approved by CISO`).verdict).toBe("BTP");
