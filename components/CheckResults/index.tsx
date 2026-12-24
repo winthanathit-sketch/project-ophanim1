@@ -21,6 +21,7 @@ import { TimelineTile } from "./timeline";
 import { SubdomainsTile } from "./subdomains";
 import { LiveContext, useReducedMotion } from "./live";
 import { SourceBreakdown } from "./sources";
+import { VirusTotalTile } from "./virustotal";
 import { SourceHealthNotice } from "./activity";
 import { DistributionUrlsCard } from "./connections";
 import { HashProfileCard } from "./profile";
@@ -74,6 +75,7 @@ function Results({ result, pending, indicator, onRefresh, research }: ViewProps<
                     <VitalsTile result={result} span={12} />
                     <EvidenceTile result={result} />
                 </Stack>
+                <VirusTotalTile sources={result.sources} indicator={indicator} kind="ip" pending={pending} />
                 <TimelineTile result={result} />
                 <RecordTile result={result} omitDates />
                 <LiveIntelTile research={research} kind="ip" />
@@ -100,6 +102,7 @@ function DomainResults({ result, pending, indicator, onRefresh, research }: View
                     <VitalsTile result={result} span={12} />
                     <EvidenceTile result={result} />
                 </Stack>
+                <VirusTotalTile sources={result.sources} indicator={indicator} kind="domain" pending={pending} />
                 <TimelineTile result={result} />
                 <RecordTile result={result} omitDates />
                 <SubdomainsTile result={result} />
@@ -127,6 +130,7 @@ function HashResults({ result, pending, indicator, onRefresh, research }: ViewPr
                     <VitalsTile result={result} span={12} />
                     <EvidenceTile result={result} />
                 </Stack>
+                <VirusTotalTile sources={result.sources} indicator={indicator} kind="hash" pending={pending} />
                 <TimelineTile result={result} />
                 <RecordTile result={result} omitDates />
                 <LiveIntelTile research={research} kind="hash" />
