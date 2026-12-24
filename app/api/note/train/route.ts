@@ -1,7 +1,6 @@
 import type { NextRequest } from "next/server";
 import { openNote, readBody, refuse } from "@/lib/note/access";
 import { askGemini, geminiFailure, readGemini, unseal } from "@/lib/note/gemini";
-import { readTeam } from "@/lib/note/store";
 import { readLesson, scenarioById, trainingPrompt } from "@/lib/note/trainer";
 import { overLimit } from "@/lib/rate-limit";
 
@@ -14,6 +13,8 @@ const PER_MINUTE = 10;
 /**
  * Ask Gemini for synthetic examples of one scenario and numeric training pass.
  * The request cannot carry a log, note, IOC, password, or customer text.
+ * Team phrases are intentionally excluded too: they may have been entered on
+ * the website and must never be reused for model training or evaluation.
  */
 export async function POST(request: NextRequest): Promise<Response> {
   const opened = await openNote(true);
@@ -29,9 +30,8 @@ export async function POST(request: NextRequest): Promise<Response> {
   const { limited } = await overLimit(store, `train:${caller.email}`, PER_MINUTE);
   if (limited) return refuse("rate_limited", 429);
 
-  const taught = ((await readTeam(store)).phrases ?? []).filter((p) => p.scenario === scenario.id);
   try {
-    const answer = await askGemini(key, config.model, trainingPrompt(scenario, [...scenario.find, ...taught.map((p) => p.find)], round));
+    const answer = await askGemini(key, config.model, trainingPrompt(scenario, [...scenario.find], round));
     const lesson = readLesson(answer);
     return lesson ? Response.json(lesson) : refuse("bad_answer", 502);
   } catch (err) {
