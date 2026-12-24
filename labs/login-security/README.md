@@ -28,6 +28,8 @@
 
 เมื่ออยู่ใน repository ให้ใช้ `bun labs/login-security/project-runner.ts` เพื่อเรียก AI จาก `lib/note/engine.ts` โดยตรง ตัววิเคราะห์เลือกการตรวจต่อจากชุดที่กำหนดไว้บน 127.0.0.1 ผลที่ไม่ตรงหรือไม่สามารถวิเคราะห์ได้ต้องให้คนตรวจ บททดสอบนี้ไม่มีเป้าหมายภายนอก
 
+แต่ละรอบบันทึกผลสังเคราะห์เป็น JSON ใน `reports/` ของโฟลเดอร์นี้ ไฟล์รายงานถูกละเว้นจาก Git และไม่มีรหัสผ่านหรือ session token
+
 ดูบันทึกข้อค้นพบและผลแก้ใน `findings.md` การฝึกของโครงการผ่าน `note-ai/` ต้องผ่านการตรวจและอนุมัติตามกติกาของโครงการ
 
 แนวทางอ้างอิงจาก OWASP [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), [Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) และ [CSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
