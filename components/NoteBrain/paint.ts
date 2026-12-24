@@ -1,4 +1,4 @@
-import { project, type BrainMesh, type Port, type Projected } from "@/lib/note/brain3d";
+import { project, type BrainMesh, type Point3, type Port, type Projected } from "@/lib/note/brain3d";
 import type { SpotState } from "./state";
 
 export interface Spot {
@@ -36,17 +36,30 @@ type Tone = SpotState | "active";
 const RGB: Record<Tone, string> = {
   caught: "52,231,160",
   missed: "255,86,102",
-  idle: "110,140,200",
-  active: "255,255,255",
+  idle: "84,132,255",
+  active: "120,200,255",
 };
 const WAY = { in: "70,205,255", out: "255,190,70" };
 const FONT = '500 13px "Noto Sans Thai", "Sarabun", Inter, system-ui, sans-serif';
-/** Below this the names would cover the brain, so only the one in play shows. */
+/** Below this there is room for only a few names. */
 const NARROW = 700;
+const NARROW_NAMES = 5;
+/** A spot faces the viewer when it is at least this far forward. */
+const FACING = 0.12;
 const TAIL = 0.2;
 const TAIL_STEPS = 9;
 
+/** How brightly the net glows in each part. */
+const POWER: Record<Tone, number> = { caught: 0.8, missed: 0.8, idle: 0.55, active: 1.5 };
+
 const toneOf = (spot: Spot): Tone => (spot.active ? "active" : spot.state);
+
+/** Colour and brightness of every spot's part of the brain, then of the rest. */
+export function coloursOf(spots: Spot[]): Float32Array {
+  const rows = spots.map(toneOf).map((tone) => [...RGB[tone].split(",").map((v) => Number(v) / 255), POWER[tone]]);
+  rows.push([0.28, 0.36, 0.75, 0.22]);
+  return new Float32Array(rows.flat());
+}
 
 function glow(c: CanvasRenderingContext2D, x: number, y: number, radius: number, rgb: string, alpha: number) {
   const g = c.createRadialGradient(x, y, 0, x, y, radius);
@@ -57,24 +70,19 @@ function glow(c: CanvasRenderingContext2D, x: number, y: number, radius: number,
   c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 }
 
-/** Spots stay in two columns while the brain turns between them. */
-function placeSpot(port: Port, view: View): Dot {
-  const narrow = view.width < NARROW;
-  const reach = narrow ? view.width * 0.4 : Math.min(view.width * 0.29, 330);
-  const lane = Math.min(view.width * (narrow ? 0.03 : 0.045), 50);
-  return { x: view.width / 2 + port.side * (reach + port.lane * lane), y: 24 + port.row * (view.height - 48) };
-}
-
-function linesOf(ports: Port[], at: Dot[], spots: Spot[], view: View): Line[] {
+/** Two lines for each spot, from the edge of the picture in and back out. */
+function linesOf(ports: Port[], at: Projected[], spots: Spot[], view: View): Line[] {
   return ports.flatMap((port, i) => {
-    const flat = (p: Port["enter"]) => project(p, view.yaw, view.pitch, view.width, view.height);
-    const line = (way: Line["way"], end: Projected): Line => {
-      const spot = at[i];
-      const bend = { x: spot.x + (end.x - spot.x) * 0.45, y: spot.y + (way === "in" ? -16 : 16) };
-      const [from, to] = way === "in" ? [spot, end] : [end, spot];
-      return { from, bend, to, way, behind: end.z < -0.05, active: spots[i].active, offset: (i * 0.37 + (way === "in" ? 0 : 0.5)) % 1 };
+    const edge = view.width / 2 + port.side * (view.width / 2 + 10);
+    const spot = at[i];
+    const line = (way: Line["way"]): Line => {
+      const shift = way === "in" ? -7 : 7;
+      const far = { x: edge, y: 14 + port.row * (view.height - 28) + shift };
+      const bend = { x: (edge + spot.x) / 2 + port.side * view.width * 0.04, y: far.y + shift };
+      const [from, to] = way === "in" ? [far, spot] : [spot, far];
+      return { from, bend, to, way, behind: spot.z < FACING, active: spots[i].active, offset: (i * 0.37 + (way === "in" ? 0 : 0.5)) % 1 };
     };
-    return [line("in", flat(port.enter)), line("out", flat(port.leave))];
+    return [line("in"), line("out")];
   });
 }
 
@@ -116,91 +124,88 @@ function drawLine(c: CanvasRenderingContext2D, line: Line, time: number) {
   }
 }
 
-/** A light where each line meets the brain. */
-function drawTouch(c: CanvasRenderingContext2D, line: Line) {
-  const end = line.way === "in" ? line.to : line.from;
-  glow(c, end.x, end.y, line.active ? 16 : 8, WAY[line.way], line.active ? 0.9 : 0.6);
-}
-
-function drawSpots(c: CanvasRenderingContext2D, view: View, at: Dot[], spots: Spot[]) {
+function drawSpots(c: CanvasRenderingContext2D, view: View, at: Projected[], spots: Spot[], near: boolean) {
   for (const [i, spot] of spots.entries()) {
-    const beat = spot.active ? 1 + 0.35 * Math.sin(view.time * 12) : 1;
-    const radius = (spot.state === "idle" && !spot.active ? 11 : 16 + spot.strength * 12) * beat;
-    glow(c, at[i].x, at[i].y, radius, RGB[toneOf(spot)], 0.85);
-    c.fillStyle = "rgba(255,255,255,0.9)";
+    const { x, y, z, scale } = at[i];
+    if (z >= FACING !== near) continue;
+    const beat = spot.active ? 1.3 + 0.35 * Math.sin(view.time * 12) : 1;
+    const radius = (spot.state === "idle" && !spot.active ? 16 : 26 + spot.strength * 16) * scale * beat;
+    glow(c, x, y, radius, RGB[toneOf(spot)], 0.9);
+    c.fillStyle = "rgba(255,255,255,0.95)";
     c.beginPath();
-    c.arc(at[i].x, at[i].y, 1.6 + spot.strength * 1.6, 0, Math.PI * 2);
+    c.arc(x, y, (2 + spot.strength * 1.8) * scale, 0, Math.PI * 2);
     c.fill();
   }
 }
 
-/** Names beside the spots, the one in play first, none overlapping. */
-function drawLabels(c: CanvasRenderingContext2D, view: View, at: Dot[], spots: Spot[]) {
+/** Names beside the spots facing the viewer, nearest first, none overlapping. */
+function drawLabels(c: CanvasRenderingContext2D, view: View, at: Projected[], spots: Spot[]) {
   c.font = FONT;
   c.textBaseline = "middle";
   const taken: { x: number; y: number; w: number }[] = [];
   const order = spots
     .map((spot, i) => ({ spot, p: at[i] }))
-    .filter(({ spot }) => spot.active || view.width >= NARROW)
-    .sort((a, b) => Number(b.spot.active) - Number(a.spot.active));
+    .filter(({ spot, p }) => spot.active || p.z >= FACING)
+    .sort((a, b) => Number(b.spot.active) - Number(a.spot.active) || b.p.z - a.p.z);
+  const most = view.width < NARROW ? NARROW_NAMES : order.length;
   for (const { spot, p } of order) {
+    if (taken.length >= most) break;
     const w = c.measureText(spot.label).width + 16;
     const right = p.x >= view.width / 2;
     const x = Math.min(view.width - w - 6, Math.max(6, right ? p.x + 12 : p.x - 12 - w));
-    if (taken.some((b) => Math.abs(b.y - p.y) < 25 && x < b.x + b.w + 4 && b.x < x + w + 4)) continue;
+    if (taken.some((b) => Math.abs(b.y - p.y) < 27 && x < b.x + b.w + 6 && b.x < x + w + 6)) continue;
     taken.push({ x, y: p.y, w });
-    c.fillStyle = "rgba(6,10,22,0.78)";
+    c.fillStyle = "rgba(6,10,22,0.82)";
     c.beginPath();
     c.roundRect(x, p.y - 11, w, 22, 11);
     c.fill();
-    c.strokeStyle = `rgba(${RGB[toneOf(spot)]},0.6)`;
+    c.strokeStyle = `rgba(${RGB[toneOf(spot)]},0.75)`;
     c.lineWidth = 1;
     c.stroke();
-    c.fillStyle = "rgba(240,245,255,0.95)";
+    c.fillStyle = "rgba(240,245,255,0.97)";
     c.fillText(spot.label, x + 8, p.y + 0.5);
   }
 }
 
 /** The brain as dots, for a browser without WebGL. */
-function drawDots(c: CanvasRenderingContext2D, view: View, mesh: BrainMesh) {
+function drawDots(c: CanvasRenderingContext2D, view: View, mesh: BrainMesh, spots: Spot[]) {
   const step = Math.max(1, Math.floor(mesh.heights.length / 4000));
   for (let i = 0; i < mesh.heights.length; i += step) {
     const [x, y, z] = mesh.positions.subarray(i * 3, i * 3 + 3);
     const p = project({ x, y, z }, view.yaw, view.pitch, view.width, view.height);
-    c.fillStyle = `rgba(96,160,255,${(0.15 + 0.6 * mesh.heights[i]) * (p.z > 0 ? 1 : 0.35)})`;
+    const spot = spots[mesh.owners[i]];
+    c.fillStyle = `rgba(${RGB[spot ? toneOf(spot) : "idle"]},${(0.15 + 0.6 * mesh.heights[i]) * (p.z > 0 ? 1 : 0.35)})`;
     c.fillRect(p.x, p.y, 1.8, 1.8);
   }
 }
 
 export interface Scene {
   mesh: BrainMesh;
+  places: Point3[];
   ports: Port[];
   spots: Spot[];
   /** The brain already drawn for this view, or null to draw it as dots. */
   brain: HTMLCanvasElement | null;
 }
 
-/** Draw one frame: far lines, the brain, near lines, then the spots. */
-export function paint(c: CanvasRenderingContext2D, view: View, { mesh, ports, spots, brain }: Scene) {
+/** Draw one frame: what is behind the brain, the brain, then what is in front. */
+export function paint(c: CanvasRenderingContext2D, view: View, { mesh, places, ports, spots, brain }: Scene) {
   const { width, height } = view;
-  const at = ports.map((p) => placeSpot(p, view));
+  const at = places.map((p) => project(p, view.yaw, view.pitch, width, height));
   const lines = linesOf(ports, at, spots, view);
   c.globalCompositeOperation = "source-over";
   c.fillStyle = "#060a16";
   c.fillRect(0, 0, width, height);
-  glow(c, width / 2, height * 0.45, Math.min(width, height) * 0.75, "46,84,190", 0.4);
+  glow(c, width / 2, height * 0.45, Math.min(width, height) * 0.85, "46,84,190", 0.42);
   c.globalCompositeOperation = "lighter";
   for (const line of lines) if (line.behind) drawLine(c, line, view.time);
+  drawSpots(c, view, at, spots, false);
   c.globalCompositeOperation = "source-over";
   if (brain) c.drawImage(brain, 0, 0, width, height);
-  else drawDots(c, view, mesh);
+  else drawDots(c, view, mesh, spots);
   c.globalCompositeOperation = "lighter";
-  for (const line of lines) {
-    if (line.behind) continue;
-    drawLine(c, line, view.time);
-    drawTouch(c, line);
-  }
-  drawSpots(c, view, at, spots);
+  for (const line of lines) if (!line.behind) drawLine(c, line, view.time);
+  drawSpots(c, view, at, spots, true);
   c.globalCompositeOperation = "source-over";
   drawLabels(c, view, at, spots);
 }

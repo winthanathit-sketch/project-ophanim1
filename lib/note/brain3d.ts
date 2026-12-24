@@ -14,6 +14,11 @@ export interface BrainMesh {
   normals: Float32Array;
   /** 1 on top of a fold, 0 at the bottom of a groove. */
   heights: Float32Array;
+  /** Where each corner sits on the net of threads; whole numbers are threads. */
+  grid: Float32Array;
+  /** Which spot this part of the brain belongs to. Parts of none get the spot
+   *  count, one past the last. */
+  owners: Float32Array;
   triangles: Uint32Array;
 }
 
@@ -79,8 +84,9 @@ const stem: Surface = (p) => {
 };
 
 /** Even squares over a ball: six sides of a cube, blown up. */
-function ball(n: number): { at: Point3[]; triangles: number[] } {
+function ball(n: number): { at: Point3[]; grid: number[]; triangles: number[] } {
   const at: Point3[] = [];
+  const grid: number[] = [];
   const triangles: number[] = [];
   for (let face = 0; face < 6; face++) {
     const start = at.length;
@@ -92,13 +98,14 @@ function ball(n: number): { at: Point3[]; triangles: number[] } {
         const r = Math.hypot(1, u, v);
         const [a, b, c] = [sign / r, u / r, v / r];
         at.push([{ x: a, y: b, z: c }, { x: c, y: a, z: b }, { x: b, y: c, z: a }][face >> 1]);
+        grid.push(i / n, j / n);
         if (i === n || j === n) continue;
         const q = start + i * (n + 1) + j;
         triangles.push(q, q + n + 1, q + 1, q + 1, q + n + 1, q + n + 2);
       }
     }
   }
-  return { at, triangles };
+  return { at, grid, triangles };
 }
 
 const minus = (a: Point3, b: Point3): Point3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
@@ -118,19 +125,44 @@ function facing(surface: Surface, p: Point3, here: Point3, mirrored: boolean): P
   return mirrored ? { x: -n.x, y: -n.y, z: -n.z } : n;
 }
 
-/** Build the whole brain. `detail` is the squares along each cube side. */
-export function buildBrain(detail = 112): BrainMesh {
+const distance = (a: Point3, b: Point3) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2;
+
+function nearest(p: Point3, list: Point3[]): number {
+  let best = 0;
+  for (let i = 1; i < list.length; i++) if (distance(p, list[i]) < distance(p, list[best])) best = i;
+  return best;
+}
+
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+
+/** One place on the surface for each scenario, spread evenly over both halves
+ *  and kept off the hidden wall between them. */
+export function placeSpots(count: number): Point3[] {
+  return Array.from({ length: count }, (_, i) => {
+    const y = 0.93 - (1.75 * (i + 0.5)) / count;
+    const r = Math.sqrt(1 - y * y);
+    const x = Math.cos(i * GOLDEN) * r;
+    const p = half(x < 0 ? -1 : 1)(unit({ x: Math.max(0.22, Math.abs(x)), y, z: Math.sin(i * GOLDEN) * r }));
+    return { x: p.x, y: p.y, z: p.z };
+  });
+}
+
+/** Build the whole brain round its spots. `detail` is the squares along each
+ *  cube side. */
+export function buildBrain(spots: Point3[], detail = 112): BrainMesh {
   const parts = [
-    { surface: half(1), n: detail, mirrored: false },
-    { surface: half(-1), n: detail, mirrored: true },
-    { surface: cerebellum, n: Math.round(detail * 0.6), mirrored: false },
-    { surface: stem, n: Math.round(detail * 0.2), mirrored: false },
+    { surface: half(1), n: detail, cells: 21, mirrored: false, owned: true },
+    { surface: half(-1), n: detail, cells: 21, mirrored: true, owned: true },
+    { surface: cerebellum, n: Math.round(detail * 0.6), cells: 12, mirrored: false, owned: false },
+    { surface: stem, n: Math.round(detail * 0.2), cells: 5, mirrored: false, owned: false },
   ];
   const positions: number[] = [];
   const normals: number[] = [];
   const heights: number[] = [];
+  const grid: number[] = [];
+  const owners: number[] = [];
   const triangles: number[] = [];
-  for (const { surface, n, mirrored } of parts) {
+  for (const { surface, n, cells, mirrored, owned } of parts) {
     const start = heights.length;
     const net = ball(n);
     for (const p of net.at) {
@@ -139,44 +171,39 @@ export function buildBrain(detail = 112): BrainMesh {
       positions.push(here.x, here.y, here.z);
       normals.push(out.x, out.y, out.z);
       heights.push(here.height);
+      owners.push(owned ? nearest(here, spots) : spots.length);
     }
+    for (const g of net.grid) grid.push(g * cells);
     for (const i of net.triangles) triangles.push(start + i);
   }
   return {
     positions: new Float32Array(positions),
     normals: new Float32Array(normals),
     heights: new Float32Array(heights),
+    grid: new Float32Array(grid),
+    owners: new Float32Array(owners),
     triangles: new Uint32Array(triangles),
   };
 }
 
 export interface Port {
-  /** -1 for the left column, 1 for the right. */
+  /** The edge of the picture its lines run to: -1 left, 1 right. */
   side: number;
-  /** Down the column, 0 to 1. */
+  /** Down that edge, 0 to 1. */
   row: number;
-  /** Which of the three lanes it sits in. */
-  lane: number;
-  /** Where its lines enter and leave the brain. */
-  enter: Point3;
-  leave: Point3;
 }
 
-/** A place beside the brain for each scenario, and where its lines meet it. */
-export function placePorts(count: number): Port[] {
-  const rows = Math.ceil(count / 2);
-  return Array.from({ length: count }, (_, i) => {
-    const side = i < rows ? -1 : 1;
-    const row = (i % rows) / Math.max(1, rows - 1);
-    const touch = (z: number) => {
-      const y = 0.8 - row * 1.4;
-      const x = Math.sqrt(Math.max(0.05, 1 - y * y - z * z));
-      const p = half(side)(unit({ x, y, z }));
-      return { x: p.x, y: p.y, z: p.z };
-    };
-    const along = 0.5 * Math.sin(i * 2.4);
-    return { side, row, lane: i % 3, enter: touch(along + 0.18), leave: touch(along - 0.18) };
-  });
+/** An edge of the picture for each spot: the nearer one as first seen, in the
+ *  same order down the edge as the spots, so lines seldom cross. */
+export function placePorts(spots: Point3[], yaw: number, pitch: number): Port[] {
+  const seen = spots.map((p, i) => ({ i, ...project(p, yaw, pitch, 1000, 1000) })).sort((a, b) => a.x - b.x);
+  const ports: Port[] = [];
+  const middle = Math.ceil(seen.length / 2);
+  for (const [side, list] of [[-1, seen.slice(0, middle)], [1, seen.slice(middle)]] as const) {
+    list.sort((a, b) => a.y - b.y);
+    for (const [k, { i }] of list.entries()) ports[i] = { side, row: (k + 0.5) / list.length };
+  }
+  return ports;
 }
 
 export interface Projected {

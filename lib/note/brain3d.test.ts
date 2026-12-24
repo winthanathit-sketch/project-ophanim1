@@ -1,13 +1,14 @@
 import { expect, it } from "vitest";
-import { buildBrain, placePorts, project, type Point3 } from "./brain3d";
+import { buildBrain, placePorts, placeSpots, project, type Point3 } from "./brain3d";
 
-const mesh = buildBrain(24);
+const spots = placeSpots(32);
+const mesh = buildBrain(spots, 24);
 const corners: Point3[] = Array.from({ length: mesh.heights.length }, (_, i) => ({
   x: mesh.positions[i * 3], y: mesh.positions[i * 3 + 1], z: mesh.positions[i * 3 + 2],
 }));
 
 it("builds the same whole brain every time", () => {
-  expect(buildBrain(24)).toEqual(mesh);
+  expect(buildBrain(spots, 24)).toEqual(mesh);
   expect(mesh.positions.every(Number.isFinite)).toBe(true);
   expect(mesh.triangles.every((i) => i < corners.length)).toBe(true);
   for (let i = 0; i < corners.length; i++) {
@@ -29,15 +30,18 @@ it("has folds with grooves between them, and a gap between the halves", () => {
   expect(corners.filter((p) => p.y > 0.2).every((p) => Math.abs(p.x) > 0.005)).toBe(true);
 });
 
-it("gives every scenario a line in and a line out on its own side", () => {
-  const ports = placePorts(32);
-  expect(ports).toHaveLength(32);
-  for (const p of ports) {
-    expect(Math.sign(p.enter.x)).toBe(p.side);
-    expect(Math.sign(p.leave.x)).toBe(p.side);
-    expect(p.enter).not.toEqual(p.leave);
-  }
-  expect(placePorts(1)).toHaveLength(1);
+it("gives every scenario its own part of the brain, and some to none", () => {
+  const owners = new Set(mesh.owners);
+  expect(spots).toHaveLength(32);
+  for (let i = 0; i <= 32; i++) expect(owners.has(i)).toBe(true);
+});
+
+it("gives every scenario a place at the edge, shared between both sides", () => {
+  const ports = placePorts(spots, 0.6, 0.2);
+  expect(new Set(ports.map((p) => `${p.side}:${p.row}`)).size).toBe(32);
+  expect(ports.filter((p) => p.side === 1)).toHaveLength(16);
+  expect(ports.every((p) => p.row > 0 && p.row < 1)).toBe(true);
+  expect(placePorts(placeSpots(1), 0, 0)).toHaveLength(1);
 });
 
 it("stays on the screen from every side, nearer points bigger", () => {

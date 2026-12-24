@@ -104,7 +104,7 @@ export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean
           <p role="status" className="min-w-0 flex-1 text-sm text-muted-foreground">
             {current
               ? `${t("ข้อ", "Question")} ${done + 1}/${results.length}: ${current.name[lang]}`
-              : t("เขียว = จับได้ แดง = มองไม่เห็น เทา = ข้อสอบลับยังไม่มีเรื่องนี้ จุดใหญ่ = ฝึกมามาก เส้นฟ้า = ข้อมูลเข้า เส้นทอง = คำตอบออก ลากเพื่อหมุน", "Green = caught. Red = missed. Grey = not in the blind exam yet. Bigger dot = more practice. Blue line = data in. Gold line = answer out. Drag to turn.")}
+              : t("เขียว = จับได้ แดง = มองไม่เห็น น้ำเงิน = ข้อสอบลับยังไม่มีเรื่องนี้ จุดใหญ่ = ฝึกมามาก เส้นวิ่งฟ้า = ข้อมูลเข้า เส้นวิ่งทอง = คำตอบออก ลากเพื่อหมุน", "Green = caught. Red = missed. Dark blue = not in the blind exam yet. Bigger dot = more practice. Blue line = data in. Gold line = answer out. Drag to turn.")}
           </p>
         </div>
         <Brain3D groups={groups} lessons={lessons} seen={seen} current={current} lang={lang} />

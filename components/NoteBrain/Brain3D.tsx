@@ -3,14 +3,15 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { Lang } from "@/components/NoteWriter/shared";
 import type { Area, BlindResult } from "@/lib/note/brain";
-import { buildBrain, placePorts } from "@/lib/note/brain3d";
+import { buildBrain, placePorts, placeSpots } from "@/lib/note/brain3d";
 import { brainRenderer } from "./gl";
-import { paint, type Spot, type View } from "./paint";
+import { coloursOf, paint, type Spot, type View } from "./paint";
 import { stateOf } from "./state";
 
 const HEIGHT = 520;
 /** A three-quarter view, which shows both halves and the side. */
 const START = 0.62;
+const PITCH = 0.18;
 const SWAY = 0.4;
 const SWAY_SPEED = 0.45;
 const MAX_PITCH = 0.9;
@@ -23,14 +24,15 @@ interface Props {
   lang: Lang;
 }
 
-/** The AI as a 3D brain between two columns of what it knows, with light
- *  running in and out along the lines. It sways by itself and can be dragged.
+/** The AI as a 3D brain, each part coloured by how well it knows one thing,
+ *  with light running in and out along the lines. It sways by itself and can be dragged.
  *  The flat map below it says the same thing in words. */
 export function Brain3D({ groups, lessons, seen, current, lang }: Readonly<Props>) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scenarios = useMemo(() => groups.flatMap((g) => g.scenarios), [groups]);
-  const mesh = useMemo(() => buildBrain(), []);
-  const ports = useMemo(() => placePorts(scenarios.length), [scenarios]);
+  const places = useMemo(() => placeSpots(scenarios.length), [scenarios]);
+  const mesh = useMemo(() => buildBrain(places), [places]);
+  const ports = useMemo(() => placePorts(places, START, PITCH), [places]);
   const active = current ? [...current.should, ...current.saw] : [];
   const spots: Spot[] = scenarios.map((s) => ({
     label: s.name[lang].replace(/\s*\(.*\)$/, ""),
@@ -51,7 +53,7 @@ export function Brain3D({ groups, lessons, seen, current, lang }: Readonly<Props
     const c = el?.getContext("2d");
     if (!el || !c) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
-    const view: View = { yaw: START, pitch: 0.18, width: 0, height: HEIGHT, time: 0 };
+    const view: View = { yaw: START, pitch: PITCH, width: 0, height: HEIGHT, time: 0 };
     let frame = 0;
     let last = 0;
     // Turned by hand. The sway is added on top, so its lines stay on their own side.
@@ -65,8 +67,8 @@ export function Brain3D({ groups, lessons, seen, current, lang }: Readonly<Props
     const draw = () => {
       if (view.width === 0) return;
       const now = latest.current;
-      const brain = renderer?.draw(view, ratio, now.some((s) => s.active)) ?? null;
-      paint(c, view, { mesh, ports, spots: now, brain });
+      const brain = renderer?.draw(view, ratio, coloursOf(now)) ?? null;
+      paint(c, view, { mesh, places, ports, spots: now, brain });
     };
     const tick = (now: number) => {
       const step = Math.min(0.05, (now - last) / 1000);
@@ -136,7 +138,7 @@ export function Brain3D({ groups, lessons, seen, current, lang }: Readonly<Props
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
     };
-  }, [mesh, ports]);
+  }, [mesh, places, ports]);
 
   return (
     <canvas
