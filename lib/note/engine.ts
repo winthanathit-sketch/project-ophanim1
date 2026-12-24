@@ -149,8 +149,11 @@ function authFacts(events: LogEvent[]): AuthFact[] {
     if (event.outcome === "failed") {
       fact.failures.push(event);
       if (event.user && !fact.users.includes(event.user)) fact.users.push(event.user);
-    } else if (event.outcome === "ok" && fact.failures.length >= MIN_FAILURES && event.user && fact.users.includes(event.user)) {
-      fact.success ??= event;
+    } else if (event.outcome === "ok" && event.user && fact.users.includes(event.user)) {
+      const userAttempts = fact.failures.filter((failure) => failure.user === event.user);
+      const repeatedForUser = userAttempts.length >= MIN_FAILURES && looksGuessed(userAttempts, MIN_FAILURES);
+      const spray = fact.users.length >= SPRAY_USERS && looksGuessed(fact.failures, MIN_FAILURES);
+      if (repeatedForUser || spray) fact.success ??= event;
     }
   }
   return [...bySource.values()].filter((f) => {

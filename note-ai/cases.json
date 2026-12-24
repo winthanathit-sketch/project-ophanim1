@@ -3842,6 +3842,23 @@
           "brute-force"
         ]
       }
+    },
+    {
+      "id": "single-failure-other-user-success",
+      "log": [
+        "2026-12-24 09:03:00 login failed user=alice src=198.51.100.15",
+        "2026-12-24 09:03:01 login failed user=alice src=198.51.100.15",
+        "2026-12-24 09:03:02 login failed user=alice src=198.51.100.15",
+        "2026-12-24 09:03:03 login failed user=bob src=198.51.100.15",
+        "2026-12-24 09:03:04 login accepted user=bob src=198.51.100.15"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "brute-force"
+        ]
+      }
     }
   ]
 }
