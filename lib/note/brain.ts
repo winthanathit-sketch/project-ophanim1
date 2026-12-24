@@ -94,11 +94,13 @@ export function scoreOf(results: BlindResult[]): Score {
   };
 }
 
-/** How many training cases taught each scenario. */
-export function practice(): Map<string, number> {
+/** How many lessons each scenario has had: training cases in git, and phrases
+ *  taught on the page. */
+export function practice(learned: Phrase[] = []): Map<string, number> {
   const counts = new Map<string, number>();
   for (const c of training.cases) {
     for (const s of c.expect.scenarios as string[]) counts.set(s, (counts.get(s) ?? 0) + 1);
   }
+  for (const { scenario } of learned) counts.set(scenario, (counts.get(scenario) ?? 0) + 1);
   return counts;
 }

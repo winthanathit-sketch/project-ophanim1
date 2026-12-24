@@ -1,6 +1,6 @@
 /**
  * The shape of the 3D brain: two folded halves, a cerebellum and a stem, as
- * points, the threads between them and the lines along the folds. Plain geometry with a fixed seed, so it
+ * points and the threads between them. Plain geometry with a fixed seed, so it
  * looks the same every time and can be tested without a screen.
  */
 export interface Point3 {
@@ -11,22 +11,14 @@ export interface Point3 {
 export interface BrainPoint extends Point3 {
   /** Which spot (scenario) this part of the brain belongs to, or -1. */
   owner: number;
-  /** 0 at the bottom of a fold, 1 on top of one. */
-  ridge: number;
   /** When it sets off while the brain is put together, 0 to 1. */
-  born: number;
-}
-/** A short piece of a line that winds along a fold. */
-export interface FoldLine {
-  a: Point3;
-  b: Point3;
-  owner: number;
   born: number;
 }
 export interface BrainShape {
   points: BrainPoint[];
   threads: [number, number][];
-  folds: FoldLine[];
+  /** For each spot, the links it can grow, in the order they appear. */
+  links: [number, number][][];
   spots: Point3[];
   /** Routes along the threads for the signals, as runs of point numbers. */
   routes: number[][];
@@ -52,23 +44,12 @@ function sphere(count: number): Point3[] {
   });
 }
 
-/** Waves of one length, each running its own way. */
-const WAVES = (() => {
-  // This start gives long folds that run on, not rings.
-  const random = seeded(78);
-  return sphere(16).map((d) => ({ x: d.x * 17, y: d.y * 17, z: d.z * 17, start: random() * Math.PI * 2 }));
-})();
-
-/** A winding pattern over the brain, 0 along the bottom of every fold. Waves
- *  of one length that cross from all sides add up to a maze, as folds do. */
-const winding = (p: Point3) =>
-  WAVES.reduce((sum, w) => sum + Math.cos(p.x * w.x + p.y * w.y + p.z * w.z + w.start), 0) / 4;
-
-/** Round tops with narrow valleys between them, 0 to 1. */
-const ridgeAt = (p: Point3) => Math.sqrt(Math.min(1, Math.abs(winding(p)) * 1.5));
-
 /** How far the folds push a point out or in. */
-const fold = (p: Point3) => 0.89 + 0.15 * ridgeAt(p);
+function fold(p: Point3): number {
+  const a = Math.sin(p.x * 9 + Math.sin(p.z * 7) * 1.6);
+  const b = Math.sin(p.y * 11 + Math.sin(p.x * 6 + p.z * 5) * 1.8);
+  return 1 + 0.055 * a * b + 0.03 * Math.sin(p.z * 15 + p.y * 8);
+}
 
 /** A sphere point moved onto the brain. y is up and z is the front. */
 export function onBrain(p: Point3): Point3 {
@@ -107,64 +88,18 @@ function join(points: Point3[]): [number, number][] {
 /** The brain is put together from the stem up, front and back alike. */
 const bornAt = (p: Point3) => Math.min(1, Math.max(0, (p.y + 1) / 2.05));
 
-/** A sphere cut into small triangles. */
-function triangles(rounds: number): [Point3, Point3, Point3][] {
-  const top = { x: 0, y: 1, z: 0 };
-  const under = { x: 0, y: -1, z: 0 };
-  const belt = [{ x: 1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: -1 }];
-  const middle = (a: Point3, b: Point3): Point3 => {
-    const m = { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z };
-    const r = Math.hypot(m.x, m.y, m.z);
-    return { x: m.x / r, y: m.y / r, z: m.z / r };
-  };
-  let all = belt.flatMap((p, i): [Point3, Point3, Point3][] => [[top, p, belt[(i + 1) % 4]], [under, p, belt[(i + 1) % 4]]]);
-  for (let k = 0; k < rounds; k++) {
-    all = all.flatMap(([a, b, c]): [Point3, Point3, Point3][] => {
-      const [ab, bc, ca] = [middle(a, b), middle(b, c), middle(c, a)];
-      return [[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]];
-    });
-  }
-  return all;
-}
-
-/** Heights of the winding pattern that get a line: both banks of a valley. */
-const BANKS = [-0.16, 0.16];
-
-/** Where between two points the pattern passes a height, found by halving. */
-function crossing(a: Point3, b: Point3, height: number, rising: boolean): Point3 {
-  const at = (t: number) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t });
-  let [low, high] = [0, 1];
-  for (let k = 0; k < 6; k++) {
-    const t = (low + high) / 2;
-    if (winding(at(t)) < height === rising) low = t;
-    else high = t;
-  }
-  return at((low + high) / 2);
-}
-
-/** Lines along the folds, found where the pattern crosses a height inside each
- *  small triangle. */
-function traceFolds(spots: Point3[]): FoldLine[] {
-  // The halves are apart, so no line may cross from one to the other.
-  const cells = triangles(5).filter((t) => t.every((p) => p.x > -1e-9) || t.every((p) => p.x < 1e-9));
-  const lines: FoldLine[] = [];
-  for (const cell of cells) {
-    const heights = cell.map(winding);
-    // A point exactly on the middle line belongs to the half of its triangle.
-    const side = cell.some((p) => p.x > 1e-9) ? 1e-6 : -1e-6;
-    for (const bank of BANKS) {
-      const cuts = [[0, 1], [1, 2], [2, 0]].flatMap(([i, j]): Point3[] => {
-        const [from, to] = [heights[i] - bank, heights[j] - bank];
-        if (from < 0 === to < 0) return [];
-        const p = crossing(cell[i], cell[j], bank, from < 0);
-        return [{ ...p, x: p.x + side }];
-      });
-      if (cuts.length !== 2) continue;
-      const [a, b] = cuts.map(onBrain);
-      lines.push({ a, b, owner: nearest(a, spots), born: bornAt(a) });
-    }
-  }
-  return lines;
+const LINK_REACH = 0.045;
+/** Links a part can still grow, nearest its middle first, so what it learns
+ *  spreads outwards. None repeats a thread that is there from the start. */
+function linksOf(points: BrainPoint[], threads: [number, number][], spots: Point3[]): [number, number][][] {
+  const taken = new Set(threads.map(([a, b]) => `${a}:${b}`));
+  return spots.map((spot, owner) => {
+    const own = points.map((p, i) => ({ i, d: distance(p, spot) })).filter(({ i }) => points[i].owner === owner).sort((a, b) => a.d - b.d).map(({ i }) => i);
+    return own.flatMap((to, n) =>
+      own.slice(0, n).filter((from) => distance(points[from], points[to]) < LINK_REACH && !taken.has(`${Math.min(from, to)}:${Math.max(from, to)}`))
+        .map((from): [number, number] => [from, to]),
+    );
+  });
 }
 
 const ROUTES = 90;
@@ -197,8 +132,7 @@ function layRoutes(points: Point3[], threads: [number, number][], from: number, 
 export function buildBrain(spotCount: number, pointCount = 1500): BrainShape {
   const random = seeded(7);
   const spots = sphere(spotCount).map((p) => onBrain({ ...p, y: p.y * 0.92 + 0.06 }));
-  const round = sphere(pointCount);
-  const cortex = round.map(onBrain);
+  const cortex = sphere(pointCount).map(onBrain);
   const cerebellum = sphere(Math.round(pointCount * 0.16)).map((p) => ({
     x: p.x * 0.46,
     y: p.y * 0.24 - 0.5 + 0.015 * Math.sin(p.y * 40),
@@ -212,11 +146,22 @@ export function buildBrain(spotCount: number, pointCount = 1500): BrainShape {
   });
   const late = seeded(11);
   const points = [
-    ...cortex.map((p, i) => ({ ...p, owner: nearest(p, spots), ridge: ridgeAt(round[i]) })),
-    ...[...cerebellum, ...stem].map((p) => ({ ...p, owner: -1, ridge: 0.6 })),
+    ...cortex.map((p) => ({ ...p, owner: nearest(p, spots) })),
+    ...[...cerebellum, ...stem].map((p) => ({ ...p, owner: -1 })),
   ].map((p) => ({ ...p, born: bornAt(p) * 0.8 + late() * 0.2 }));
   const threads = join(points);
-  return { points, threads, folds: traceFolds(spots), spots, routes: layRoutes(points, threads, cortex.length, random) };
+  return { points, threads, links: linksOf(points, threads, spots), spots, routes: layRoutes(points, threads, cortex.length, random) };
+}
+
+const LINKS_PER_LESSON = 5;
+const LINKS_A_SECOND = 4;
+
+/** How many links a part shows after `lessons`, moving there from `grown` over
+ *  `seconds`. The fraction is how far the newest link has reached. */
+export function grow(grown: number, lessons: number, room: number, seconds: number): number {
+  const goal = Math.min(room, lessons * LINKS_PER_LESSON);
+  const step = seconds * LINKS_A_SECOND;
+  return grown < goal ? Math.min(goal, grown + step) : Math.max(goal, grown - step);
 }
 
 /** How long one piece takes to reach its place, as a share of the whole. */

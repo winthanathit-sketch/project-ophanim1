@@ -30,5 +30,8 @@ it("passes the training exam and places every scenario in one area", () => {
   expect(t.passed).toBe(t.total);
   expect(areas().flatMap((a) => a.scenarios)).toHaveLength(SCENARIOS.length);
   expect(areas([{ ...SCENARIOS[0], id: "new" }]).at(-1)?.id).toBe("other");
-  expect(practice().get("sql-injection")).toBeGreaterThan(0);
+  const cases = practice().get("sql-injection")!;
+  expect(cases).toBeGreaterThan(0);
+  // A phrase taught on the page counts too, so the brain grows with it.
+  expect(practice([{ id: "x", scenario: "sql-injection", find: "x" }]).get("sql-injection")).toBe(cases + 1);
 });

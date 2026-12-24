@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { arrived, buildBrain, onItsWay, project } from "./brain3d";
+import { arrived, buildBrain, grow, onItsWay, project } from "./brain3d";
 
 const brain = buildBrain(24, 600);
 
@@ -43,13 +43,27 @@ it("stays on the screen from every side, nearer points bigger", () => {
   expect(front.depth).toBeGreaterThan(back.depth);
 });
 
-it("winds lines along the folds, each on one half only", () => {
-  expect(brain.folds.length).toBeGreaterThan(1500);
-  for (const { a, b, owner } of brain.folds) {
-    expect(a.x * b.x).toBeGreaterThan(0);
-    expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeLessThan(0.15);
-    expect(owner).toBeGreaterThanOrEqual(0);
+it("has room for new links in every part, none of them a thread already", () => {
+  const tied = new Set(brain.threads.map(([a, b]) => `${a}:${b}`));
+  expect(brain.links).toHaveLength(24);
+  for (const [owner, links] of brain.links.entries()) {
+    expect(links.length).toBeGreaterThan(10);
+    expect(new Set(links.map(([a, b]) => [a, b].sort((x, y) => x - y).join(":"))).size).toBe(links.length);
+    for (const [a, b] of links) {
+      expect(tied.has(`${Math.min(a, b)}:${Math.max(a, b)}`)).toBe(false);
+      expect([brain.points[a].owner, brain.points[b].owner]).toEqual([owner, owner]);
+    }
   }
+});
+
+it("grows links with every lesson, a little at a time, and drops them when unlearned", () => {
+  expect(grow(0, 0, 50, 1)).toBe(0);
+  const soon = grow(0, 1, 50, 0.1);
+  expect(soon).toBeGreaterThan(0);
+  expect(soon).toBeLessThan(1);
+  expect(grow(0, 2, 50, Infinity)).toBeGreaterThan(grow(0, 1, 50, Infinity));
+  expect(grow(0, 99, 50, Infinity)).toBe(50);
+  expect(grow(10, 1, 50, Infinity)).toBe(grow(0, 1, 50, Infinity));
 });
 
 it("starts empty, and ends with every piece exactly in place", () => {
