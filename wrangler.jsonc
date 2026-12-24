@@ -22,6 +22,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Public. Everything secret is set in the dashboard, never here.
+  "vars": { "AUTH_URL": "https://check-ioc.aytaya.workers.dev" },
   // Daily, 03:20 in Bangkok: remove expired cache rows.
   "triggers": { "crons": ["20 20 * * *"] },
   // Errors are kept; addresses with an indicator in them are not logged.
