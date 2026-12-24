@@ -43,9 +43,9 @@ function readForm(req) {
 }
 
 // The caller must bind to 127.0.0.1. This lab deliberately has no proxy or public deployment mode.
-export async function createLab({ username = "student", password, maxAttempts = 5, windowMs = 60000, idleMs = 900000, absoluteMs = 3600000, onEvent = () => {} } = {}) {
+export async function createLab({ username = "student", password, maxAttempts = 5, windowMs = 60000, idleMs = 900000, absoluteMs = 3600000, onEvent = () => {}, rateClock = Date.now } = {}) {
   if (!password || password.length < 12) throw new Error("Use a synthetic password of at least 12 characters");
-  if (!Number.isInteger(maxAttempts) || maxAttempts < 1) throw new Error("Invalid rate limit");
+  if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 1000 || !Number.isFinite(windowMs) || windowMs < 1) throw new Error("Invalid rate limit");
   const salt = randomBytes(16);
   const expected = await derive(password, salt, 32, options);
   const sessions = new Map();
@@ -53,7 +53,8 @@ export async function createLab({ username = "student", password, maxAttempts = 
   let activeHashes = 0;
   const prune = (now) => {
     for (const [key, s] of sessions) if (now - s.last > idleMs || now - s.created > absoluteMs) sessions.delete(key);
-    for (const [key, b] of buckets) if (now >= b.until) buckets.delete(key);
+    const rateNow = rateClock();
+    for (const [key, b] of buckets) if (rateNow >= b.until) buckets.delete(key);
   };
   const sessionFor = (req, now) => {
     const token = readCookie(req);
@@ -64,11 +65,15 @@ export async function createLab({ username = "student", password, maxAttempts = 
     s.last = now;
     return { key, ...s };
   };
-  const server = createServer(async (req, res) => {
+  const server = createServer({ maxHeaderSize: 8192 }, async (req, res) => {
     for (const [k, v] of Object.entries(headers)) res.setHeader(k, v);
     const send = (status, body, type = "text/html; charset=utf-8") => {
       res.writeHead(status, { "Content-Type": type });
       res.end(body);
+    };
+    const rejectEarly = (status, body) => {
+      res.setHeader("Connection", "close");
+      return send(status, body, "text/plain");
     };
     const redirect = () => { res.writeHead(303, { Location: "/" }); res.end(); };
     const port = server.address()?.port;
@@ -84,32 +89,42 @@ export async function createLab({ username = "student", password, maxAttempts = 
       return send(200, s ? page("เข้าสู่ระบบสำเร็จ", '<p>บัญชีทดลองได้รับการยืนยันแล้ว</p><form method="post" action="/logout"><input type="hidden" name="csrf" value="' + s.csrf + '"><button>ออกจากระบบ</button></form>') : login());
     }
     if (req.method !== "POST" || !["/login", "/logout"].includes(path)) return send(404, "Not found", "text/plain");
-    if (req.headers.origin !== origin || (req.headers["sec-fetch-site"] && req.headers["sec-fetch-site"] !== "same-origin")) return send(403, "Forbidden", "text/plain");
-    if (!(req.headers["content-type"] || "").toLowerCase().startsWith("application/x-www-form-urlencoded")) return send(415, "Unsupported media type", "text/plain");
-    if (Number(req.headers["content-length"] || 0) > 4096) return send(413, "Request too large", "text/plain");
+    if (req.headers.origin !== origin || (req.headers["sec-fetch-site"] && req.headers["sec-fetch-site"] !== "same-origin")) return rejectEarly(403, "Forbidden");
+    if ((req.headers["content-type"] || "").split(";")[0].trim().toLowerCase() !== "application/x-www-form-urlencoded") return rejectEarly(415, "Unsupported media type");
+    if (Number(req.headers["content-length"] || 0) > 4096) return rejectEarly(413, "Request too large");
+    // Admit login requests before reading their bodies or performing password hashing.
+    if (path === "/login") {
+      const rateNow = rateClock();
+      const ip = req.socket.remoteAddress || "unknown";
+      let bucket = buckets.get(ip);
+      if (!bucket) {
+        if (buckets.size >= 2048) return rejectEarly(503, "Busy");
+        bucket = { times: [], until: rateNow + windowMs };
+        buckets.set(ip, bucket);
+      }
+      bucket.times = bucket.times.filter((time) => time > rateNow - windowMs);
+      if (bucket.times.length >= maxAttempts) {
+        onEvent("authentication rate limit exceeded");
+        res.setHeader("Retry-After", String(Math.max(1, Math.ceil((bucket.times[0] + windowMs - rateNow) / 1000))));
+        res.setHeader("Connection", "close");
+        return send(429, login("ลองใหม่ภายหลัง"));
+      }
+      bucket.times.push(rateNow);
+      bucket.until = rateNow + windowMs;
+    }
     let form;
     try { form = await readForm(req); } catch { if (!res.destroyed) send(413, "Invalid request", "text/plain"); return; }
+    const fields = path === "/login" ? ["username", "password"] : ["csrf"];
+    if ([...form.keys()].some((key) => !fields.includes(key)) || fields.some((key) => form.getAll(key).length !== 1)) return send(400, "Invalid form", "text/plain");
+    const checkedAt = Date.now();
     if (path === "/logout") {
-      const s = sessionFor(req, now);
+      const s = sessionFor(req, checkedAt);
       const csrf = form.get("csrf") || "";
       if (!s || !/^[A-Za-z0-9_-]{43}$/.test(csrf) || !timingSafeEqual(Buffer.from(csrf), Buffer.from(s.csrf))) return send(403, "Forbidden", "text/plain");
       sessions.delete(s.key);
       res.setHeader("Set-Cookie", cookie("", 0));
       return redirect();
     }
-    const ip = req.socket.remoteAddress || "unknown";
-    let bucket = buckets.get(ip);
-    if (!bucket) {
-      if (buckets.size >= 2048) return send(503, "Busy", "text/plain");
-      bucket = { count: 0, until: now + windowMs };
-      buckets.set(ip, bucket);
-    }
-    if (bucket.count >= maxAttempts) {
-      onEvent("authentication rate limit exceeded");
-      res.setHeader("Retry-After", String(Math.max(1, Math.ceil((bucket.until - now) / 1000))));
-      return send(429, login("ลองใหม่ภายหลัง"));
-    }
-    bucket.count++;
     const user = form.get("username") || "";
     const pass = form.get("password") || "";
     if (user.length > 128 || pass.length > 256 || activeHashes >= 2) return send(503, "Busy", "text/plain");
@@ -120,17 +135,21 @@ export async function createLab({ username = "student", password, maxAttempts = 
       valid = timingSafeEqual(candidate, expected) && user === username;
     } catch { return send(503, "Busy", "text/plain"); } finally { activeHashes--; }
     if (!valid) { onEvent("authentication failed"); return send(401, login("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง")); }
-    const old = sessionFor(req, now);
+    const old = sessionFor(req, Date.now());
     if (old) sessions.delete(old.key);
     if (sessions.size >= 256) return send(503, "Busy", "text/plain");
     const token = random();
-    sessions.set(digest(token), { csrf: random(), created: now, last: now });
+    const created = Date.now();
+    sessions.set(digest(token), { csrf: random(), created, last: created });
     onEvent("authentication succeeded");
     res.setHeader("Set-Cookie", cookie(token, Math.ceil(absoluteMs / 1000)));
     return redirect();
   });
   server.requestTimeout = 10000;
-  server.headersTimeout = 10000;
-  server.keepAliveTimeout = 2000;
+  server.headersTimeout = 5000;
+  server.keepAliveTimeout = 1000;
+  server.maxConnections = 64;
+  server.maxRequestsPerSocket = 25;
+  server.maxHeadersCount = 64;
   return server;
 }

@@ -14,12 +14,19 @@
 
     npm test
     npm run learn
+    npm run audit
 
 การทดสอบเปิดเซิร์ฟเวอร์ชั่วคราวบน 127.0.0.1 แล้วปิดเมื่อเสร็จ ตรวจการเข้าสู่ระบบ การปฏิเสธคำขอข้าม origin การจำกัดความถี่ CSRF และการยกเลิก session
+
+คำสั่ง audit ตรวจขอบเขตเวลาในการจำกัดคำขอ การนับก่อนอ่าน body การป้องกัน CSRF การเปลี่ยน session การหมดอายุ และการสะท้อนข้อมูล ตัวเรียนรู้จัดประเภทจากสัญญาณจำลองและชี้ตำแหน่งโค้ด ผลลัพธ์ต้องให้คนตรวจสอบ
 
 ## การเรียนรู้
 
 ตัวเรียนรู้สร้างข้อเสนอรูปแบบข้อความจากชุดเหตุการณ์สังเคราะห์คงที่ แล้ววัดกับชุดตัวอย่างแยก ผลลัพธ์เป็นข้อเสนอสำหรับตรวจด้วยคน ไม่แก้กฎของโครงการเอง และไม่รับข้อมูลที่กรอกจากหน้าเว็บ
+
+ตัวจัดประเภทเทคนิคใช้ตัวอย่างที่แต่งขึ้นใน security-learning.mjs เท่านั้น หากสัญญาณไม่ชัดจะไม่จัดประเภท การตรวจสอบนี้จำกัดเฉพาะเว็บทดลองที่สร้างชั่วคราวในเครื่อง
+
+แนวทางอ้างอิงจาก OWASP [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), [Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) และ [CSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
 
 ## ขอบเขต
 

@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node start.mjs",
     "test": "node --test test.mjs",
-    "learn": "node learn.mjs"
+    "learn": "node learn.mjs && node security-learning.mjs",
+    "audit": "node audit.mjs"
   }
 }

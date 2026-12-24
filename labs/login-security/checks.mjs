@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createLab } from "./server.mjs";
 import { evaluate } from "./learn.mjs";
+import { classify, evaluateSecurityLearner } from "./security-learning.mjs";
 
 export async function runChecks() {
   const password = "synthetic-test-password-2026";
@@ -61,6 +62,10 @@ export async function runChecks() {
     checks.push("เหตุการณ์จำลองไม่มีรหัสผ่านหรือชื่อผู้ใช้");
     const learning = evaluate();
     assert.equal(learning.correct, learning.total);
+    const securityLearning = evaluateSecurityLearner();
+    assert.equal(securityLearning.correct, securityLearning.total);
+    assert.equal(classify(""), null);
+    checks.push("ตัวเรียนรู้เทคนิคผ่านชุดแยก " + securityLearning.correct + "/" + securityLearning.total);
     checks.push("ตัวเรียนรู้กฎผ่านชุดข้อมูลสังเคราะห์แยกไว้ " + learning.correct + "/" + learning.total);
     return { checks, learning };
   } finally {
