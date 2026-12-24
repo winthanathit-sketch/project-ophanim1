@@ -11,6 +11,13 @@ const GAP_MS = 7000;
 
 type Candidate = Omit<Phrase, "id">;
 
+type LessonOutcome = Readonly<{
+  learned: Candidate[];
+  rejected: number;
+  studied: boolean;
+  problem?: string;
+}>;
+
 const wait = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve) => {
     const timer = setTimeout(resolve, ms);
@@ -20,7 +27,46 @@ const wait = (ms: number, signal: AbortSignal) =>
     });
   });
 
-/** Has Gemini teach the AI, one scenario at a time, for the admin to accept. */
+async function learnScenario(
+  scenario: (typeof SCENARIOS)[number],
+  learned: Phrase[],
+  candidates: Candidate[],
+  seen: Map<string, Set<string>>,
+  t: T,
+): Promise<LessonOutcome> {
+  try {
+    const exclude = [...(seen.get(scenario.id) ?? new Set<string>())];
+    const lesson = await api<Lesson>("train", "POST", { scenario: scenario.id, exclude });
+    const scenarioSeen = seen.get(scenario.id) ?? new Set<string>();
+    for (const phrase of lesson.phrases) scenarioSeen.add(phrase);
+    seen.set(scenario.id, scenarioSeen);
+
+    const currentKnowledge: Phrase[] = [
+      ...learned,
+      ...candidates.map((candidate) => ({
+        id: candidate.find,
+        scenario: candidate.scenario,
+        find: candidate.find,
+      })),
+    ];
+    const result = judge(scenario.id, lesson, currentKnowledge);
+    return {
+      learned: result.learned.map((find) => ({ scenario: scenario.id, find })),
+      rejected: result.rejected,
+      studied: true,
+    };
+  } catch (err) {
+    if (codeOf(err) === "bad_answer") return { learned: [], rejected: 0, studied: false };
+    return {
+      learned: [],
+      rejected: 0,
+      studied: false,
+      problem: errorText(codeOf(err), t),
+    };
+  }
+}
+
+/** Has Gemini teach the AI, one or two passes across every scenario. */
 export function Trainer({
   t,
   lang,
@@ -50,40 +96,24 @@ export function Trainer({
 
     training:
     for (let pass = 0; pass < passes; pass++) {
-      for (const [i, scenario] of SCENARIOS.entries()) {
+      for (const scenario of SCENARIOS) {
         if (attempts > 0) await wait(GAP_MS, control.signal);
         if (control.signal.aborted) break training;
         setStatus(
           `${t("กำลังฝึก", "Training")} ${attempts + 1}/${total} · ${t("รอบ", "round")} ${pass + 1}/${passes}: ${scenario.name[lang]}`,
         );
         attempts++;
-        try {
-          const exclude = [...(seen.get(scenario.id) ?? new Set<string>())];
-          const lesson = await api<Lesson>("train", "POST", { scenario: scenario.id, exclude });
-          const scenarioSeen = seen.get(scenario.id) ?? new Set<string>();
-          for (const phrase of lesson.phrases) scenarioSeen.add(phrase);
-          seen.set(scenario.id, scenarioSeen);
-
-          const currentKnowledge: Phrase[] = [
-            ...learned,
-            ...candidates.map((candidate) => ({
-              id: candidate.find,
-              scenario: candidate.scenario,
-              find: candidate.find,
-            })),
-          ];
-          const result = judge(scenario.id, lesson, currentKnowledge);
-          rejected += result.rejected;
-          kept += result.learned.length;
-          studied++;
-          candidates.push(...result.learned.map((find) => ({ scenario: scenario.id, find })));
-          setFound([...candidates]);
-        } catch (err) {
-          // One odd answer is skipped. Anything else would fail every time.
-          if (codeOf(err) === "bad_answer") continue;
-          problem = ` ${errorText(codeOf(err), t)}`;
+        const outcome = await learnScenario(scenario, learned, candidates, seen, t);
+        if (outcome.problem) {
+          problem = ` ${outcome.problem}`;
           break training;
         }
+        rejected += outcome.rejected;
+        if (!outcome.studied) continue;
+        studied++;
+        kept += outcome.learned.length;
+        candidates.push(...outcome.learned);
+        setFound([...candidates]);
       }
     }
 
