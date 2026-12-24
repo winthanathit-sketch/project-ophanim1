@@ -1,5 +1,6 @@
 import type { Lang } from "@/components/NoteWriter/shared";
 import type { Area, BlindResult } from "@/lib/note/brain";
+import { stateOf, type SpotState } from "./state";
 
 const WIDTH = 960;
 const ROW = 38;
@@ -20,14 +21,13 @@ interface Node {
   x: number;
   y: number;
 }
-type State = "caught" | "missed" | "idle";
 
-const LINE: Record<State, string> = {
+const LINE: Record<SpotState, string> = {
   caught: "stroke-emerald-500",
   missed: "stroke-red-500",
   idle: "stroke-border",
 };
-const DOT: Record<State, string> = {
+const DOT: Record<SpotState, string> = {
   caught: "fill-emerald-500",
   missed: "fill-red-500",
   idle: "fill-muted-foreground",
@@ -55,12 +55,6 @@ function place(groups: Area[], lang: Lang): { nodes: Node[]; titles: Node[]; hei
     for (const s of group.scenarios) nodes.push({ id: s.id, label: shorten(s.name[lang]), x, y: y() });
   }
   return { nodes, titles, height: Math.max(...used) * ROW + TOP };
-}
-
-function stateOf(id: string, seen: BlindResult[]): State {
-  const asked = seen.filter((r) => r.attack && r.should.includes(id));
-  if (asked.some((r) => r.saw.includes(id))) return "caught";
-  return asked.length > 0 ? "missed" : "idle";
 }
 
 /** The AI in the middle, joined to everything it knows. */
