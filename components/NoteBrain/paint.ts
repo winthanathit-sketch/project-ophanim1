@@ -10,6 +10,8 @@ export interface Spot {
   learning: boolean;
   /** How much it has been trained, 0 to 1. */
   strength: number;
+  /** How many lessons it has had. */
+  lessons: number;
 }
 export interface View {
   yaw: number;
@@ -20,6 +22,8 @@ export interface View {
   time: number;
   /** How far the brain has been put together, 0 to 1. */
   built: number;
+  /** How many links each spot has grown. */
+  grown: number[];
 }
 interface Dot {
   x: number;
@@ -39,13 +43,6 @@ const SIGNAL: Record<Tone, string> = {
   missed: "255,196,200",
   idle: "150,200,255",
   busy: "255,255,255",
-};
-/** The folds, a shade brighter than the threads under them. */
-const FOLD: Record<Tone, string> = {
-  caught: "96,255,196",
-  missed: "255,122,134",
-  idle: "126,170,255",
-  busy: "190,240,255",
 };
 const WAY = { in: "70,205,255", out: "255,190,70" };
 const TONES = Object.keys(RGB) as Tone[];
@@ -103,13 +100,12 @@ function batches<Item>(items: Item[], net: Net, point: (item: Item) => number) {
 /** A thread is tied once both its ends are nearly in place. */
 const TIED = 0.93;
 
-function drawThreads(c: CanvasRenderingContext2D, shape: BrainShape, net: Net) {
-  const { at, here } = net;
-  const tied = shape.threads.filter(([a, b]) => here[a] > TIED && here[b] > TIED);
-  for (const { tone, near, light, items } of batches(tied, net, ([a]) => a)) {
-    const base = tone === "idle" ? 0.13 : 0.24;
-    c.strokeStyle = `rgba(${RGB[tone]},${Math.min(1, (base + light * 0.45) * near * near)})`;
-    c.lineWidth = 0.5 + near * 0.5 + light * 0.4;
+function strokeLines(c: CanvasRenderingContext2D, lines: [number, number][], net: Net) {
+  const { at } = net;
+  for (const { tone, near, light, items } of batches(lines, net, ([a]) => a)) {
+    const base = tone === "idle" ? 0.38 : 0.6;
+    c.strokeStyle = `rgba(${RGB[tone]},${Math.min(1, (base + light * 0.75) * near * near)})`;
+    c.lineWidth = 0.5 + near * 0.5 + light * 0.3;
     c.beginPath();
     for (const [a, b] of items) {
       c.moveTo(at[a].x, at[a].y);
@@ -119,41 +115,32 @@ function drawThreads(c: CanvasRenderingContext2D, shape: BrainShape, net: Net) {
   }
 }
 
-const FOLD_NEAR = 6;
-/** The lines along the folds, on the side facing the viewer. While the brain is
- *  put together they are drawn from the bottom up, white where the pen is. */
-function drawFolds(c: CanvasRenderingContext2D, view: View, shape: BrainShape, spots: Spot[], flat: (p: Point3) => Projected, centres: Point3[]) {
-  const groups = new Map<string, { style: string; width: number; ends: [Dot, Dot][] }>();
-  for (const line of shape.folds) {
-    const pen = (view.built - 0.3) / 0.7 - line.born * 0.86;
-    if (pen <= 0) continue;
-    const a = flat(line.a);
-    const near = Math.round(Math.min(1, Math.max(0, (a.depth - 0.42) * 2.4)) * FOLD_NEAR);
-    if (near === 0) continue;
-    const wet = view.built < 1 ? Math.max(0, 1 - pen / 0.12) : 0;
-    const light = Math.round(Math.min(1, lightAt(line.a, view.time, centres) + wet) * (LIGHTS - 1)) / (LIGHTS - 1);
-    const tone = toneOf(spots[line.owner]);
-    const id = `${near}:${light}:${tone}`;
-    const share = near / FOLD_NEAR;
-    const group = groups.get(id) ?? {
-      style: `rgba(${light > 0.6 ? SIGNAL[tone] : FOLD[tone]},${share * (0.6 + light * 0.4)})`,
-      width: 0.7 + share * 0.9 + light * 0.8,
-      ends: [],
-    };
-    group.ends.push([a, flat(line.b)]);
-    groups.set(id, group);
-  }
-  c.lineCap = "round";
-  for (const { style, width, ends } of groups.values()) {
-    c.strokeStyle = style;
-    c.lineWidth = width;
+const drawThreads = (c: CanvasRenderingContext2D, shape: BrainShape, net: Net) =>
+  strokeLines(c, shape.threads.filter(([a, b]) => net.here[a] > TIED && net.here[b] > TIED), net);
+
+/** Links grown from what each part has learned. They start at its middle and
+ *  spread, each reaching from one point to the next with a light at its tip. */
+function drawLinks(c: CanvasRenderingContext2D, view: View, shape: BrainShape, net: Net) {
+  const { at } = net;
+  const full: [number, number][] = [];
+  for (const [i, links] of shape.links.entries()) {
+    const grown = view.grown[i] ?? 0;
+    full.push(...links.slice(0, Math.floor(grown)));
+    const newest = links[Math.floor(grown)];
+    const reach = grown % 1;
+    if (!newest || reach === 0) continue;
+    const [a, b] = [at[newest[0]], at[newest[1]]];
+    const tip = { x: a.x + (b.x - a.x) * reach, y: a.y + (b.y - a.y) * reach };
+    const rgb = SIGNAL[net.tones[newest[0]]];
+    c.strokeStyle = `rgba(${rgb},${0.2 + a.depth * 0.8})`;
+    c.lineWidth = 1;
     c.beginPath();
-    for (const [a, b] of ends) {
-      c.moveTo(a.x, a.y);
-      c.lineTo(b.x, b.y);
-    }
+    c.moveTo(a.x, a.y);
+    c.lineTo(tip.x, tip.y);
     c.stroke();
+    glow(c, tip.x, tip.y, 3 + a.depth * 7, rgb, 0.2 + a.depth * 0.7);
   }
+  strokeLines(c, full, net);
 }
 
 function drawDots(c: CanvasRenderingContext2D, net: Net) {
@@ -294,8 +281,8 @@ export function paint(c: CanvasRenderingContext2D, view: View, shape: BrainShape
   const net: Net = {
     at: shape.points.map((p, i) => flat(onItsWay(p, here[i]))),
     tones: shape.points.map((p) => toneOf(spots[p.owner])),
-    // Pieces shine while they fly, and the tops of the folds a little after.
-    light: shape.points.map((p, i) => Math.min(1, lightAt(p, time, centres) + p.ridge * 0.18 + (1 - here[i]) * 0.7)),
+    // Pieces shine while they fly.
+    light: shape.points.map((p, i) => Math.min(1, lightAt(p, time, centres) + (1 - here[i]) * 0.7)),
     here,
   };
   const whole = Math.max(0, (built - 0.85) / 0.15);
@@ -306,11 +293,11 @@ export function paint(c: CanvasRenderingContext2D, view: View, shape: BrainShape
   glow(c, width / 2, height * 0.47, Math.min(width, height) * 0.75, "46,84,190", 0.34 * built + 0.5 * Math.sin(Math.PI * whole));
   c.globalCompositeOperation = "lighter";
   drawThreads(c, shape, net);
-  drawFolds(c, view, shape, spots, flat, centres);
   drawDots(c, net);
   // It thinks and shows names only once it is whole.
   if (whole === 0) return;
   c.globalAlpha = whole;
+  drawLinks(c, view, shape, net);
   drawSignals(c, view, shape, net);
   for (const [i, spot] of spots.entries()) {
     if (!isBusy(spot)) continue;

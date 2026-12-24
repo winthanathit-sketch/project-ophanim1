@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { Lang } from "@/components/NoteWriter/shared";
 import type { Area, BlindResult } from "@/lib/note/brain";
-import { buildBrain } from "@/lib/note/brain3d";
+import { buildBrain, grow } from "@/lib/note/brain3d";
 import { paint, type Spot, type View } from "./paint";
 import { stateOf } from "./state";
 
@@ -24,7 +24,8 @@ interface Props {
 }
 
 /** The AI as a net in the shape of a brain, each part coloured by how well it
- *  knows one thing. It puts itself together when the page opens. Signals always run along the threads; lines run in and out
+ *  knows one thing. It puts itself together when the page opens,
+ *  and grows a few more links with every lesson. Signals always run along the threads; lines run in and out
  *  only while it learns or answers. It turns by itself and can be dragged. The
  *  flat map below it says the same thing in words. */
 export function Brain3D({ groups, lessons, seen, current, learning, lang }: Readonly<Props>) {
@@ -38,6 +39,7 @@ export function Brain3D({ groups, lessons, seen, current, learning, lang }: Read
     active: active.includes(s.id),
     learning: learning.includes(s.id),
     strength: Math.min(1, (lessons.get(s.id) ?? 0) / 8),
+    lessons: lessons.get(s.id) ?? 0,
   }));
   // The drawing loop reads these, so a new answer never restarts the turning.
   const latest = useRef(spots);
@@ -52,13 +54,18 @@ export function Brain3D({ groups, lessons, seen, current, learning, lang }: Read
     const c = el?.getContext("2d");
     if (!el || !c) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
-    const view: View = { yaw: 0.7, pitch: 0.18, width: 0, height: HEIGHT, time: 0, built: still.matches ? 1 : 0 };
+    const view: View = { yaw: 0.7, pitch: 0.18, width: 0, height: HEIGHT, time: 0, built: still.matches ? 1 : 0, grown: shape.links.map(() => 0) };
     let frame = 0;
     let last = 0;
     let visible = true;
     let drag: { x: number; y: number } | null = null;
 
+    /** Each part grows towards the links its lessons are worth. */
+    const growLinks = (seconds: number) => {
+      view.grown = view.grown.map((n, i) => grow(n, latest.current[i]?.lessons ?? 0, shape.links[i].length, seconds));
+    };
     const draw = () => {
+      if (still.matches) growLinks(Infinity);
       if (view.width > 0) paint(c, view, shape, latest.current);
     };
     const tick = (now: number) => {
@@ -67,6 +74,7 @@ export function Brain3D({ groups, lessons, seen, current, learning, lang }: Read
       last = now;
       view.time += step;
       view.built = Math.min(1, view.built + step / BUILD_S);
+      if (view.built === 1) growLinks(step);
       if (!drag) view.yaw += step * SPIN;
       draw();
       frame = requestAnimationFrame(tick);
