@@ -8,7 +8,7 @@ import type { TeamKnowledge } from "@/lib/note/engine";
 import {
   areas, practice, scoreOf, sitBlindExam, sitTrainingExam, type BlindResult, type Mark,
 } from "@/lib/note/brain";
-import { Specialist3D } from "./Specialist3D";
+import { Brain3D } from "./Brain3D";
 import { Network } from "./Network";
 import { Trainer } from "./Trainer";
 
@@ -104,10 +104,10 @@ export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean
           <p role="status" className="min-w-0 flex-1 text-sm text-muted-foreground">
             {current
               ? `${t("ข้อ", "Question")} ${done + 1}/${results.length}: ${current.name[lang]}`
-              : t("เขียว = จับได้ แดง = มองไม่เห็น เทา = ข้อสอบลับยังไม่มีเรื่องนี้ จุดใหญ่ = ฝึกมามาก ลากเพื่อหมุน", "Green = caught. Red = missed. Grey = not in the blind exam yet. Bigger dot = more practice. Drag to turn.")}
+              : t("เขียว = จับได้ แดง = มองไม่เห็น เทา = ข้อสอบลับยังไม่มีเรื่องนี้ จุดใหญ่ = ฝึกมามาก เส้นฟ้า = ข้อมูลเข้า เส้นทอง = คำตอบออก ลากเพื่อหมุน", "Green = caught. Red = missed. Grey = not in the blind exam yet. Bigger dot = more practice. Blue line = data in. Gold line = answer out. Drag to turn.")}
           </p>
         </div>
-        <Specialist3D groups={groups} lessons={lessons} seen={seen} current={current} lang={lang} />
+        <Brain3D groups={groups} lessons={lessons} seen={seen} current={current} lang={lang} />
         <details className="rounded-lg border border-border bg-card">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium">{t("ดูเป็นแผนผัง", "See it as a map")}</summary>
           <div className="px-4 pb-4">

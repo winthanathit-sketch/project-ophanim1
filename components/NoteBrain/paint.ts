@@ -1,4 +1,4 @@
-import { project, type Projected, type SpecialistShape } from "@/lib/note/specialist3d";
+import { project, type BrainMesh, type Port, type Projected } from "@/lib/note/brain3d";
 import type { SpotState } from "./state";
 
 export interface Spot {
@@ -13,64 +13,40 @@ export interface View {
   pitch: number;
   width: number;
   height: number;
-  /** Seconds, for the sparks. Fixed when motion is off. */
+  /** Seconds, for the moving light. Fixed when motion is off. */
   time: number;
 }
+interface Dot {
+  x: number;
+  y: number;
+}
+/** One line between a spot and the brain, in the direction the light runs. */
+interface Line {
+  from: Dot;
+  bend: Dot;
+  to: Dot;
+  way: "in" | "out";
+  /** Meets the far side of the brain, so the brain covers its end. */
+  behind: boolean;
+  active: boolean;
+  offset: number;
+}
 
-type Tone = SpotState | "active" | "body" | "gear";
+type Tone = SpotState | "active";
 const RGB: Record<Tone, string> = {
   caught: "52,231,160",
   missed: "255,86,102",
   idle: "110,140,200",
-  active: "96,180,255",
-  body: "74,132,255",
-  gear: "130,235,255",
+  active: "255,255,255",
 };
-const TONES = Object.keys(RGB) as Tone[];
-const DEPTHS = 4;
+const WAY = { in: "70,205,255", out: "255,190,70" };
 const FONT = '500 13px "Noto Sans Thai", "Sarabun", Inter, system-ui, sans-serif';
+/** Below this the names would cover the brain, so only the one in play shows. */
+const NARROW = 700;
+const TAIL = 0.2;
+const TAIL_STEPS = 9;
 
 const toneOf = (spot: Spot): Tone => (spot.active ? "active" : spot.state);
-
-/** Lines and dots are drawn in batches of one colour and depth, which keeps a
- *  few thousand of them smooth. */
-function batches<Item>(items: Item[], key: (item: Item) => { tone: Tone; depth: number }) {
-  const groups = new Map<string, { tone: Tone; level: number; items: Item[] }>();
-  for (const item of items) {
-    const { tone, depth } = key(item);
-    const level = Math.min(DEPTHS - 1, Math.floor(depth * DEPTHS));
-    const id = `${level}:${TONES.indexOf(tone)}`;
-    const group = groups.get(id) ?? { tone, level, items: [] };
-    group.items.push(item);
-    groups.set(id, group);
-  }
-  return [...groups.values()].sort((a, b) => a.level - b.level);
-}
-
-function drawThreads(c: CanvasRenderingContext2D, shape: SpecialistShape, at: Projected[], tones: Tone[]) {
-  const groups = batches(shape.threads, ([a]) => ({ tone: tones[a], depth: at[a].depth }));
-  for (const { tone, level, items } of groups) {
-    const near = (level + 1) / DEPTHS;
-    c.strokeStyle = `rgba(${RGB[tone]},${(tone === "gear" ? 0.95 : 0.4) * near * near})`;
-    c.lineWidth = 0.5 + near * 0.6;
-    c.beginPath();
-    for (const [a, b] of items) {
-      c.moveTo(at[a].x, at[a].y);
-      c.lineTo(at[b].x, at[b].y);
-    }
-    c.stroke();
-  }
-}
-
-function drawDots(c: CanvasRenderingContext2D, at: Projected[], tones: Tone[]) {
-  const groups = batches(at.map((p, i) => ({ p, i })), ({ p, i }) => ({ tone: tones[i], depth: p.depth }));
-  for (const { tone, level, items } of groups) {
-    const near = (level + 1) / DEPTHS;
-    const size = 0.8 + near * 1.3;
-    c.fillStyle = `rgba(${RGB[tone]},${(tone === "gear" ? 1 : 0.75) * near * near})`;
-    for (const { p } of items) c.fillRect(p.x - size / 2, p.y - size / 2, size, size);
-  }
-}
 
 function glow(c: CanvasRenderingContext2D, x: number, y: number, radius: number, rgb: string, alpha: number) {
   const g = c.createRadialGradient(x, y, 0, x, y, radius);
@@ -81,65 +57,99 @@ function glow(c: CanvasRenderingContext2D, x: number, y: number, radius: number,
   c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
 }
 
-/** A thread from each spot to the head: bright for what the AI is good at. */
-function drawBeams(c: CanvasRenderingContext2D, head: Projected, at: Projected[], spots: Spot[]) {
-  for (const [i, spot] of spots.entries()) {
-    const strong = spot.active || spot.state !== "idle";
-    c.strokeStyle = `rgba(${RGB[toneOf(spot)]},${(strong ? 0.4 : 0.1) * (0.35 + at[i].depth * 0.65)})`;
-    c.lineWidth = spot.active ? 2.5 : 1;
+/** Spots stay in two columns while the brain turns between them. */
+function placeSpot(port: Port, view: View): Dot {
+  const narrow = view.width < NARROW;
+  const reach = narrow ? view.width * 0.4 : Math.min(view.width * 0.29, 330);
+  const lane = Math.min(view.width * (narrow ? 0.03 : 0.045), 50);
+  return { x: view.width / 2 + port.side * (reach + port.lane * lane), y: 24 + port.row * (view.height - 48) };
+}
+
+function linesOf(ports: Port[], at: Dot[], spots: Spot[], view: View): Line[] {
+  return ports.flatMap((port, i) => {
+    const flat = (p: Port["enter"]) => project(p, view.yaw, view.pitch, view.width, view.height);
+    const line = (way: Line["way"], end: Projected): Line => {
+      const spot = at[i];
+      const bend = { x: spot.x + (end.x - spot.x) * 0.45, y: spot.y + (way === "in" ? -16 : 16) };
+      const [from, to] = way === "in" ? [spot, end] : [end, spot];
+      return { from, bend, to, way, behind: end.z < -0.05, active: spots[i].active, offset: (i * 0.37 + (way === "in" ? 0 : 0.5)) % 1 };
+    };
+    return [line("in", flat(port.enter)), line("out", flat(port.leave))];
+  });
+}
+
+function along({ from, bend, to }: Line, t: number): Dot {
+  const k = 1 - t;
+  return {
+    x: k * k * from.x + 2 * k * t * bend.x + t * t * to.x,
+    y: k * k * from.y + 2 * k * t * bend.y + t * t * to.y,
+  };
+}
+
+/** The line itself, faint, and a streak of light running along it. */
+function drawLine(c: CanvasRenderingContext2D, line: Line, time: number) {
+  const rgb = WAY[line.way];
+  c.strokeStyle = `rgba(${rgb},${line.active ? 0.7 : 0.2})`;
+  c.lineWidth = line.active ? 1.8 : 1;
+  c.beginPath();
+  c.moveTo(line.from.x, line.from.y);
+  c.quadraticCurveTo(line.bend.x, line.bend.y, line.to.x, line.to.y);
+  c.stroke();
+
+  const head = ((time * (line.active ? 0.9 : 0.32) + line.offset) % 1) * (1 + TAIL);
+  for (let k = 0; k < TAIL_STEPS; k++) {
+    const a = head - (TAIL * (k + 1)) / TAIL_STEPS;
+    const b = head - (TAIL * k) / TAIL_STEPS;
+    if (b <= 0 || a >= 1) continue;
+    const [p, q] = [along(line, Math.max(0, a)), along(line, Math.min(1, b))];
+    const bright = 1 - k / TAIL_STEPS;
+    c.strokeStyle = `rgba(${rgb},${bright * bright})`;
+    c.lineWidth = 0.8 + bright * 1.8;
     c.beginPath();
-    c.moveTo(at[i].x, at[i].y);
-    c.quadraticCurveTo((at[i].x + head.x) / 2, Math.min(at[i].y, head.y) - 24, head.x, head.y);
+    c.moveTo(p.x, p.y);
+    c.lineTo(q.x, q.y);
     c.stroke();
   }
-}
-
-/** Sparks fly from what the AI is good at into its head. */
-function drawSparks(c: CanvasRenderingContext2D, view: View, shape: SpecialistShape, spots: Spot[]) {
-  for (const [i, spot] of spots.entries()) {
-    if (!spot.active && spot.state !== "caught") continue;
-    const speed = spot.active ? 1.6 : 0.35;
-    for (let k = 0; k < 3; k++) {
-      const t = (view.time * speed + k / 3 + i * 0.37) % 1;
-      const s = shape.spots[i];
-      const left = 1 - t;
-      const { head } = shape;
-      const p = project({ x: head.x + (s.x - head.x) * left, y: head.y + (s.y - head.y) * left, z: head.z + (s.z - head.z) * left }, view.yaw, view.pitch, view.width, view.height);
-      glow(c, p.x, p.y, 7 * p.scale, RGB[toneOf(spot)], 0.75 * Math.sin(t * Math.PI));
-    }
+  if (head < 1) {
+    const p = along(line, head);
+    glow(c, p.x, p.y, line.active ? 14 : 9, rgb, 0.9);
   }
 }
 
-function drawSpots(c: CanvasRenderingContext2D, view: View, at: Projected[], spots: Spot[]) {
+/** A light where each line meets the brain. */
+function drawTouch(c: CanvasRenderingContext2D, line: Line) {
+  const end = line.way === "in" ? line.to : line.from;
+  glow(c, end.x, end.y, line.active ? 16 : 8, WAY[line.way], line.active ? 0.9 : 0.6);
+}
+
+function drawSpots(c: CanvasRenderingContext2D, view: View, at: Dot[], spots: Spot[]) {
   for (const [i, spot] of spots.entries()) {
-    const { x, y, depth, scale } = at[i];
     const beat = spot.active ? 1 + 0.35 * Math.sin(view.time * 12) : 1;
-    const radius = (spot.state === "idle" && !spot.active ? 13 : 26 + spot.strength * 16) * scale * beat;
-    const rgb = RGB[toneOf(spot)];
-    glow(c, x, y, radius, rgb, 0.25 + depth * 0.65);
-    c.fillStyle = `rgba(255,255,255,${0.15 + depth * 0.8})`;
+    const radius = (spot.state === "idle" && !spot.active ? 11 : 16 + spot.strength * 12) * beat;
+    glow(c, at[i].x, at[i].y, radius, RGB[toneOf(spot)], 0.85);
+    c.fillStyle = "rgba(255,255,255,0.9)";
     c.beginPath();
-    c.arc(x, y, (1.6 + spot.strength * 1.6) * scale, 0, Math.PI * 2);
+    c.arc(at[i].x, at[i].y, 1.6 + spot.strength * 1.6, 0, Math.PI * 2);
     c.fill();
   }
 }
 
-/** Names for the spots facing the viewer, nearest first, none overlapping. */
-function drawLabels(c: CanvasRenderingContext2D, view: View, at: Projected[], spots: Spot[]) {
+/** Names beside the spots, the one in play first, none overlapping. */
+function drawLabels(c: CanvasRenderingContext2D, view: View, at: Dot[], spots: Spot[]) {
   c.font = FONT;
   c.textBaseline = "middle";
   const taken: { x: number; y: number; w: number }[] = [];
   const order = spots
     .map((spot, i) => ({ spot, p: at[i] }))
-    .filter(({ spot, p }) => spot.active || p.depth > 0.3)
-    .sort((a, b) => Number(b.spot.active) - Number(a.spot.active) || b.p.depth - a.p.depth);
+    .filter(({ spot }) => spot.active || view.width >= NARROW)
+    .sort((a, b) => Number(b.spot.active) - Number(a.spot.active));
   for (const { spot, p } of order) {
     const w = c.measureText(spot.label).width + 16;
     const right = p.x >= view.width / 2;
     const x = Math.min(view.width - w - 6, Math.max(6, right ? p.x + 12 : p.x - 12 - w));
     if (taken.some((b) => Math.abs(b.y - p.y) < 25 && x < b.x + b.w + 4 && b.x < x + w + 4)) continue;
     taken.push({ x, y: p.y, w });
-    c.fillStyle = "rgba(6,10,22,0.72)";
+    c.fillStyle = "rgba(6,10,22,0.78)";
     c.beginPath();
     c.roundRect(x, p.y - 11, w, 22, 11);
     c.fill();
@@ -151,23 +161,46 @@ function drawLabels(c: CanvasRenderingContext2D, view: View, at: Projected[], sp
   }
 }
 
-/** Draw one frame. */
-export function paint(c: CanvasRenderingContext2D, view: View, shape: SpecialistShape, spots: Spot[]) {
-  const { width, height, yaw, pitch } = view;
-  const flat = (p: { x: number; y: number; z: number }) => project(p, yaw, pitch, width, height);
-  const at = shape.points.map(flat);
-  const tones = shape.points.map((p): Tone => (p.bright ? "gear" : "body"));
-  const spotsAt = shape.spots.map(flat);
+/** The brain as dots, for a browser without WebGL. */
+function drawDots(c: CanvasRenderingContext2D, view: View, mesh: BrainMesh) {
+  const step = Math.max(1, Math.floor(mesh.heights.length / 4000));
+  for (let i = 0; i < mesh.heights.length; i += step) {
+    const [x, y, z] = mesh.positions.subarray(i * 3, i * 3 + 3);
+    const p = project({ x, y, z }, view.yaw, view.pitch, view.width, view.height);
+    c.fillStyle = `rgba(96,160,255,${(0.15 + 0.6 * mesh.heights[i]) * (p.z > 0 ? 1 : 0.35)})`;
+    c.fillRect(p.x, p.y, 1.8, 1.8);
+  }
+}
+
+export interface Scene {
+  mesh: BrainMesh;
+  ports: Port[];
+  spots: Spot[];
+  /** The brain already drawn for this view, or null to draw it as dots. */
+  brain: HTMLCanvasElement | null;
+}
+
+/** Draw one frame: far lines, the brain, near lines, then the spots. */
+export function paint(c: CanvasRenderingContext2D, view: View, { mesh, ports, spots, brain }: Scene) {
+  const { width, height } = view;
+  const at = ports.map((p) => placeSpot(p, view));
+  const lines = linesOf(ports, at, spots, view);
   c.globalCompositeOperation = "source-over";
   c.fillStyle = "#060a16";
   c.fillRect(0, 0, width, height);
-  glow(c, width / 2, height * 0.45, Math.min(width, height) * 0.7, "46,84,190", 0.34);
+  glow(c, width / 2, height * 0.45, Math.min(width, height) * 0.75, "46,84,190", 0.4);
   c.globalCompositeOperation = "lighter";
-  drawBeams(c, flat(shape.head), spotsAt, spots);
-  drawThreads(c, shape, at, tones);
-  drawDots(c, at, tones);
-  drawSparks(c, view, shape, spots);
-  drawSpots(c, view, spotsAt, spots);
+  for (const line of lines) if (line.behind) drawLine(c, line, view.time);
   c.globalCompositeOperation = "source-over";
-  drawLabels(c, view, spotsAt, spots);
+  if (brain) c.drawImage(brain, 0, 0, width, height);
+  else drawDots(c, view, mesh);
+  c.globalCompositeOperation = "lighter";
+  for (const line of lines) {
+    if (line.behind) continue;
+    drawLine(c, line, view.time);
+    drawTouch(c, line);
+  }
+  drawSpots(c, view, at, spots);
+  c.globalCompositeOperation = "source-over";
+  drawLabels(c, view, at, spots);
 }
