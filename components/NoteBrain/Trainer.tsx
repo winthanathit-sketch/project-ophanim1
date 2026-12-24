@@ -128,7 +128,7 @@ export function Trainer({
           <Button size="lg" variant="outline" onClick={() => stop.current?.abort()}>{t("หยุด", "Stop")}</Button>
         ) : (
           <>
-            <Button size="lg" onClick={train}>{t("เริ่มฝึก", "Start training")}</Button>
+            <Button size="lg" onClick={() => train()}>{t("เริ่มฝึก", "Start training")}</Button>
             <Button size="lg" variant="outline" onClick={() => train(2)}>{t("ฝึกเชิงลึก ×2", "Deep train ×2")}</Button>
           </>
         )}
