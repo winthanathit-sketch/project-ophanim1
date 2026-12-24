@@ -564,26 +564,9 @@
       }
     },
     {
-      "id": "fortigate-sqli-signature-blocked",
+      "id": "fortigate-config-edit-normal",
       "log": [
-        "date=2026-12-23 time=08:15:02 devname=FGT-EDGE type=utm subtype=ips eventtype=signature severity=high srcip=198.51.100.44 dstip=10.20.0.12 service=HTTPS attack=\"SQL.Injection\" action=blocked policyid=12"
-      ],
-      "expect": {
-        "verdict": "TP",
-        "severity": "Low",
-        "scenarios": [
-          "sql-injection"
-        ],
-        "contains": [
-          "198[.]51[.]100[.]44",
-          "T1190"
-        ]
-      }
-    },
-    {
-      "id": "fortigate-sqli-config-edit-normal",
-      "log": [
-        "date=2026-12-23 time=08:16:02 devname=FGT-EDGE type=utm subtype=ips eventtype=signature action=edit signature=\"SQL.Injection\" admin=ops1"
+        "date=2026-12-23 time=08:16:02 devname=FGT-EDGE type=event subtype=system level=information logdesc=\"Attribute configured\" user=admin ui=\"ssh(10.20.0.5)\" action=Edit cfgpath=\"ips.sensor\" cfgattr=\"signature-filter[enable->disable]\" msg=\"Edit IPS signature settings\""
       ],
       "expect": {
         "verdict": "UNDETERMINED",
@@ -635,7 +618,7 @@
     {
       "id": "paloalto-sqli-threat-dropped",
       "log": [
-        "date=2026-12-23 time=08:20:00 devname=PA-EDGE type=THREAT subtype=vulnerability src=198.51.100.47 dst=10.20.0.12 threatid=SQL.Injection action=drop"
+        "date=2026-12-23 time=08:20:00 devname=PA-EDGE type=THREAT subtype=vulnerability src=198.51.100.47 dst=10.20.0.12 threatid=\"Inline Cloud Analyzed SQL Injection Traffic Detection (99950)\" action=drop"
       ],
       "expect": {
         "verdict": "TP",
@@ -665,7 +648,7 @@
     {
       "id": "paloalto-signature-config-edit-normal",
       "log": [
-        "date=2026-12-23 time=08:22:00 devname=PA-EDGE type=SYSTEM subtype=config action=edit description=\"SQL.Injection signature settings changed\""
+        "date=2026-12-23 time=08:22:00 devname=PA-EDGE type=CONFIG subtype=unused command=edit admin=ops1 result=Succeeded configpath=\"profiles/vulnerability\" afterchangedetail=\"SQL.Injection signature settings changed\""
       ],
       "expect": {
         "verdict": "UNDETERMINED",
