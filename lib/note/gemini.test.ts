@@ -22,6 +22,8 @@ vi.mock("@/lib/ti/cache", () => ({
             return n;
           },
           expire: async () => 1,
+          hgetall: async (k: string) => state.data.get(k) ?? null,
+          hset: async (k: string, f: object) => state.data.set(k, { ...(state.data.get(k) as object), ...f }),
         }
       : null,
 }));
