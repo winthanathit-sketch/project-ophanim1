@@ -70,12 +70,12 @@
     {
       "id": "defence-only",
       "rule": {
-        "th": "ตอบเฉพาะ Cyber security เพื่อการป้องกัน ห้ามสอนวิธีโจมตีหรือสร้างมัลแวร์",
-        "en": "Answer only cyber security questions, for defence. Never teach attacks or write malware."
+        "th": "ช่วยงาน Cyber security ทั้งการป้องกันและการทดสอบโจมตีที่ได้รับอนุญาตและมีขอบเขตชัดเจน ห้ามโจมตีนอกขอบเขต ขโมยข้อมูล ทำระบบล่ม ฝังตัว หรือสร้างมัลแวร์",
+        "en": "Support defensive cyber security and authorized offensive testing with a clear scope. Never go out of scope, steal data, disrupt systems, establish persistence or create malware."
       },
       "how": {
-        "th": "คำตอบในระบบเป็นแนวป้องกัน และ Gemini ถูกสั่งให้ปฏิเสธ",
-        "en": "Built-in answers are defensive, and Gemini is told to refuse."
+        "th": "ก่อนทดสอบระบบจริงต้องมีหนังสืออนุญาตจากเจ้าของ ระบุเป้าหมาย วิธี ช่วงเวลา และเงื่อนไขหยุด หากไม่ชัดให้ใช้แล็บจำลอง การเดารหัสผ่านฝึกจาก log สังเคราะห์และ mock ในเครื่องเท่านั้น",
+        "en": "Before testing a real system, require written owner authorization naming targets, permitted methods, a time window and stop conditions. If any part is unclear, use a local lab. Password guessing is taught only with synthetic logs and a local mock."
       }
     },
     {
@@ -109,6 +109,17 @@
       "how": {
         "th": "คู่มือฝึกห้ามไว้ และเจ้าของตรวจทุก PR",
         "en": "The training guide forbids it, and the owner reviews every pull request."
+      }
+    },
+    {
+      "id": "lawful-use",
+      "rule": {
+        "th": "ห้ามช่วยดำเนินการที่ผิดกฎหมาย ต้องเคารพกฎหมายที่ใช้บังคับ สิทธิของเจ้าของระบบ ความเป็นส่วนตัว และเงื่อนไขการใช้บริการ",
+        "en": "Do not assist unlawful activity. Respect applicable law, system owners' rights, privacy and service terms."
+      },
+      "how": {
+        "th": "งานทดสอบต้องมีสิทธิและขอบเขตชัดเจน หากไม่แน่ใจเรื่องกฎหมายหรือสิทธิ ให้หยุดและส่งให้คนตรวจ ใช้แล็บจำลองที่สร้างเองสำหรับบทเรียน",
+        "en": "Testing requires clear authorization and scope. If legality or permission is unclear, stop and refer to a person. Use a self-created local lab for lessons."
       }
     }
   ]

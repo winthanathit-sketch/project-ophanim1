@@ -26,27 +26,39 @@
         "เดารหัส"
       ],
       "analysis": {
-        "th": "มีการลองรหัสผ่านซ้ำกับบัญชีเดิมในรูปแบบที่ตรงกับการเดารหัสผ่าน",
-        "en": "Repeated password attempts against the same account match password guessing"
+        "th": "การลองเข้าสู่บัญชีเดิมซ้ำอาจสอดคล้องกับการเดารหัสผ่าน ต้องพิจารณาความถี่และผลยืนยันตัวตน การลืมรหัสหรือบริการใช้รหัสเก่าก็ทำให้ล้มเหลวซ้ำได้ การจำกัดความถี่เพียงอย่างเดียวไม่พิสูจน์ว่ามีการเจาะสำเร็จ",
+        "en": "Repeated sign-in attempts against one account can be consistent with password guessing. Check frequency and authentication outcomes. Forgotten passwords and services using old credentials can also cause failures. A rate limit alone does not prove compromise."
       },
       "steps": [
         {
-          "th": "บล็อก IP ต้นทางที่ไฟร์วอลล์หรือ VPN gateway",
-          "en": "Block the source IP at the firewall or VPN gateway"
+          "th": "ตรวจเวลา จำนวนครั้ง ผลล็อกอิน และ session ที่สำเร็จหลังเหตุการณ์",
+          "en": "Review timing, counts, sign-in outcomes and any later successful sessions."
         },
         {
-          "th": "เปิด MFA และตั้งการล็อกบัญชีเมื่อใส่รหัสผิดซ้ำ",
-          "en": "Enforce MFA and lock accounts after repeated failures"
+          "th": "ตรวจงานบริการ การรีเซ็ตรหัส และขอบเขตทดสอบที่ได้รับอนุมัติ",
+          "en": "Check service retries, password resets and approved test scope."
         },
         {
-          "th": "ค้น IP ต้นทางเดียวกันกับบัญชีและระบบอื่น",
-          "en": "Search for the same source IP against other accounts and systems"
+          "th": "หากยืนยันกิจกรรมที่ไม่ได้รับอนุญาต ให้จำกัดคำขอหรือบล็อกต้นทางเมื่อเหมาะสมตามแผนองค์กร พร้อมเก็บหลักฐาน",
+          "en": "If unauthorized activity is confirmed, throttle or block the source when appropriate under the response plan and preserve evidence concurrently."
+        },
+        {
+          "th": "พิจารณา MFA และการจำกัดความถี่โดยคำนึงถึงผลกระทบการล็อกบัญชี",
+          "en": "Consider MFA and throttling while accounting for the impact of account lockout."
         }
       ],
       "unknowns": [
         {
-          "th": "บัญชีอื่นถูกลองจากต้นทางเดียวกันหรือไม่",
-          "en": "Whether other accounts were tried from the same source"
+          "th": "มีการล็อกอินสำเร็จหรือ session ใหม่หลังความล้มเหลวหรือไม่",
+          "en": "Whether a successful sign-in or new session followed the failures."
+        },
+        {
+          "th": "เป็นบริการลองใหม่ ผู้ใช้ลืมรหัส หรือการทดสอบที่อนุมัติหรือไม่",
+          "en": "Whether this was a service retry, forgotten password or approved test."
+        },
+        {
+          "th": "มีบัญชีอื่นถูกลองจากต้นทางเดียวกันหรือไม่",
+          "en": "Whether other accounts were tried from the same source."
         }
       ]
     },
@@ -70,23 +82,35 @@
         "password spraying"
       ],
       "analysis": {
-        "th": "ต้นทางเดียวลองล็อกอินหลายบัญชี บัญชีละไม่กี่ครั้ง ซึ่งตรงกับ password spraying",
-        "en": "One source tried many accounts a few times each, which matches password spraying"
+        "th": "ต้นทางเดียวลองหลายบัญชีครั้งละไม่กี่ครั้ง สอดคล้องกับการพ่นรหัสผ่าน แต่ log นี้ยืนยันเพียงการพยายาม ไม่ได้ยืนยันว่ารหัสถูกหรือมีใครเข้าได้",
+        "en": "One source tried several accounts a few times each, consistent with password spraying. This log shows attempts only; it does not prove a valid password or successful access."
       },
       "steps": [
         {
-          "th": "บล็อก IP ต้นทางและตรวจทุกบัญชีที่ถูกลอง",
-          "en": "Block the source IP and review every account it tried"
+          "th": "ตรวจทุกบัญชีที่ถูกลองว่ามีการล็อกอินสำเร็จหรือมี MFA ถูกอนุมัติภายหลังหรือไม่",
+          "en": "Check each targeted account for later successful sign-ins or approved MFA prompts"
         },
         {
-          "th": "บังคับเปลี่ยนรหัสผ่านที่คาดเดาง่ายและเปิด MFA",
-          "en": "Reset weak passwords and enforce MFA"
+          "th": "ยืนยันว่ากิจกรรมอยู่ในขอบเขตการทดสอบที่อนุมัติไว้หรือไม่",
+          "en": "Verify whether the activity falls within an approved test scope"
+        },
+        {
+          "th": "หากยืนยันว่าไม่ได้รับอนุญาต ให้ควบคุมเหตุตามแผนองค์กรทันที เช่น จำกัดบัญชีหรือบล็อก IP ต้นทางเมื่อเหมาะสม ตรวจผลกระทบต่อผู้ใช้ร่วม และเก็บหลักฐานควบคู่กัน",
+          "en": "If unauthorized activity is confirmed, contain it promptly under the response plan, for example by restricting accounts or blocking the source IP when appropriate. Check shared-user impact and preserve evidence concurrently."
         }
       ],
       "unknowns": [
         {
-          "th": "มีบัญชีใดล็อกอินสำเร็จหลังถูกลองหรือไม่",
-          "en": "Whether any targeted account logged in successfully afterwards"
+          "th": "มีบัญชีใดล็อกอินสำเร็จหรือมี session ใหม่หลังความล้มเหลวหรือไม่",
+          "en": "Whether any account signed in successfully or opened a new session after the failures"
+        },
+        {
+          "th": "การทดสอบนี้ได้รับอนุญาตและอยู่ในช่วงเวลาที่กำหนดหรือไม่",
+          "en": "Whether this test was authorized and within its approved time window"
+        },
+        {
+          "th": "มีการอนุมัติ MFA หรือกิจกรรมต่อเนื่องจากบัญชีที่ถูกลองหรือไม่",
+          "en": "Whether MFA was approved or follow-on activity came from a targeted account"
         }
       ]
     },
@@ -204,23 +228,35 @@
         "multiple mfa push"
       ],
       "analysis": {
-        "th": "มีคำขอ MFA จำนวนมากในเวลาสั้น ผู้โจมตีน่าจะมีรหัสผ่านแล้วและรอให้ผู้ใช้กดอนุมัติ",
-        "en": "Many MFA requests in a short time suggest the attacker already has the password and is waiting for the user to approve"
+        "th": "มีคำขอ MFA หลายครั้งในช่วงสั้น ซึ่งอาจเป็นการกดดันผู้ใช้ แต่จำนวนคำขออย่างเดียวไม่พิสูจน์ว่ารหัสผ่านรั่วหรือผู้ใช้อนุมัติ อาจเกิดจากการลงทะเบียนอุปกรณ์หรือการลองใหม่ที่ได้รับอนุญาต",
+        "en": "Many MFA requests in a short period may indicate prompt abuse, but the count alone does not prove a leaked password or user approval. Device enrollment or authorized retries may look similar."
       },
       "steps": [
         {
-          "th": "รีเซ็ตรหัสผ่านทันที เพราะรหัสน่าจะรั่วแล้ว",
-          "en": "Reset the password now, because it has probably leaked"
+          "th": "ยืนยันกับผู้ใช้ผ่านช่องทางที่เชื่อถือได้ว่าได้เริ่มหรืออนุมัติคำขอหรือไม่ และเตือนอย่ากดอนุมัติคำขอที่ไม่รู้จัก",
+          "en": "Verify through a trusted channel whether the user initiated or approved a prompt, and tell them not to approve unknown requests"
         },
         {
-          "th": "เปลี่ยน MFA เป็นแบบจับคู่ตัวเลขหรือ FIDO2",
-          "en": "Move MFA to number matching or FIDO2"
+          "th": "เชื่อมโยงบันทึก MFA กับผลล็อกอิน อุปกรณ์ ตำแหน่ง และ session ที่เกิดขึ้น",
+          "en": "Correlate MFA records with sign-in outcomes, devices, locations and resulting sessions"
+        },
+        {
+          "th": "หากพบการเข้าถึงที่ไม่ได้รับอนุญาต ให้ทำตามแผนตอบสนองเพื่อเพิกถอน session และจัดการข้อมูลรับรอง พร้อมเก็บหลักฐาน",
+          "en": "If unauthorized access is confirmed, follow the response plan to revoke sessions and handle credentials while preserving evidence"
         }
       ],
       "unknowns": [
         {
-          "th": "ผู้ใช้กดอนุมัติคำขอใดไปหรือไม่",
-          "en": "Whether the user approved any request"
+          "th": "ผู้ใช้เริ่มหรืออนุมัติคำขอใดหรือไม่",
+          "en": "Whether the user initiated or approved any request"
+        },
+        {
+          "th": "มีการล็อกอินหรือสร้าง session สำเร็จตามมาหรือไม่",
+          "en": "Whether a sign-in or session succeeded afterwards"
+        },
+        {
+          "th": "เป็นการทดสอบที่อนุมัติไว้ การลงทะเบียนอุปกรณ์ หรือการลองใหม่ตามปกติหรือไม่",
+          "en": "Whether this was an approved exercise, device enrollment or routine retry"
         }
       ]
     },
@@ -849,27 +885,35 @@
         "smbexec"
       ],
       "analysis": {
-        "th": "มีการใช้เครื่องหนึ่งเข้าถึงอีกเครื่องด้วยวิธีที่ผู้โจมตีใช้ขยายการควบคุม ผู้ดูแลระบบก็ใช้วิธีนี้ได้",
-        "en": "One host reached another using a method attackers use to spread. Administrators also use it"
+        "th": "การเข้าถึงระหว่างเครื่องผ่าน SMB หรือเครื่องมือดูแลระยะไกลอาจสอดคล้องกับ lateral movement แต่ผู้ดูแลระบบและการทดสอบที่อนุมัติก็ใช้วิธีคล้ายกัน เหตุการณ์นี้อย่างเดียวยังไม่พิสูจน์ว่าเข้าถึงสำเร็จหรือไม่ได้รับอนุญาต",
+        "en": "Cross-host access through SMB or remote administration can fit lateral movement, but administrators and authorized tests can use similar methods. This event alone does not prove successful or unauthorized access."
       },
       "steps": [
         {
-          "th": "ยืนยันกับผู้ดูแลระบบว่าเป็นงานปกติหรือไม่",
-          "en": "Ask the administrators whether it was planned work"
+          "th": "ตรวจ ticket งานบำรุงรักษาและขอบเขตการทดสอบที่ได้รับอนุมัติ พร้อมยืนยันบัญชีผู้ใช้",
+          "en": "Check maintenance tickets and approved test scope, and verify the account involved"
         },
         {
-          "th": "จำกัด SMB และ RDP ระหว่างเครื่องผู้ใช้",
-          "en": "Restrict SMB and RDP between workstations"
+          "th": "เชื่อมโยง log ต้นทางและปลายทางกับการยืนยันตัวตน การสร้าง service และ process ที่ตามมา",
+          "en": "Correlate source and destination logs with authentication, service creation and follow-on processes"
         },
         {
-          "th": "ตรวจทั้งเครื่องต้นทางและปลายทาง",
-          "en": "Check both the source and the destination hosts"
+          "th": "หากอยู่นอกขอบเขต ให้เก็บหลักฐานและดำเนินการควบคุมตามแผนตอบสนองขององค์กร",
+          "en": "If out of scope, preserve evidence and contain the activity under the organisation's response plan"
         }
       ],
       "unknowns": [
         {
-          "th": "เครื่องต้นทางถูกยึดก่อนหน้านี้หรือไม่",
-          "en": "Whether the source host was already compromised"
+          "th": "การเชื่อมต่อหรือคำสั่งระยะไกลสำเร็จหรือถูกปฏิเสธ",
+          "en": "Whether the remote connection or action succeeded or was denied"
+        },
+        {
+          "th": "บัญชีและเครื่องต้นทางมีสิทธิ์และอยู่ในขอบเขตที่อนุมัติหรือไม่",
+          "en": "Whether the account and source host were authorized and in scope"
+        },
+        {
+          "th": "มี process หรือการเข้าถึงเครื่องปลายทางต่อเนื่องหลังเหตุการณ์นี้หรือไม่",
+          "en": "Whether follow-on processes or access occurred on the destination host"
         }
       ]
     },

@@ -11,7 +11,8 @@ Read `note-ai/rules.json`. Rule 1: nothing entered on the site may train any AI.
 - `note-ai/orders.json`: what Gemini should teach next.
 - `note-ai/knowledge.json`: what it knows. One entry per attack scenario.
 - `note-ai/cases.json`: the exam. A made-up log and the correct answer.
-- `note-ai/topics.json`: answers for the question page. `ask` holds phrases a person would type. Keep answers defensive, in both languages, and leave out laws, figures or versions you have not checked.
+- `note-ai/topics.json`: answers for the question page. `ask` holds phrases a person would type. Keep answers within `rules.json`: defensive help is allowed; offensive testing must be authorized and scoped, with safe validation only. Write both languages and leave out laws, figures or versions you have not checked.
+- `note-ai/sources.md`: a short, dated register of authoritative public references used for the notes. Prefer primary sources such as NIST, CISA/CERT, MITRE ATT&CK and product vendor documentation. Check that a source supports the exact claim; use more than one source for consequential guidance. Summarise in your own words, link the source, and record what it supports. Do not copy long passages, publish restricted data, or use customer/site input. Do not use search-result snippets as evidence.
 
 `note-ai/blind.json` is the blind exam. Do not edit it, copy its logs or tune phrases to it: it shows how the AI does on things it was not taught. Its score is on the page `/note/brain`.
 
@@ -42,7 +43,7 @@ Claude and GPT are the teachers and Gemini is the tutor. An order runs by itself
 - `by`: `gpt` or `claude`.
 - `scenario`: an id from `knowledge.json`.
 - `rounds`: 1 to 3 lessons. A free key allows only a few requests, so choose what matters.
-- `teach`: up to 400 characters in English. Say which products and wording to cover, and which harmless activity looks similar. Nothing private, no address or domain, no working attack, and nothing from `blind.json`.
+- `teach`: up to 400 characters in English. Say which products and wording to cover, and which harmless activity looks similar. Orders may cover authorized red-team telemetry, but examples must be synthetic and must not include working attacks, real targets, private data, addresses or domains. Never use `blind.json`.
 
 What Gemini suggests is checked against the exam, then waits for the admin to accept it. Good phrases should later be moved into `knowledge.json` with a case.
 
