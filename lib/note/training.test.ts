@@ -1,6 +1,7 @@
 // The exam: every case in note-ai/cases.json, judged by the current knowledge,
 // and the rules that keep the training files safe to publish.
 import { describe, expect, it } from "vitest";
+import blind from "@/note-ai/blind.json";
 import training from "@/note-ai/cases.json";
 import knowledge from "@/note-ai/knowledge.json";
 import { assess, proposeWording, writeNote, type TeamKnowledge } from "./engine";
@@ -27,7 +28,7 @@ describe("training cases", () => {
 });
 
 describe("training files are safe to publish", () => {
-  const all = JSON.stringify([training, knowledge]);
+  const all = JSON.stringify([training, blind, knowledge]);
 
   it("uses only example addresses, domains and secrets", () => {
     const ips = all.match(/(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/g) ?? [];
