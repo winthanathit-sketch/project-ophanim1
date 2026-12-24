@@ -23,7 +23,10 @@
         "password guessing",
         "multiple failed logins",
         "multiple failed logon",
-        "เดารหัส"
+        "เดารหัส",
+        "maximum authentication attempts exceeded",
+        "too many authentication failures",
+        "fail2ban.actions + ban"
       ],
       "analysis": {
         "th": "มีการลองรหัสผ่านซ้ำกับบัญชีเดิมในรูปแบบที่ตรงกับการเดารหัสผ่าน",
@@ -67,7 +70,10 @@
       ],
       "find": [
         "password spray",
-        "password spraying"
+        "password spraying",
+        "many accounts + failed",
+        "multiple accounts + same password",
+        "multiple users + failed logons"
       ],
       "analysis": {
         "th": "ต้นทางเดียวลองล็อกอินหลายบัญชี บัญชีละไม่กี่ครั้ง ซึ่งตรงกับ password spraying",
@@ -158,7 +164,10 @@
         "impossible travel",
         "atypical travel",
         "unfamiliar location",
-        "unusual location login"
+        "unusual location login",
+        "impossibletravel",
+        "unfamiliar sign-in properties",
+        "atypicaltravel"
       ],
       "analysis": {
         "th": "บัญชีเดียวถูกใช้จากสองที่ในเวลาที่เดินทางไม่ทัน อาจเป็นบัญชีถูกยึด หรือเกิดจาก VPN และ proxy",
@@ -201,7 +210,10 @@
         "mfa bombing",
         "push bombing",
         "multiple mfa requests",
-        "multiple mfa push"
+        "multiple mfa push",
+        "user declined + authentication",
+        "fraud reported + mfa",
+        "repeated mfa prompts"
       ],
       "analysis": {
         "th": "มีคำขอ MFA จำนวนมากในเวลาสั้น ผู้โจมตีน่าจะมีรหัสผ่านแล้วและรอให้ผู้ใช้กดอนุมัติ",
@@ -245,7 +257,11 @@
         "credential harvesting",
         "malicious email",
         "อีเมลหลอกลวง",
-        "ฟิชชิ่ง"
+        "ฟิชชิ่ง",
+        "verdict=phish",
+        "phish + delivered",
+        "spoofed sender",
+        "user clicked + malicious url"
       ],
       "analysis": {
         "th": "พบอีเมลหรือลิงก์ที่มุ่งหลอกเอาข้อมูลหรือให้เปิดไฟล์อันตราย",
@@ -295,7 +311,11 @@
         "ransom.win32",
         "backdoor",
         "มัลแวร์",
-        "ไวรัส"
+        "ไวรัส",
+        "malicious macro",
+        "winword.exe + powershell.exe",
+        "excel.exe + cmd.exe",
+        "malicious file + quarantined"
       ],
       "ignore": [
         "malware definitions",
@@ -354,7 +374,10 @@
         "ransom note",
         "mass file encryption",
         "เรียกค่าไถ่",
-        "แรนซัมแวร์"
+        "แรนซัมแวร์",
+        "renamed to *.locked",
+        "decrypt + bitcoin",
+        "how_to_decrypt"
       ],
       "ignore": [
         "no ransomware",
@@ -409,7 +432,9 @@
         "vssadmin + delete",
         "wmic + shadowcopy + delete",
         "wbadmin + delete",
-        "bcdedit + recoveryenabled"
+        "bcdedit + recoveryenabled",
+        "win32_shadowcopy + delete",
+        "resize shadowstorage"
       ],
       "analysis": {
         "th": "มีคำสั่งลบข้อมูลสำรองของ Windows ซึ่งมักเกิดก่อนแรนซัมแวร์เข้ารหัส",
@@ -458,7 +483,10 @@
         "network scan",
         "nmap",
         "masscan",
-        "สแกนพอร์ต"
+        "สแกนพอร์ต",
+        "horizontal scan",
+        "vertical scan",
+        "zmap"
       ],
       "analysis": {
         "th": "มีการไล่ตรวจพอร์ตหรือบริการ ซึ่งเป็นการหาข้อมูลก่อนโจมตี ยังไม่ใช่การเข้าระบบ",
@@ -503,7 +531,10 @@
         "union select",
         "union+select",
         "' or 1=1",
-        "or '1'='1"
+        "or '1'='1",
+        "select + information_schema",
+        "waitfor delay",
+        "xp_cmdshell"
       ],
       "analysis": {
         "th": "คำขอมีคำสั่ง SQL แทรกอยู่ เพื่ออ่านหรือแก้ฐานข้อมูลผ่านเว็บ",
@@ -557,7 +588,12 @@
         "/etc/passwd",
         "exploit attempt",
         "exploit + cve-",
-        "attack= + cve-"
+        "attack= + cve-",
+        "..%2f",
+        "%2e%2e%2f",
+        "local file inclusion",
+        "ssrf",
+        "wp-config.php"
       ],
       "analysis": {
         "th": "คำขอมีรูปแบบการโจมตีช่องโหว่ของเว็บหรือแอปพลิเคชัน",
@@ -607,7 +643,10 @@
         "c99.php",
         "r57.php",
         "china chopper",
-        "เว็บเชลล์"
+        "เว็บเชลล์",
+        "parent=httpd + /bin/sh",
+        "parent=nginx + /bin/sh",
+        "parent=apache2 + /bin/bash"
       ],
       "analysis": {
         "th": "พบไฟล์หรือพฤติกรรมของเว็บเชลล์ ซึ่งให้ผู้โจมตีสั่งงานเซิร์ฟเวอร์จากระยะไกล",
@@ -658,7 +697,10 @@
         "beacon",
         "beaconing",
         "cobalt strike",
-        "botnet"
+        "botnet",
+        "reverse shell",
+        "/dev/tcp/",
+        "c&c server"
       ],
       "analysis": {
         "th": "เครื่องภายในติดต่อปลายทางในรูปแบบของมัลแวร์ที่รอรับคำสั่ง",
@@ -701,7 +743,9 @@
         "dns tunneling",
         "dns tunnelling",
         "dnscat",
-        "iodine"
+        "iodine",
+        "unusually long dns",
+        "high entropy + dns"
       ],
       "analysis": {
         "th": "มีคำขอ DNS ผิดปกติ ซึ่งอาจใช้ซ่อนการส่งข้อมูลหรือรับคำสั่ง",
@@ -750,7 +794,10 @@
         "powershell + frombase64string",
         "powershell + -w hidden",
         "powershell + iex",
-        "suspicious powershell"
+        "suspicious powershell",
+        "amsi bypass",
+        "amsiutils",
+        "invoke-webrequest + invoke-expression"
       ],
       "analysis": {
         "th": "PowerShell ถูกเรียกแบบซ่อนหรือเข้ารหัสคำสั่ง ซึ่งงานปกติแทบไม่ใช้ แต่บางเครื่องมือดูแลระบบก็ทำ",
@@ -798,7 +845,10 @@
         "lsass + dump",
         "lsass + procdump",
         "lsass + comsvcs",
-        "credential dumping"
+        "credential dumping",
+        "ntds.dit",
+        "reg save + hklm\\sam",
+        "secretsdump"
       ],
       "analysis": {
         "th": "มีการอ่านหน่วยความจำ LSASS เพื่อขโมยรหัสผ่านและใช้เข้าเครื่องอื่นต่อ",
@@ -846,7 +896,10 @@
         "psexesvc",
         "wmiexec",
         "admin$",
-        "smbexec"
+        "smbexec",
+        "pass the hash",
+        "pass-the-hash",
+        "evil-winrm"
       ],
       "analysis": {
         "th": "มีการใช้เครื่องหนึ่งเข้าถึงอีกเครื่องด้วยวิธีที่ผู้โจมตีใช้ขยายการควบคุม ผู้ดูแลระบบก็ใช้วิธีนี้ได้",
@@ -900,7 +953,10 @@
         "unusual outbound transfer",
         "rclone",
         "data leak",
-        "ข้อมูลรั่ว"
+        "ข้อมูลรั่ว",
+        "mega.nz",
+        "megasync",
+        "unusual volume + external"
       ],
       "analysis": {
         "th": "มีการส่งข้อมูลออกผิดปกติ ต้องยืนยันว่าเป็นข้อมูลอะไรและผู้ส่งมีสิทธิ์หรือไม่",
@@ -957,7 +1013,10 @@
         "added to + domain admins",
         "net user + /add",
         "net localgroup + /add",
-        "new admin account"
+        "new admin account",
+        "usermod + sudo",
+        "attachuserpolicy + administratoraccess",
+        "add member to role + global administrator"
       ],
       "analysis": {
         "th": "มีการสร้างบัญชีหรือเพิ่มเข้ากลุ่มสิทธิ์สูง ซึ่งอาจเป็นงานปกติหรือการฝังตัวของผู้โจมตี",
@@ -1004,7 +1063,10 @@
         "suspicious scheduled task",
         "sc create",
         "sc.exe create",
-        "suspicious service"
+        "suspicious service",
+        "reg add + currentversion\\run",
+        "crontab + curl",
+        "authorized_keys + modified"
       ],
       "analysis": {
         "th": "มีการตั้งงานหรือบริการให้ทำงานเอง ซึ่งผู้โจมตีใช้เพื่อกลับเข้ามาใหม่ โปรแกรมติดตั้งทั่วไปก็ทำแบบนี้",
@@ -1048,7 +1110,12 @@
         "antivirus + disabled",
         "edr + disabled",
         "tamper protection + off",
-        "sensor + uninstalled"
+        "sensor + uninstalled",
+        "set-mppreference + exclusion",
+        "stoplogging",
+        "deletetrail",
+        "setenforce 0",
+        "auditd + stopped"
       ],
       "ignore": [
         "nothing disabled",
@@ -1097,7 +1164,10 @@
         "audit log was cleared",
         "wevtutil + cl",
         "clear-eventlog",
-        "log cleared"
+        "log cleared",
+        "history -c",
+        "rm -rf /var/log",
+        "truncate + /var/log"
       ],
       "analysis": {
         "th": "log ของระบบถูกล้าง ซึ่งงานปกติแทบไม่ทำ และมักใช้ลบร่องรอย",
@@ -1140,7 +1210,9 @@
         "denial of service",
         "syn flood",
         "udp flood",
-        "http flood"
+        "http flood",
+        "volumetric attack",
+        "amplification attack + gbps"
       ],
       "analysis": {
         "th": "มีปริมาณการเชื่อมต่อสูงผิดปกติที่มุ่งทำให้บริการใช้งานไม่ได้",
@@ -1185,7 +1257,9 @@
         "getuserspns",
         "eventid=4769 + 0x17",
         "event id 4769 + 0x17",
-        "eventid=4769 + rc4"
+        "eventid=4769 + rc4",
+        "asreproast",
+        "as-rep roasting"
       ],
       "analysis": {
         "th": "มีการขอตั๋วบริการแบบเข้ารหัสอ่อน ซึ่งนำไปเดารหัสผ่านบัญชีบริการนอกระบบได้ ระบบเก่าบางตัวก็ยังขอแบบนี้",
@@ -1230,7 +1304,8 @@
       "find": [
         "dcsync",
         "ds-replication-get-changes",
-        "eventid=4662 + replication"
+        "eventid=4662 + replication",
+        "drsuapi"
       ],
       "analysis": {
         "th": "มีบัญชีขอทำสำเนาข้อมูลโดเมน ถ้าไม่ใช่ Domain Controller แปลว่ารหัสผ่านทั้งโดเมนอาจรั่ว",
@@ -1280,7 +1355,10 @@
         "stratum+tcp",
         "mining pool",
         "ขุดเหรียญ",
-        "ขุดคริปโต"
+        "ขุดคริปโต",
+        "minerd",
+        "ethminer",
+        "cryptonight"
       ],
       "analysis": {
         "th": "มีโปรแกรมขุดเหรียญใช้เครื่องขององค์กร ผู้ที่ติดตั้งได้ก็อาจติดตั้งสิ่งอื่นได้ด้วย",
@@ -1328,7 +1406,9 @@
         "inbox rule + forward",
         "forwarding rule",
         "forwardto",
-        "forwardingsmtpaddress"
+        "forwardingsmtpaddress",
+        "autoforward + enabled",
+        "inbox rule + deletemessage"
       ],
       "analysis": {
         "th": "มีการตั้งกฎส่งต่ออีเมลอัตโนมัติ ผู้ที่ยึดบัญชีมักทำเพื่ออ่านเมลต่อแม้เปลี่ยนรหัสแล้ว ผู้ใช้เองก็อาจตั้งได้",
@@ -1381,7 +1461,10 @@
         "mshta + http",
         "regsvr32 + scrobj",
         "rundll32 + javascript",
-        "lolbin"
+        "lolbin",
+        "wmic + process call create",
+        "installutil + http",
+        "cmstp + .inf"
       ],
       "analysis": {
         "th": "เครื่องมือที่มากับ Windows ถูกใช้ดาวน์โหลดหรือรันไฟล์ ซึ่งช่วยเลี่ยงระบบป้องกัน สคริปต์ของผู้ดูแลบางตัวก็ใช้",
@@ -1479,7 +1562,10 @@
         "mass file deletion",
         "drop database",
         "sdelete",
-        "ลบข้อมูลจำนวนมาก"
+        "ลบข้อมูลจำนวนมาก",
+        "cipher /w",
+        "rm -rf --no-preserve-root",
+        "deletebucket + multiple"
       ],
       "analysis": {
         "th": "มีการลบข้อมูลจำนวนมาก อาจเป็นการทำลายโดยตั้งใจ หรืองานล้างข้อมูลที่วางแผนไว้",
@@ -1529,7 +1615,11 @@
         "stolen token",
         "token theft",
         "leaked access key",
-        "exposed api key"
+        "exposed api key",
+        "pass-the-cookie",
+        "session hijacking",
+        "refresh token + reuse",
+        "access key + unusual location"
       ],
       "analysis": {
         "th": "มีการให้สิทธิ์แอปหรือใช้ token ที่อาจถูกขโมย ผู้โจมตีเข้าข้อมูลได้โดยไม่ต้องใช้รหัสผ่านหรือ MFA",
