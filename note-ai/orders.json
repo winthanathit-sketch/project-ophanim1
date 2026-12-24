@@ -26,126 +26,126 @@
       "id": "claude-001",
       "by": "claude",
       "scenario": "brute-force",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Failed sign-ins as Linux sshd, Windows Security, VPN gateways, RDP gateways and web login pages record them. Cover account lockout wording. Harmless examples: one forgotten password, a service account with an expired password, a password reset."
     },
     {
       "id": "claude-002",
       "by": "claude",
       "scenario": "password-spray",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "One password tried against many accounts, as cloud identity products and domain controllers describe it. Harmless examples: many users mistyping after a forced password change."
     },
     {
       "id": "claude-003",
       "by": "claude",
       "scenario": "impossible-travel",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Sign-ins from places too far apart or never used before, as cloud identity products word risk events. Harmless examples: a company VPN exit, a user on approved travel."
     },
     {
       "id": "claude-004",
       "by": "claude",
       "scenario": "mfa-fatigue",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Repeated push prompts, denied prompts and a user reporting prompts they did not start. Harmless examples: a new phone being enrolled, one missed prompt."
     },
     {
       "id": "claude-005",
       "by": "claude",
       "scenario": "phishing",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Mail gateway and user-report wording: look-alike sender domains, fake login pages, malicious attachments and links in QR codes. Harmless examples: awareness training mails and newsletters."
     },
     {
       "id": "claude-006",
       "by": "claude",
       "scenario": "malware",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "How antivirus and EDR products name detections, including generic family prefixes, and suspicious process chains from Office programs. Harmless examples: signature updates, scheduled scans with nothing found."
     },
     {
       "id": "claude-007",
       "by": "claude",
       "scenario": "ransomware",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Early and late signs: many files renamed with a new extension, a note file dropped in every folder, encryption of a file share. Harmless examples: disk encryption being set up, backup software compressing files."
     },
     {
       "id": "claude-008",
       "by": "claude",
       "scenario": "web-exploit",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Web application firewall and web server wording for file inclusion, server-side request forgery, template injection and unsafe deserialisation. Describe the alert, not a working payload. Harmless examples: a scanner the team booked, an application error page."
     },
     {
       "id": "claude-009",
       "by": "claude",
       "scenario": "web-shell",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "A web server process starting a command line, and script files written into upload folders. Harmless examples: a normal site deployment and a CMS plug-in update."
     },
     {
       "id": "claude-010",
       "by": "claude",
       "scenario": "c2",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Regular outbound connections, newly registered domains, odd user agents and known remote-control tools, as firewalls, proxies and NDR products word them. Harmless examples: update checks, monitoring agents, telemetry."
     },
     {
       "id": "claude-011",
       "by": "claude",
       "scenario": "dns-tunnel",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Very long or random-looking names, many TXT queries and high query volume to one domain. Harmless examples: content delivery networks, mail authentication lookups."
     },
     {
       "id": "claude-012",
       "by": "claude",
       "scenario": "lateral-movement",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Remote service creation, remote WMI, WinRM and RDP between workstations, and pass-the-hash wording. Harmless examples: IT support tools and software deployment."
     },
     {
       "id": "claude-013",
       "by": "claude",
       "scenario": "exfiltration",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Large transfers to file-sharing sites, personal cloud storage, mail to private addresses and USB copies, as DLP and proxy products word them. Harmless examples: backups and approved file exchange with a partner."
     },
     {
       "id": "claude-014",
       "by": "claude",
       "scenario": "persistence",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "New services, scheduled tasks, run keys, cron jobs, SSH authorised keys and WMI subscriptions. Harmless examples: software installers and patch agents that create tasks."
     },
     {
       "id": "claude-015",
       "by": "claude",
       "scenario": "defense-disabled",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Security agents stopped, exclusions added, firewall turned off and cloud audit logging stopped. Harmless examples: an agent upgrade, a planned maintenance window."
     },
     {
       "id": "claude-016",
       "by": "claude",
       "scenario": "token-theft",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "OAuth consent to unknown apps, session cookie replay, new cloud access keys and secrets found in code, as cloud and identity products word them. Harmless examples: an approved app roll-out, routine key rotation."
     },
     {
       "id": "claude-017",
       "by": "claude",
       "scenario": "data-destruction",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Cloud storage, virtual machines, snapshots or databases deleted in bulk. Harmless examples: retention jobs and removal of a test environment."
     },
     {
       "id": "claude-018",
       "by": "claude",
       "scenario": "account-compromise",
-      "rounds": 2,
+      "rounds": 1,
       "teach": "Signs after an attacker is in: security details changed, new device joined, password reset by a stranger, mail read from a new place. Harmless examples: a user changing their own phone with a ticket."
     }
   ]
