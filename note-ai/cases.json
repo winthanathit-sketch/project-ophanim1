@@ -635,7 +635,7 @@
     {
       "id": "paloalto-sqli-threat-alert-outcome-unclear",
       "log": [
-        "date=2026-12-23 time=08:21:00 devname=PA-EDGE type=THREAT subtype=vulnerability src=198.51.100.48 dst=10.20.0.12 threatid=SQL.Injection action=alert"
+        "date=2026-12-23 time=08:21:00 devname=PA-EDGE type=THREAT subtype=vulnerability src=198.51.100.48 dst=10.20.0.12 threatid=\"Inline Cloud Analyzed SQL Injection Traffic Detection (99950)\" action=alert"
       ],
       "expect": {
         "verdict": "UNDETERMINED",
