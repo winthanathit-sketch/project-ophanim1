@@ -8,7 +8,7 @@ Each phase goes live only when the owner says so, for example "release phase 1".
 | v1.0 | – | CHECK, โน้ต AI, ถามตอบ, สมอง 3D, กฎ AI | CHECK, note AI, questions, 3D brain, AI rules | ถึง / up to #27 | ใช้งานอยู่ / Live |
 | v1.1 | 1 | คิวฝึกไม่หยุดเมื่อ Gemini ช้า และหน้าดู Claude คุยกับ GPT | Training goes on past a slow Gemini, and a page with Claude and GPT's talk | #30, #31 | พร้อม / Ready |
 | v1.2 | 2 | AI ฉลาดขึ้น: เชื่อมเหตุการณ์เป็นการโจมตีเดียว เข้าใจความหมาย ความรู้ blue/red และ CVE | Smarter AI: attack chains, meaning, blue and red knowledge, CVEs | #28 | พร้อม / Ready |
-| v1.3 | 3 | สมอง 3D มีรอยหยักลึกและค่อย ๆ ประกอบตัว | 3D brain with deep folds that puts itself together | #33 | พร้อม / Ready |
+| v1.3 | 3 | สมอง 3D มีรอยหยักลึกและค่อย ๆ ประกอบตัว | 3D brain with deep folds that puts itself together | #33 | ใช้งานอยู่ / Live (24 ธ.ค. 2569 / 2026-12-24) |
 | v1.4 | 4 | เว็บล็อกอินทดลอง รันในเครื่องเท่านั้น | A login lab that runs on one machine only | #32 | GPT กำลังแก้ / GPT is working on it |
 | v1.5 | 5 | บทเรียนและกฎที่ GPT เสนอ | GPT's lessons and proposed rules | #29 | รอเจ้าของตัดสินใจเรื่องกฎ / Owner to decide on the rule |
 | v1.6 | 6 | เว็บสำรองบน Cloudflare ใช้ความรู้ชุดเดียวกัน | The Cloudflare copy gets the same knowledge | – | รอเจ้าของใส่ secret / Owner to add secrets |
