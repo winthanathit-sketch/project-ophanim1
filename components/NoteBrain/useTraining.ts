@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, codeOf, errorText, type T } from "@/components/NoteWriter/shared";
 import { SCENARIOS, type Phrase, type TeamKnowledge } from "@/lib/note/engine";
-import { lessonsLeft, type Done } from "@/lib/note/orders";
+import { goesOn, lessonsLeft, nextSlow, type Done } from "@/lib/note/orders";
 
 /** A free key allows only a few requests a minute. */
 const GAP_MS = 7000;
@@ -67,12 +67,9 @@ export function useTraining({ t, onTeam, onLearning }: Options) {
       const control = new AbortController();
       stop.current = control;
       setRunning(true);
-      const total = { studied: 0, kept: 0, rejected: 0 };
-      let problem = "";
-      for (const [i, lesson] of lessons.entries()) {
-        if (i > 0) await wait(GAP_MS, control.signal);
-        if (control.signal.aborted) break;
-        setStatus(`${t("กำลังฝึกบทที่", "Training lesson")} ${i + 1}/${lessons.length}`);
+      const total = { studied: 0, kept: 0, rejected: 0, skipped: 0 };
+      /** The failure's code, or "" when the lesson went well. */
+      const study = async (lesson: LessonRequest): Promise<string> => {
         onLearning([lesson.scenario]);
         try {
           const body = lesson.order ? { order: lesson.order } : { scenario: lesson.scenario };
@@ -81,21 +78,32 @@ export function useTraining({ t, onTeam, onLearning }: Options) {
           total.kept += kept;
           total.rejected += rejected;
           setProgress(now);
+          return "";
         } catch (err) {
-          // One odd answer is skipped. Anything else would fail every time.
-          if (codeOf(err) === "bad_answer") continue;
-          problem = ` ${errorText(codeOf(err), t)}`;
-          break;
+          total.skipped++;
+          return codeOf(err);
         } finally {
           onLearning([]);
         }
+      };
+      let slow = 0;
+      let problem = "";
+      for (const [i, lesson] of lessons.entries()) {
+        if (i > 0) await wait(GAP_MS, control.signal);
+        if (control.signal.aborted) break;
+        setStatus(`${t("กำลังฝึกบทที่", "Training lesson")} ${i + 1}/${lessons.length}`);
+        const code = await study(lesson);
+        slow = nextSlow(code, slow);
+        if (goesOn(code, slow)) continue;
+        problem = ` ${errorText(code, t)}`;
+        break;
       }
       stop.current = null;
       setRunning(false);
       setStatus(
         t(
-          `ฝึกแล้ว ${total.studied} บท ผ่านการตรวจ ${total.kept} คำ ตัดทิ้ง ${total.rejected} คำ`,
-          `Finished ${total.studied} lessons. ${total.kept} phrases passed, ${total.rejected} thrown away.`,
+          `ฝึกแล้ว ${total.studied} บท ผ่านการตรวจ ${total.kept} คำ ตัดทิ้ง ${total.rejected} คำ ไม่สำเร็จ ${total.skipped} บท`,
+          `Finished ${total.studied} lessons. ${total.kept} phrases passed, ${total.rejected} thrown away, ${total.skipped} lessons did not finish.`,
         ) + problem,
       );
     },

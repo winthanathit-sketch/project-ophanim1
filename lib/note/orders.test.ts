@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import blind from "@/note-ai/blind.json";
-import { lessonsLeft, orderById, ORDERS, type Order } from "./orders";
+import { goesOn, lessonsLeft, nextSlow, orderById, ORDERS, type Order } from "./orders";
 import { scenarioById, trainingPrompt } from "./trainer";
 
 it("holds only orders that can run and are safe to publish", () => {
@@ -31,4 +31,21 @@ it("puts the order in Gemini's instructions", () => {
   const scenario = scenarioById(order.scenario)!;
   expect(trainingPrompt(scenario, [], order)).toContain(order.teach);
   expect(trainingPrompt(scenario, [])).not.toContain("This lesson");
+});
+
+/** How many lessons a queue tries when they end with these codes. */
+function tried(codes: string[]): number {
+  let slow = 0;
+  for (const [i, code] of codes.entries()) {
+    slow = nextSlow(code, slow);
+    if (!goesOn(code, slow)) return i + 1;
+  }
+  return codes.length;
+}
+
+it("goes on past a slow lesson, but not past three in a row or a real problem", () => {
+  expect(tried(["timeout", "", "failed", "unreachable", "", "timeout", ""])).toBe(7);
+  expect(tried(["", "timeout", "bad_answer", "timeout", "timeout", ""])).toBe(5);
+  expect(tried(["bad_answer", "bad_answer", "bad_answer", "bad_answer"])).toBe(4);
+  for (const code of ["bad_key", "no_key", "rate_limited", "too_long"]) expect(tried([code, ""]), code).toBe(1);
 });
