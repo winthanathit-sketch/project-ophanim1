@@ -88,12 +88,12 @@ export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean
   const seen = results.slice(0, done);
   const score = scoreOf(seen);
   const current = playing ? results[done] : null;
-  let statusText = t("เขียว = จับได้ แดง = มองไม่เห็น น้ำเงิน = ข้อสอบลับยังไม่มีเรื่องนี้ จุดใหญ่ = ฝึกมามาก เส้นวิ่งเฉพาะตอนเรียนรู้จริง ลากเพื่อหมุน", "Green = caught. Red = missed. Dark blue = not in the blind exam yet. Bigger dot = more practice. Lines run only while it is really learning. Drag to turn.");
+  let statusText = t("เขียว = จับได้ แดง = มองไม่เห็น น้ำเงิน = ข้อสอบลับยังไม่มีเรื่องนี้ จุดใหญ่ = ฝึกมามาก เส้นเข้าออกวิ่งตอนเรียนรู้หรือทำข้อสอบ ลากเพื่อหมุน", "Green = caught. Red = missed. Dark blue = not in the blind exam yet. Bigger dot = more practice. Lines run in and out while it learns or sits the exam. Drag to turn.");
   if (learning.length > 0) {
     const names = groups.flatMap((g) => g.scenarios).filter((x) => learning.includes(x.id)).map((x) => x.name[lang]);
     statusText = `${t("กำลังเรียนรู้", "Learning")}: ${names.join(", ")} · ${t("ฟ้า = ความรู้เข้า ทอง = คำถามออก", "Blue = knowledge in. Gold = questions out.")}`;
   } else if (current) {
-    statusText = `${t("ข้อ", "Question")} ${done + 1}/${results.length}: ${current.name[lang]}`;
+    statusText = `${t("ข้อ", "Question")} ${done + 1}/${results.length}: ${current.name[lang]} · ${t("ฟ้า = log เข้า ทอง = คำตอบออก", "Blue = log in. Gold = answer out.")}`;
   }
   const known = groups.reduce((n, g) => n + g.scenarios.length, 0);
 
