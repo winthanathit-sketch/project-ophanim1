@@ -27,12 +27,12 @@ export interface Area {
 }
 
 const AREAS: { id: string; name: Bilingual; members: string[] }[] = [
-  { id: "before", name: { th: "สำรวจและหลอกล่อ", en: "Scouting and lures" }, members: ["port-scan", "phishing"] },
-  { id: "identity", name: { th: "บัญชีและรหัสผ่าน", en: "Accounts and passwords" }, members: ["brute-force", "password-spray", "account-compromise", "impossible-travel", "mfa-fatigue", "credential-dump"] },
+  { id: "before", name: { th: "สำรวจและหลอกล่อ", en: "Scouting and lures" }, members: ["port-scan", "phishing", "payment-fraud"] },
+  { id: "identity", name: { th: "บัญชีและรหัสผ่าน", en: "Accounts and passwords" }, members: ["brute-force", "password-spray", "account-compromise", "impossible-travel", "mfa-fatigue", "credential-dump", "kerberoasting", "dcsync", "token-theft"] },
   { id: "web", name: { th: "เว็บและแอป", en: "Web and apps" }, members: ["sql-injection", "web-exploit", "web-shell"] },
-  { id: "malware", name: { th: "มัลแวร์และการควบคุม", en: "Malware and control" }, members: ["malware", "powershell", "c2", "dns-tunnel"] },
-  { id: "hiding", name: { th: "ฝังตัวและซ่อนตัว", en: "Staying and hiding" }, members: ["persistence", "new-admin", "defense-disabled", "log-cleared", "lateral-movement"] },
-  { id: "impact", name: { th: "ความเสียหาย", en: "Damage" }, members: ["ransomware", "inhibit-recovery", "exfiltration", "ddos"] },
+  { id: "malware", name: { th: "มัลแวร์และการควบคุม", en: "Malware and control" }, members: ["malware", "powershell", "lolbin", "c2", "dns-tunnel", "cryptomining"] },
+  { id: "hiding", name: { th: "ฝังตัวและซ่อนตัว", en: "Staying and hiding" }, members: ["persistence", "new-admin", "defense-disabled", "log-cleared", "lateral-movement", "mail-forwarding"] },
+  { id: "impact", name: { th: "ความเสียหาย", en: "Damage" }, members: ["ransomware", "inhibit-recovery", "exfiltration", "data-destruction", "ddos"] },
 ];
 
 /** Every scenario by area. One that training adds lands in "other". */

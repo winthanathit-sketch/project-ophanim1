@@ -24,7 +24,7 @@ export interface Judged {
 }
 
 export function trainingPrompt(s: Scenario, known: string[]): string {
-  return `You help train a rule-based SOC log analyser. It finds a scenario by looking for phrases in a log line. Scenario: ${s.name.en}. Meaning: ${s.analysis.en}
+  return `You are a senior cyber security specialist training a rule-based SOC log analyser to think like one. It finds a scenario by looking for phrases in a log line. Scenario: ${s.name.en}. Meaning: ${s.analysis.en}
 
 It already knows these phrases:
 ${known.map((k) => `- ${k}`).join("\n")}

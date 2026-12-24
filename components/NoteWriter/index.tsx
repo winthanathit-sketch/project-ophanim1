@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { proposeWording, writeNote, type TeamKnowledge } from "@/lib/note/engine";
@@ -11,6 +10,7 @@ import { addReputation, lookupable, lookUp, LOOKUP_LIMIT } from "@/lib/note/repu
 import type { SavedNote } from "@/lib/note/store";
 import { Saved } from "./Saved";
 import { Gemini } from "./Gemini";
+import { Nav } from "./Nav";
 import { Team } from "./Team";
 import { api, codeOf, errorText, FIELD, type Lang, type T } from "./shared";
 
@@ -183,7 +183,7 @@ export function NoteWriter({ lang, admin }: Readonly<{ lang: Lang; admin: boolea
     <main data-no-translate className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">Analyst note</h1>
-        <Link href="/note/brain" className="text-sm text-brand hover:underline">{t("ดูสมอง AI", "See the AI's brain")}</Link>
+        <Nav t={t} here="note" />
       </div>
       {admin && <Team t={t} team={team} onTeam={setTeam} />}
       {admin && <Gemini t={t} model={gemini.model} paid={gemini.paid} onChange={setGemini} />}

@@ -6,6 +6,7 @@ You are improving a rule-based analyst: it reads a security log and writes a not
 
 - `note-ai/knowledge.json`: what it knows. One entry per attack scenario.
 - `note-ai/cases.json`: the exam. A made-up log and the correct answer.
+- `note-ai/topics.json`: answers for the question page. `ask` holds phrases a person would type. Keep answers defensive, in both languages, and leave out laws, figures or versions you have not checked.
 
 `note-ai/blind.json` is the blind exam. Do not edit it, copy its logs or tune phrases to it: it shows how the AI does on things it was not taught. Its score is on the page `/note/brain`.
 

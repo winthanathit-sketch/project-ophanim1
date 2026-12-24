@@ -47,6 +47,132 @@
       }
     },
     {
+      "id": "supplier-visit-normal",
+      "log": [
+        "The supplier visit moved to Friday, please update the calendar"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "certutil-normal",
+      "log": [
+        "2026-12-23 07:08:00 WKS-07 cmd=\"certutil -viewstore My\""
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "oauth-consent",
+      "log": [
+        "2026-12-23 07:07:00 IDP risky OAuth app granted mail access user=user64"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "token-theft"
+        ]
+      }
+    },
+    {
+      "id": "mass-delete",
+      "log": [
+        "2026-12-23 07:06:00 FILE05 mass file deletion by user=user63"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "data-destruction"
+        ]
+      }
+    },
+    {
+      "id": "invoice-fraud",
+      "log": [
+        "Accounts team reports an invoice fraud attempt"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "payment-fraud"
+        ]
+      }
+    },
+    {
+      "id": "bits-download",
+      "log": [
+        "2026-12-23 07:05:00 WKS-06 cmd=\"bitsadmin /transfer job1\""
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "lolbin"
+        ]
+      }
+    },
+    {
+      "id": "mail-rule",
+      "log": [
+        "2026-12-23 07:04:00 mailbox audit: forwarding rule created by user=user62"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "mail-forwarding"
+        ]
+      }
+    },
+    {
+      "id": "miner-running",
+      "log": [
+        "2026-12-23 07:03:00 APP04 coinminer running process=kworkerds"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Medium",
+        "scenarios": [
+          "cryptomining"
+        ]
+      }
+    },
+    {
+      "id": "dcsync-alert",
+      "log": [
+        "2026-12-23 07:02:00 DC02 DCSync detected from host=WKS-05 user=user61"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "dcsync"
+        ]
+      }
+    },
+    {
+      "id": "kerberoast-alert",
+      "log": [
+        "2026-12-23 07:01:00 DC02 alert: possible Kerberoasting by user=user60"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "kerberoasting"
+        ]
+      }
+    },
+    {
       "id": "ignored-words-cannot-hide-malware",
       "log": [
         "2026-12-23 01:55:00 PC-14 EDR malware detected file=\"no malware.exe\" action=allowed"

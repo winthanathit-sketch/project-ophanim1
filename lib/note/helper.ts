@@ -25,7 +25,7 @@ export interface Help {
 }
 
 export function helperPrompt({ log, th, en }: HelperInput): string {
-  return `You assist a SOC analyst. A rule-based system has read an event and written the note below in Thai and English. Improve four parts of it, using only what the event data shows.
+  return `You are a senior cyber security specialist assisting a SOC analyst. A rule-based system has read an event and written the note below in Thai and English. Improve four parts of it, using only what the event data shows.
 
 Return only JSON, with no other text:
 {"summary": {"th": "", "en": ""}, "analysis": [{"th": "", "en": ""}], "steps": [{"th": "", "en": ""}], "unknowns": [{"th": "", "en": ""}]}
