@@ -39,10 +39,11 @@ export async function POST(request: NextRequest): Promise<Response> {
   const { limited } = await overLimit(store, `train:${caller.email}`, PER_MINUTE);
   if (limited) return refuse("rate_limited", 429);
 
+  // Used only to check the answer here. Gemini is told what git already says and
+  // nothing from the site, since older team phrases may have been typed by hand.
   const learned = [...((await readTeam(store)).phrases ?? []), ...(await readWaiting(store))];
-  const known = [...scenario.find, ...learned.filter((p) => p.scenario === scenario.id).map((p) => p.find)];
   try {
-    const lesson = readLesson(await askGemini(key, config.model, trainingPrompt(scenario, known, order)));
+    const lesson = readLesson(await askGemini(key, config.model, trainingPrompt(scenario, scenario.find, order)));
     if (!lesson) return refuse("bad_answer", 502);
     const result = judge(scenario.id, lesson, learned);
     await addWaiting(store, scenario.id, result.learned);
