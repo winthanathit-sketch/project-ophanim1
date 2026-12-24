@@ -6,8 +6,10 @@ const state = vi.hoisted(() => ({
   data: new Map<string, unknown>(),
   session: null as { user: { email?: string } } | null,
   redis: true,
+  site: "",
 }));
 vi.mock("@/auth", () => ({ auth: async () => state.session }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(state.site ? { "sec-fetch-site": state.site } : {}) }));
 vi.mock("@/lib/ti/cache", () => {
   const hash = (k: string) => (state.data.get(k) ?? {}) as Record<string, unknown>;
   const redis = {
@@ -42,6 +44,7 @@ const as = (email?: string) => {
 beforeEach(() => {
   state.data.clear();
   state.redis = true;
+  state.site = "";
   vi.stubEnv("ADMIN_EMAIL", "boss@gmail.com");
   as("boss@gmail.com");
 });
@@ -73,6 +76,8 @@ it("learns clean phrases once, for known scenarios only", async () => {
     { scenario: "nope", find: "something" },
     { scenario: "ransomware", find: "from 198.51.100.4" },
   ];
+  expect(await (await teach(req({ kind: "phrases", phrases }))).json()).toEqual({ error: "not_from_training" });
+  state.data.set("note:offered:ransomware", ["renamed to + .locked"]);
   const send = async () => (await (await teach(req({ kind: "phrases", phrases }))).json()) as TeamKnowledge;
   await send();
   const { phrases: kept } = await send();
@@ -97,6 +102,12 @@ it("keeps saved notes to their owner", async () => {
   await remove(req({ id: first.id }));
   for (let i = 1; i < SAVED_LIMIT; i++) await save(req(note));
   expect((await save(req(note))).status).toBe(409);
+});
+
+it("refuses a request sent by another site", async () => {
+  state.site = "cross-site";
+  for (const call of [teach, forget, save, remove]) expect((await call(req({}))).status).toBe(403);
+  for (const call of [team, list]) expect((await call()).status).toBe(403);
 });
 
 it("refuses strangers, and says when storage is missing", async () => {

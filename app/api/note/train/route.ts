@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { openNote, readBody, refuse } from "@/lib/note/access";
 import { askGemini, geminiFailure, readGemini, unseal } from "@/lib/note/gemini";
-import { readTeam } from "@/lib/note/store";
+import { keepOffered, readTeam } from "@/lib/note/store";
 import { readLesson, scenarioById, trainingPrompt } from "@/lib/note/trainer";
 import { overLimit } from "@/lib/rate-limit";
 
@@ -31,7 +31,9 @@ export async function POST(request: NextRequest): Promise<Response> {
   try {
     const answer = await askGemini(key, config.model, trainingPrompt(scenario, [...scenario.find, ...taught.map((p) => p.find)]));
     const lesson = readLesson(answer);
-    return lesson ? Response.json(lesson) : refuse("bad_answer", 502);
+    if (!lesson) return refuse("bad_answer", 502);
+    await keepOffered(store, scenario.id, lesson.phrases);
+    return Response.json(lesson);
   } catch (err) {
     return geminiFailure(err);
   }

@@ -8,6 +8,7 @@ import type { TeamKnowledge } from "@/lib/note/engine";
 import {
   areas, practice, scoreOf, sitBlindExam, sitTrainingExam, type BlindResult, type Mark,
 } from "@/lib/note/brain";
+import rules from "@/note-ai/rules.json";
 import { Specialist3D } from "./Specialist3D";
 import { Network } from "./Network";
 import { Trainer } from "./Trainer";
@@ -127,6 +128,18 @@ export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean
       <section className="space-y-2">
         <h2 className="font-semibold">{t("ข้อสอบลับทีละข้อ", "The blind exam, question by question")}</h2>
         <Answers results={results} t={t} lang={lang} />
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="font-semibold">{t("กฎของ AI", "The AI's rules")}</h2>
+        <ol className="grid gap-x-8 md:grid-cols-2">
+          {rules.rules.map((r, i) => (
+            <li key={r.id} className="space-y-1 border-t border-border py-3 text-sm">
+              <p className="font-medium">{i + 1}. {r.rule[lang]}</p>
+              <p className="text-muted-foreground">{r.how[lang]}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <p className="max-w-prose text-sm text-muted-foreground">

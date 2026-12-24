@@ -6,8 +6,10 @@ const state = vi.hoisted(() => ({
   data: new Map<string, unknown>(),
   email: "boss@gmail.com",
   redis: true,
+  site: "",
 }));
 vi.mock("@/auth", () => ({ auth: async () => ({ user: { email: state.email } }) }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers(state.site ? { "sec-fetch-site": state.site } : {}) }));
 vi.mock("@/lib/ti/cache", () => ({
   getRedis: () =>
     state.redis
@@ -48,6 +50,7 @@ beforeEach(() => {
   state.data.clear();
   state.email = "boss@gmail.com";
   state.redis = true;
+  state.site = "";
   sent.length = 0;
   reply = () => say(GOOD);
   vi.stubEnv("ADMIN_EMAIL", "boss@gmail.com");
@@ -123,12 +126,13 @@ it("never sends a note with a free key, but lets it train", async () => {
   expect((await train(req({ scenario: "ransomware" }))).status).toBe(403);
 });
 
-it("answers security questions, keeping private ones from a free key", async () => {
+it("answers security questions, but never with a free key", async () => {
   expect((await ask(req({ question: "What is SIEM" }))).status).toBe(409);
   await PUT(req({ key: "k" }));
   expect((await ask(req({}))).status).toBe(400);
-  expect(await (await ask(req({ question: "is 10.1.2.3 safe" }))).json()).toEqual({ error: "general_only" });
+  expect(await (await ask(req({ question: "What is SIEM" }))).json()).toEqual({ error: "gemini_unpaid" });
   expect(sent).toEqual([]);
+  await PUT(req({ paid: true }));
   reply = () => say('{"onTopic":true,"th":"ก","en":"a"}');
   expect(await (await ask(req({ question: "What is SIEM" }))).json()).toEqual({ th: "ก", en: "a" });
   reply = () => say('{"onTopic":false}');
@@ -137,9 +141,8 @@ it("answers security questions, keeping private ones from a free key", async () 
   expect((await ask(req({ question: "What is SIEM" }))).status).toBe(502);
   reply = () => new Response("", { status: 500 });
   expect((await ask(req({ question: "What is SIEM" }))).status).toBe(502);
-  await PUT(req({ paid: true }));
   reply = () => say('{"onTopic":true,"th":"ก","en":"a"}');
-  expect((await ask(req({ question: "is 10.1.2.3 safe" }))).status).toBe(200);
+  expect((await ask(req({ question: "is MASKED_INTERNAL_IP_1 safe" }))).status).toBe(200);
   await ask(req({ question: "What is SIEM" }));
   expect((await ask(req({ question: "What is SIEM" }))).status).toBe(429);
 });

@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { noteCaller, readBody, refuse, textField } from "@/lib/note/access";
 import { SCENARIOS, SEVERITIES, type Severity } from "@/lib/note/engine";
 import { cleanPhrase } from "@/lib/note/trainer";
-import { addPhrases, addRule, addWording, forget, readTeam, type NoteStore } from "@/lib/note/store";
+import { addPhrases, addRule, addWording, forget, readTeam, wasOffered, type NoteStore } from "@/lib/note/store";
 import { getRedis } from "@/lib/ti/cache";
 
 export const runtime = "nodejs";
@@ -43,7 +43,11 @@ async function teachPhrases(store: NoteStore, body: Body): Promise<Response> {
     const known = SCENARIOS.some((s) => s.id === p?.scenario);
     return find && known ? [{ scenario: p.scenario as string, find }] : [];
   });
-  return phrases.length ? Response.json(await addPhrases(store, phrases)) : refuse("bad_input", 400);
+  if (phrases.length === 0) return refuse("bad_input", 400);
+  const offered = await Promise.all(phrases.map((p) => wasOffered(store, p.scenario, p.find)));
+  return offered.every(Boolean)
+    ? Response.json(await addPhrases(store, phrases))
+    : refuse("not_from_training", 409);
 }
 
 /** Teach a rule or a wording. Admin only, since it changes everyone's notes. */

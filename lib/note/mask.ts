@@ -6,9 +6,12 @@
  * Only the listed shapes are found, so the page also takes a list of words
  * (company and server names) to hide.
  */
+// Every repeat below has a limit. Without one, a long run of ordinary
+// characters is rescanned from each position, and a pasted text could tie up
+// the server.
 const SECRET_RE =
-  /\b((?:[\w-]*(?:password|passwd|secret|token|api[_-]?key))|pwd|authorization)(["']?\s*[=:]\s*)("[^"\n]*"|'[^'\n]*'|(?:Bearer |Basic )?[^\s,;&]+)/gi;
-const EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+  /\b((?:[\w-]{0,40}?(?:password|passwd|secret|token|api[_-]?key))|pwd|authorization)(["']?\s*[=:]\s*)("[^"\n]*"|'[^'\n]*'|(?:Bearer |Basic )?[^\s,;&]+)/gi;
+const EMAIL_RE = /(?<![\w.+-])[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,8}/g;
 const PRIVATE_IP_RE =
   /(?<![\d.])(?:10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2})(?!\d|\.\d)/g;
 const USER_RE =

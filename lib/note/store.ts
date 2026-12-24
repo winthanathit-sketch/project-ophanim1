@@ -55,6 +55,19 @@ export async function addWording(store: NoteStore, wording: Omit<Wording, "id">)
   return writeTeam(store, { ...team, wording: [{ ...wording, id: randomUUID() }, ...others].slice(0, TEAM_LIMIT) });
 }
 
+const offeredKey = (scenario: string) => `note:offered:${scenario}`;
+
+/** Remember what training suggested for a scenario. Only that can be taught, so
+ *  text typed on the site can never become part of what the AI knows. */
+export async function keepOffered(store: NoteStore, scenario: string, phrases: string[]): Promise<void> {
+  await store.set(offeredKey(scenario), phrases);
+}
+
+export async function wasOffered(store: NoteStore, scenario: string, find: string): Promise<boolean> {
+  const offered = await store.get(offeredKey(scenario));
+  return Array.isArray(offered) && offered.includes(find);
+}
+
 /** Add phrases learned in training, leaving out any already known. */
 export async function addPhrases(store: NoteStore, phrases: Omit<Phrase, "id">[]): Promise<TeamKnowledge> {
   const team = await readTeam(store);

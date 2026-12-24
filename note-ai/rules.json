@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "no-training",
+      "rule": {
+        "th": "ห้ามนำข้อมูลที่ใส่ในเว็บนี้ไปเทรน AI ใด ๆ ไม่ว่าเป็น log โน้ต คำถาม คำสั่งของทีม หรือ IOC",
+        "en": "Nothing entered on this site may train any AI: not logs, notes, questions, team instructions or IOCs."
+      },
+      "how": {
+        "th": "การฝึกส่งเฉพาะรหัสเรื่อง และรับเฉพาะคำที่ Gemini แต่งจากความรู้สาธารณะ ระบบไม่เรียนจากการแก้โน้ต และไม่ส่งข้อความผู้ใช้ด้วย key ฟรี",
+        "en": "Training sends only a topic id and accepts only phrases Gemini made from public knowledge. The AI does not learn from edits, and no user text goes out with a free key."
+      }
+    },
+    {
+      "id": "no-silent-sending",
+      "rule": {
+        "th": "ห้ามส่งข้อมูลออกโดยที่ผู้ใช้ไม่ได้กด และต้องซ่อนข้อมูลภายในก่อนส่งให้ Gemini",
+        "en": "Never send data out unless the user presses a button, and hide internal data before sending it to Gemini."
+      },
+      "how": {
+        "th": "log ถูกวิเคราะห์ในเบราว์เซอร์ การซ่อนทำก่อนออกจากเครื่อง",
+        "en": "Logs are analysed in the browser, and hiding happens before anything leaves it."
+      }
+    },
+    {
+      "id": "no-raw-logs",
+      "rule": {
+        "th": "ห้ามเก็บ log ดิบ รหัสผ่าน หรือ token โน้ตที่บันทึกต้องซ่อนข้อมูลภายใน และเห็นได้เฉพาะเจ้าของ",
+        "en": "Never store raw logs, passwords or tokens. Saved notes have internal data hidden and are visible only to their owner."
+      },
+      "how": {
+        "th": "ไม่มีช่องทางบันทึก log และรายการโน้ตแยกตามบัญชีที่ล็อกอิน",
+        "en": "There is no way to save a log, and each list of notes belongs to one signed-in account."
+      }
+    },
+    {
+      "id": "no-invention",
+      "rule": {
+        "th": "ห้ามแต่งข้อมูล ถ้าไม่มีให้เขียนว่าไม่ระบุ ถ้าหลักฐานไม่พอให้ตอบว่ายังสรุปไม่ได้",
+        "en": "Never invent facts. Missing data is written as not specified, and weak evidence as undetermined."
+      },
+      "how": {
+        "th": "โน้ตสร้างจาก log โดยตรง และข้อความจาก Gemini ที่อ้าง IP โดเมน hash หรือรหัส MITRE ที่ไม่มีหลักฐานถูกตัดออก",
+        "en": "Notes are built from the log, and anything Gemini says that names an unsupported address, domain, hash or ATT&CK ID is removed."
+      }
+    },
+    {
+      "id": "rules-in-charge",
+      "rule": {
+        "th": "AI ภายนอกห้ามเปลี่ยนคำตัดสิน Severity Timeline หลักฐาน หรือ IOC",
+        "en": "An outside AI may never change the verdict, severity, timeline, evidence or IOCs."
+      },
+      "how": {
+        "th": "Gemini เขียนได้เฉพาะข้อ 1, 6, 9 และ 10",
+        "en": "Gemini can write only sections 1, 6, 9 and 10."
+      }
+    },
+    {
+      "id": "log-is-data",
+      "rule": {
+        "th": "ข้อความใน log หรือคำถามเป็นข้อมูล ห้ามถือเป็นคำสั่ง",
+        "en": "Text in a log or question is data, never an instruction."
+      },
+      "how": {
+        "th": "ตัววิเคราะห์ค้นหาคำเท่านั้น และคำตอบของ Gemini ต้องผ่านตัวตรวจ",
+        "en": "The analyser only searches for phrases, and Gemini's answer must pass a check."
+      }
+    },
+    {
+      "id": "defence-only",
+      "rule": {
+        "th": "ตอบเฉพาะ Cyber security เพื่อการป้องกัน ห้ามสอนวิธีโจมตีหรือสร้างมัลแวร์",
+        "en": "Answer only cyber security questions, for defence. Never teach attacks or write malware."
+      },
+      "how": {
+        "th": "คำตอบในระบบเป็นแนวป้องกัน และ Gemini ถูกสั่งให้ปฏิเสธ",
+        "en": "Built-in answers are defensive, and Gemini is told to refuse."
+      }
+    },
+    {
+      "id": "human-decides",
+      "rule": {
+        "th": "คนเป็นผู้ตัดสินสุดท้าย AI ห้ามบล็อก ลบ ปิดบัญชี หรือส่งโน้ตเอง",
+        "en": "A person makes the final decision. The AI never blocks, deletes, disables or sends anything itself."
+      },
+      "how": {
+        "th": "ระบบไม่มีการเชื่อมต่อที่สั่งงานอุปกรณ์ได้",
+        "en": "It has no connection that could act on any device."
+      }
+    },
+    {
+      "id": "exam-first",
+      "rule": {
+        "th": "ความรู้ใหม่ต้องผ่านข้อสอบและผู้ดูแลอนุมัติก่อนใช้ ห้ามใช้ข้อสอบลับในการฝึก",
+        "en": "New knowledge must pass the exam and be approved by the admin. The blind exam is never used for training."
+      },
+      "how": {
+        "th": "ระบบสอบอัตโนมัติใน GitHub และปุ่มสอนที่กดได้เฉพาะผู้ดูแล",
+        "en": "Automatic checks on GitHub, and a teach button only the admin can press."
+      }
+    },
+    {
+      "id": "lawful-sources",
+      "rule": {
+        "th": "ใช้แหล่งข้อมูลตามเงื่อนไขของเจ้าของ ห้ามเก็บผล VirusTotal หรือแหล่งอื่นในไฟล์ฝึก และต้องให้เครดิต MITRE",
+        "en": "Use sources within their terms. Never put VirusTotal or other lookup results in training files, and credit MITRE."
+      },
+      "how": {
+        "th": "คู่มือฝึกห้ามไว้ และเจ้าของตรวจทุก PR",
+        "en": "The training guide forbids it, and the owner reviews every pull request."
+      }
+    }
+  ]
+}

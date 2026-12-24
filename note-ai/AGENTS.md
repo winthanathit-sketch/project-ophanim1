@@ -2,6 +2,10 @@
 
 You are improving a rule-based analyst: it reads a security log and writes a note. You train it by editing two data files. You do not need any API key.
 
+## The AI's rules come first
+
+Read `note-ai/rules.json`. Rule 1: nothing entered on the site may train any AI. Do not weaken or remove a rule. Only the owner may change them.
+
 ## Edit only these files
 
 - `note-ai/knowledge.json`: what it knows. One entry per attack scenario.

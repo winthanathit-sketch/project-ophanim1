@@ -50,7 +50,7 @@ export interface TeamRule {
   th: string;
   en: string;
 }
-/** Wording the team prefers, learned from an edit. */
+/** Wording the admin asks for. It changes how notes read, not what is known. */
 export interface Wording {
   id: string;
   from: string;
@@ -237,41 +237,3 @@ export function writeNote(log: string, meta: NoteMeta, team: TeamKnowledge): Bil
     en: reword(renderNote(assessment, meta, "en")),
   };
 }
-
-/** Every sentence the knowledge can put in a note. Only these can be reworded
- *  by learning, which keeps case data out of what is learned. */
-export function knownSentences(): Set<string> {
-  const all = new Set<string>();
-  for (const s of SCENARIOS) {
-    for (const text of [s.analysis, ...s.steps, ...s.unknowns]) {
-      all.add(text.th);
-      all.add(text.en);
-    }
-  }
-  return all;
-}
-
-const bare = (line: string) => line.replace(/^\s*-\s*/, "").trim();
-
-/**
- * Wording changes in an edited note: a known sentence that disappeared, and the
- * new line in the same place.
- */
-export function proposeWording(before: string, after: string): { from: string; to: string }[] {
-  const known = [...knownSentences()];
-  const old = before.split("\n");
-  const now = after.split("\n");
-  const kept = new Set(old);
-  const added = now.map((line, i) => ({ line, i })).filter(({ line }) => bare(line) && !kept.has(line));
-  const gone = old.filter((line) => bare(line) && !now.includes(line));
-  return gone.slice(0, added.length).flatMap((line, i) => {
-    const from = known.find((k) => line.includes(k));
-    if (!from) return [];
-    const [head, tail] = line.split(from);
-    const text = added[i].line;
-    const framed = text.startsWith(head) && text.endsWith(tail);
-    const to = framed ? text.slice(head.length, text.length - tail.length).trim() : bare(text);
-    return to && to !== from ? [{ from, to }] : [];
-  });
-}
-

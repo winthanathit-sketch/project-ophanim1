@@ -5,6 +5,7 @@ AI แบบกฎความรู้ (expert system) อ่าน alert ห�
 - `knowledge.json` ความรู้ (ฐานข้อมูลของ AI)
 - `cases.json` ข้อสอบฝึก ต้องผ่านครบก่อนขึ้นเว็บ
 - `blind.json` ข้อสอบลับ ห้ามใช้ฝึก ใช้วัดความเก่งจริงที่หน้า `/note/brain`
+- `rules.json` กฎของ AI เจ้าของเท่านั้นที่แก้ได้
 - `topics.json` คำตอบของหน้าถามตอบ `/note/ask`
 - [`AGENTS.md`](AGENTS.md) คู่มือให้ GPT หรือ Claude เข้ามาเทรน
 - [`NOTICE.md`](NOTICE.md) สิทธิ์การใช้ MITRE ATT&CK
@@ -29,7 +30,6 @@ flowchart TD
   C2 --> G
   G --> H[ซ่อน IP ภายใน อีเมล ชื่อผู้ใช้]
   H --> I[(Redis: โน้ตของแต่ละคน)]
-  G -->|ผู้ดูแลเลือกสำนวนที่จะสอน| T
 ```
 
 ## การเทรนใน git
