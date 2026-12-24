@@ -26,27 +26,39 @@
         "เดารหัส"
       ],
       "analysis": {
-        "th": "มีการลองรหัสผ่านซ้ำกับบัญชีเดิมในรูปแบบที่ตรงกับการเดารหัสผ่าน",
-        "en": "Repeated password attempts against the same account match password guessing"
+        "th": "การลองเข้าสู่บัญชีเดิมซ้ำอาจสอดคล้องกับการเดารหัสผ่าน ต้องพิจารณาความถี่และผลยืนยันตัวตน การลืมรหัสหรือบริการใช้รหัสเก่าก็ทำให้ล้มเหลวซ้ำได้ การจำกัดความถี่เพียงอย่างเดียวไม่พิสูจน์ว่ามีการเจาะสำเร็จ",
+        "en": "Repeated sign-in attempts against one account can be consistent with password guessing. Check frequency and authentication outcomes. Forgotten passwords and services using old credentials can also cause failures. A rate limit alone does not prove compromise."
       },
       "steps": [
         {
-          "th": "บล็อก IP ต้นทางที่ไฟร์วอลล์หรือ VPN gateway",
-          "en": "Block the source IP at the firewall or VPN gateway"
+          "th": "ตรวจเวลา จำนวนครั้ง ผลล็อกอิน และ session ที่สำเร็จหลังเหตุการณ์",
+          "en": "Review timing, counts, sign-in outcomes and any later successful sessions."
         },
         {
-          "th": "เปิด MFA และตั้งการล็อกบัญชีเมื่อใส่รหัสผิดซ้ำ",
-          "en": "Enforce MFA and lock accounts after repeated failures"
+          "th": "ตรวจงานบริการ การรีเซ็ตรหัส และขอบเขตทดสอบที่ได้รับอนุมัติ",
+          "en": "Check service retries, password resets and approved test scope."
         },
         {
-          "th": "ค้น IP ต้นทางเดียวกันกับบัญชีและระบบอื่น",
-          "en": "Search for the same source IP against other accounts and systems"
+          "th": "หากยืนยันกิจกรรมที่ไม่ได้รับอนุญาต ให้จำกัดคำขอหรือบล็อกต้นทางเมื่อเหมาะสมตามแผนองค์กร พร้อมเก็บหลักฐาน",
+          "en": "If unauthorized activity is confirmed, throttle or block the source when appropriate under the response plan and preserve evidence concurrently."
+        },
+        {
+          "th": "พิจารณา MFA และการจำกัดความถี่โดยคำนึงถึงผลกระทบการล็อกบัญชี",
+          "en": "Consider MFA and throttling while accounting for the impact of account lockout."
         }
       ],
       "unknowns": [
         {
-          "th": "บัญชีอื่นถูกลองจากต้นทางเดียวกันหรือไม่",
-          "en": "Whether other accounts were tried from the same source"
+          "th": "มีการล็อกอินสำเร็จหรือ session ใหม่หลังความล้มเหลวหรือไม่",
+          "en": "Whether a successful sign-in or new session followed the failures."
+        },
+        {
+          "th": "เป็นบริการลองใหม่ ผู้ใช้ลืมรหัส หรือการทดสอบที่อนุมัติหรือไม่",
+          "en": "Whether this was a service retry, forgotten password or approved test."
+        },
+        {
+          "th": "มีบัญชีอื่นถูกลองจากต้นทางเดียวกันหรือไม่",
+          "en": "Whether other accounts were tried from the same source."
         }
       ]
     },
