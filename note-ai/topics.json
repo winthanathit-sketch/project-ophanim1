@@ -274,6 +274,23 @@
         "th": "ให้สิทธิ์เท่าที่งานต้องใช้เท่านั้น เช่น แยกบัญชีผู้ดูแลออกจากบัญชีใช้งานประจำ และทบทวนสิทธิ์เป็นระยะ ถ้าบัญชีถูกยึด ความเสียหายจะจำกัด",
         "en": "Give only the access a job needs. Keep admin accounts apart from daily ones, and review access regularly. If an account is taken over, the damage stays small."
       }
+    },
+    {
+      "id": "login-throttling",
+      "ask": [
+        "login rate limit",
+        "จำกัดความถี่ล็อกอิน",
+        "rate limit การเข้าสู่ระบบ",
+        "login throttling"
+      ],
+      "title": {
+        "th": "จำกัดความถี่ล็อกอินอย่างไร",
+        "en": "How should login throttling work?"
+      },
+      "answer": {
+        "th": "จำกัดคำขอในช่วงเวลาเลื่อนก่อนอ่านข้อมูลและก่อนตรวจรหัสผ่าน ตอบ 429 พร้อมเวลารอลองใหม่ จำกัดขนาดคำขอและจำนวนงานตรวจรหัสพร้อมกัน ตรวจผลกระทบต่อผู้ใช้ร่วม การถูกจำกัดความถี่ไม่พิสูจน์ว่ามีการเจาะสำเร็จ ให้ดูผลยืนยันตัวตนและกิจกรรมต่อเนื่อง",
+        "en": "Limit attempts in a rolling window before reading the body or hashing passwords. Return 429 with retry guidance. Bound request size and concurrent password checks. Consider shared-user impact. Throttling alone does not prove compromise. Review authentication outcomes and later activity."
+      }
     }
   ]
 }
