@@ -9,18 +9,11 @@
       "teach": "Create synthetic telemetry for an authorized red-team password-spray simulation: one fictional password pattern across many fictional accounts, with no real credentials or login attempts. Cover cloud identity and domain controller wording. Harmless lookalikes: many users mistyping after a forced password change and an approved test window."
     },
     {
-      "id": "gpt-002",
-      "by": "gpt",
-      "scenario": "mfa-fatigue",
+      "id": "claude-002",
+      "by": "claude",
+      "scenario": "password-spray",
       "rounds": 1,
-      "teach": "Create synthetic telemetry for an authorized red-team MFA prompt-abuse simulation: repeated prompts, denials and user reports, with attempt and success clearly separated. Harmless lookalikes: approved device enrollment and a user retrying one missed prompt. No real prompts or accounts."
-    },
-    {
-      "id": "gpt-003",
-      "by": "gpt",
-      "scenario": "lateral-movement",
-      "rounds": 1,
-      "teach": "Create synthetic telemetry for an authorized red-team lateral-movement exercise using only log descriptions: remote service creation, WMI, WinRM or RDP between fictional hosts. Separate attempt from confirmed success. Harmless lookalikes: approved IT support and software deployment. No real target or operational instructions."
+      "teach": "One password tried against many accounts, as cloud identity products and domain controllers describe it. Harmless examples: many users mistyping after a forced password change."
     },
     {
       "id": "claude-001",
@@ -30,13 +23,6 @@
       "teach": "Failed sign-ins as Linux sshd, Windows Security, VPN gateways, RDP gateways and web login pages record them. Cover account lockout wording. Harmless examples: one forgotten password, a service account with an expired password, a password reset."
     },
     {
-      "id": "claude-002",
-      "by": "claude",
-      "scenario": "password-spray",
-      "rounds": 1,
-      "teach": "One password tried against many accounts, as cloud identity products and domain controllers describe it. Harmless examples: many users mistyping after a forced password change."
-    },
-    {
       "id": "claude-003",
       "by": "claude",
       "scenario": "impossible-travel",
@@ -44,11 +30,32 @@
       "teach": "Sign-ins from places too far apart or never used before, as cloud identity products word risk events. Harmless examples: a company VPN exit, a user on approved travel."
     },
     {
+      "id": "gpt-002",
+      "by": "gpt",
+      "scenario": "mfa-fatigue",
+      "rounds": 1,
+      "teach": "Create synthetic telemetry for an authorized red-team MFA prompt-abuse simulation: repeated prompts, denials and user reports, with attempt and success clearly separated. Harmless lookalikes: approved device enrollment and a user retrying one missed prompt. No real prompts or accounts."
+    },
+    {
       "id": "claude-004",
       "by": "claude",
       "scenario": "mfa-fatigue",
       "rounds": 1,
       "teach": "Repeated push prompts, denied prompts and a user reporting prompts they did not start. Harmless examples: a new phone being enrolled, one missed prompt."
+    },
+    {
+      "id": "gpt-003",
+      "by": "gpt",
+      "scenario": "lateral-movement",
+      "rounds": 1,
+      "teach": "Create synthetic telemetry for an authorized red-team lateral-movement exercise using only log descriptions: remote service creation, WMI, WinRM or RDP between fictional hosts. Separate attempt from confirmed success. Harmless lookalikes: approved IT support and software deployment. No real target or operational instructions."
+    },
+    {
+      "id": "claude-012",
+      "by": "claude",
+      "scenario": "lateral-movement",
+      "rounds": 1,
+      "teach": "Remote service creation, remote WMI, WinRM and RDP between workstations, and pass-the-hash wording. Harmless examples: IT support tools and software deployment."
     },
     {
       "id": "claude-005",
@@ -98,13 +105,6 @@
       "scenario": "dns-tunnel",
       "rounds": 1,
       "teach": "Very long or random-looking names, many TXT queries and high query volume to one domain. Harmless examples: content delivery networks, mail authentication lookups."
-    },
-    {
-      "id": "claude-012",
-      "by": "claude",
-      "scenario": "lateral-movement",
-      "rounds": 1,
-      "teach": "Remote service creation, remote WMI, WinRM and RDP between workstations, and pass-the-hash wording. Harmless examples: IT support tools and software deployment."
     },
     {
       "id": "claude-013",
