@@ -139,6 +139,14 @@ function shows(scenario: Scenario, raw: string, learned: Phrase[]): boolean {
   return [...scenario.find, ...taught].some((f) => matches(line, f));
 }
 
+function successMatchesAuth(fact: AuthFact, user: string | undefined): boolean {
+  if (!user || !fact.users.includes(user)) return false;
+  const attempts = fact.failures.filter((failure) => failure.user === user);
+  const repeated = attempts.length >= MIN_FAILURES && looksGuessed(attempts, MIN_FAILURES);
+  const spray = fact.users.length >= SPRAY_USERS && looksGuessed(fact.failures, MIN_FAILURES);
+  return repeated || spray;
+}
+
 function authFacts(events: LogEvent[]): AuthFact[] {
   const bySource = new Map<string, AuthFact>();
   for (const event of events) {
@@ -149,11 +157,8 @@ function authFacts(events: LogEvent[]): AuthFact[] {
     if (event.outcome === "failed") {
       fact.failures.push(event);
       if (event.user && !fact.users.includes(event.user)) fact.users.push(event.user);
-    } else if (event.outcome === "ok" && event.user && fact.users.includes(event.user)) {
-      const userAttempts = fact.failures.filter((failure) => failure.user === event.user);
-      const repeatedForUser = userAttempts.length >= MIN_FAILURES && looksGuessed(userAttempts, MIN_FAILURES);
-      const spray = fact.users.length >= SPRAY_USERS && looksGuessed(fact.failures, MIN_FAILURES);
-      if (repeatedForUser || spray) fact.success ??= event;
+    } else if (event.outcome === "ok" && successMatchesAuth(fact, event.user)) {
+      fact.success ??= event;
     }
   }
   return [...bySource.values()].filter((f) => {
