@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { openNote, readBody, refuse } from "@/lib/note/access";
 import { askGemini, geminiFailure, readGemini, unseal } from "@/lib/note/gemini";
 import { readTeam } from "@/lib/note/store";
-import { readLesson, scenarioById, trainingPrompt } from "@/lib/note/trainer";
+import { cleanPhrase, readLesson, scenarioById, trainingPrompt } from "@/lib/note/trainer";
 import { overLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -19,8 +19,12 @@ export async function POST(request: NextRequest): Promise<Response> {
   const opened = await openNote(true);
   if (opened instanceof Response) return opened;
   const { caller, store, secret } = opened;
-  const scenario = scenarioById((await readBody(request))?.scenario);
+  const body = await readBody(request);
+  const scenario = scenarioById(body?.scenario);
   if (!scenario) return refuse("bad_input", 400);
+  const excluded = Array.isArray(body?.exclude)
+    ? [...new Set(body.exclude.slice(0, 120).map(cleanPhrase).filter((phrase): phrase is string => phrase !== null))]
+    : [];
   const config = await readGemini(store);
   const key = config && unseal(config.sealed, secret);
   if (!config || !key) return refuse("no_key", 409);
@@ -29,7 +33,7 @@ export async function POST(request: NextRequest): Promise<Response> {
 
   const taught = ((await readTeam(store)).phrases ?? []).filter((p) => p.scenario === scenario.id);
   try {
-    const answer = await askGemini(key, config.model, trainingPrompt(scenario, [...scenario.find, ...taught.map((p) => p.find)]));
+    const answer = await askGemini(key, config.model, trainingPrompt(scenario, [...scenario.find, ...taught.map((p) => p.find), ...excluded]));
     const lesson = readLesson(answer);
     return lesson ? Response.json(lesson) : refuse("bad_answer", 502);
   } catch (err) {
