@@ -27,3 +27,21 @@ export function lessonsLeft(done: Done, orders: Order[] = ORDERS): Order[] {
   );
   return left.sort((a, b) => a.k - b.k).map((x) => x.order);
 }
+
+/** Failures that say nothing about the next lesson: Gemini was slow or busy. */
+const PASSING = new Set(["timeout", "unreachable", "failed"]);
+const IN_A_ROW = 3;
+
+/** Passing failures in a row after a lesson ended with `code`, "" for success. */
+export function nextSlow(code: string, slow: number): number {
+  if (code === "") return 0;
+  return PASSING.has(code) ? slow + 1 : slow;
+}
+
+/**
+ * Whether the queue goes on after a lesson. One that failed is not marked done,
+ * so it is still in the queue next time.
+ */
+export function goesOn(code: string, slow: number): boolean {
+  return code === "" || code === "bad_answer" || (PASSING.has(code) && slow < IN_A_ROW);
+}
