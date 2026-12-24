@@ -2,6 +2,13 @@
 
 You are improving a rule-based analyst: it reads a security log and writes a note. You train it by editing two data files. You do not need any API key.
 
+## Customer privacy and lawful training
+
+- Never use customer-submitted website logs, notes, IOCs, identifiers or other customer data to train, fine-tune, evaluate or improve a model. Never copy them into this public repository, a test fixture, or an assistant conversation.
+- Use only invented synthetic examples or public material whose license and terms allow reuse. Do not use VirusTotal or other lookup results as training data.
+- Keep cybersecurity work defensive and authorized. Brute-force scenarios may use synthetic log text or a local mock only; never generate or run credential-guessing attempts against real accounts, hosts or networks, and never use real credentials or targets.
+- Training output is a proposal. Keep it behind the existing checks and require the owner to choose what to teach.
+
 ## Edit only these files
 
 - `note-ai/knowledge.json`: what it knows. One entry per attack scenario.
