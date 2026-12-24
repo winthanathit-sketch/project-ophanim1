@@ -34,7 +34,7 @@ export function Trainer({
   const learned = team.phrases ?? [];
   const nameOf = (id: string) => SCENARIOS.find((s) => s.id === id)?.name[lang] ?? id;
 
-  const train = async () => {
+  const train = async (passes = 1) => {
     const control = new AbortController();
     stop.current = control;
     setRunning(true);
@@ -43,28 +43,55 @@ export function Trainer({
     let kept = 0;
     let problem = "";
     let studied = 0;
-    for (const [i, scenario] of SCENARIOS.entries()) {
-      if (i > 0) await wait(GAP_MS, control.signal);
-      if (control.signal.aborted) break;
-      setStatus(`${t("กำลังฝึก", "Training")} ${i + 1}/${SCENARIOS.length}: ${scenario.name[lang]}`);
-      try {
-        const lesson = await api<Lesson>("train", "POST", { scenario: scenario.id });
-        const result = judge(scenario.id, lesson, learned);
-        rejected += result.rejected;
-        kept += result.learned.length;
-        studied++;
-        setFound((all) => [...all, ...result.learned.map((find) => ({ scenario: scenario.id, find }))]);
-      } catch (err) {
-        // One odd answer is skipped. Anything else would fail every time.
-        if (codeOf(err) === "bad_answer") continue;
-        problem = ` ${errorText(codeOf(err), t)}`;
-        break;
+    let attempts = 0;
+    const total = passes * SCENARIOS.length;
+    const candidates: Candidate[] = [];
+    const seen = new Map<string, Set<string>>();
+
+    training:
+    for (let pass = 0; pass < passes; pass++) {
+      for (const [i, scenario] of SCENARIOS.entries()) {
+        if (attempts > 0) await wait(GAP_MS, control.signal);
+        if (control.signal.aborted) break training;
+        setStatus(
+          `${t("กำลังฝึก", "Training")} ${attempts + 1}/${total} · ${t("รอบ", "round")} ${pass + 1}/${passes}: ${scenario.name[lang]}`,
+        );
+        attempts++;
+        try {
+          const exclude = [...(seen.get(scenario.id) ?? new Set<string>())];
+          const lesson = await api<Lesson>("train", "POST", { scenario: scenario.id, exclude });
+          const scenarioSeen = seen.get(scenario.id) ?? new Set<string>();
+          for (const phrase of lesson.phrases) scenarioSeen.add(phrase);
+          seen.set(scenario.id, scenarioSeen);
+
+          const currentKnowledge: Phrase[] = [
+            ...learned,
+            ...candidates.map((candidate) => ({
+              id: candidate.find,
+              scenario: candidate.scenario,
+              find: candidate.find,
+            })),
+          ];
+          const result = judge(scenario.id, lesson, currentKnowledge);
+          rejected += result.rejected;
+          kept += result.learned.length;
+          studied++;
+          candidates.push(...result.learned.map((find) => ({ scenario: scenario.id, find })));
+          setFound([...candidates]);
+        } catch (err) {
+          // One odd answer is skipped. Anything else would fail every time.
+          if (codeOf(err) === "bad_answer") continue;
+          problem = ` ${errorText(codeOf(err), t)}`;
+          break training;
+        }
       }
     }
+
+    const rounds = passes > 1 ? t(`${passes} รอบ`, `${passes} rounds`) : t("หนึ่งรอบ", "one round");
     setStatus(
       t(
-        `ฝึกแล้ว ${studied} เรื่อง ผ่านการตรวจ ${kept} คำ ตัดทิ้ง ${rejected} คำ`,
-        `Studied ${studied} topics. ${kept} phrases passed, ${rejected} thrown away.`,
+        `ฝึก ${rounds} ครบ ${studied} รอบหัวข้อ ผ่านการตรวจ ${kept} คำ ตัดทิ้ง ${rejected} คำ`,
+        `Completed ${studied} topic rounds across ${rounds}. ${kept} phrases passed, ${rejected} thrown away.`,
       ) + problem,
     );
     setRunning(false);
@@ -92,15 +119,18 @@ export function Trainer({
       <h2 className="font-semibold">{t("ให้ Gemini ฝึก AI", "Have Gemini train the AI")}</h2>
       <p className="max-w-prose text-sm text-muted-foreground">
         {t(
-          "ใช้ key ฟรีได้ เพราะส่งเฉพาะความรู้ที่เปิดเผยอยู่แล้ว ไม่ส่ง log โน้ต หรือข้อมูลลูกค้า Gemini แต่งตัวอย่างขึ้นเอง แล้ว AI ของเราตรวจก่อนรับ ใช้เวลาประมาณ 5–10 นาที",
-          "A free key is fine: only knowledge that is already public is sent, never a log, note or customer data. Gemini invents examples and our AI checks them before keeping anything. Takes about 5 to 10 minutes.",
+          "ใช้ key ฟรีได้ เพราะส่งเฉพาะความรู้ที่เปิดเผยอยู่แล้ว ไม่ส่ง log โน้ต หรือข้อมูลลูกค้า Gemini แต่งตัวอย่างขึ้นเอง แล้ว AI ของเราตรวจก่อนรับ ปุ่มฝึกเชิงลึกทำ 2 รอบในทุกหัวข้อ ใช้เวลาประมาณ 10–20 นาที",
+          "A free key is fine: only knowledge that is already public is sent, never a log, note or customer data. Gemini invents examples and our AI checks them before keeping anything. Deep training makes two passes over every topic and takes about 10 to 20 minutes.",
         )}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         {running ? (
           <Button size="lg" variant="outline" onClick={() => stop.current?.abort()}>{t("หยุด", "Stop")}</Button>
         ) : (
-          <Button size="lg" onClick={train}>{t("เริ่มฝึก", "Start training")}</Button>
+          <>
+            <Button size="lg" onClick={train}>{t("เริ่มฝึก", "Start training")}</Button>
+            <Button size="lg" variant="outline" onClick={() => train(2)}>{t("ฝึกเชิงลึก ×2", "Deep train ×2")}</Button>
+          </>
         )}
         {!running && found.length > 0 && (
           <Button size="lg" onClick={accept}>{t(`สอน AI ${found.length} คำ`, `Teach ${found.length} phrases`)}</Button>
