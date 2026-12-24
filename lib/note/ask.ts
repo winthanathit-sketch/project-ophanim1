@@ -35,12 +35,26 @@ function namesOf(s: Scenario): string[] {
   });
 }
 
+/** The longest of these phrases in the question. A longer one says more about
+ *  what is being asked, so "red team" beats "team". */
+const fit = (question: string, phrases: string[]) =>
+  Math.max(0, ...phrases.filter((p) => matches(question, p)).map((p) => p.length));
+
 /** What the AI itself knows about a question, the best two answers. */
 export function answer(question: string): Answer[] {
-  const topic = TOPICS.filter((t) => question === t.title.th || question === t.title.en || t.ask.some((a) => matches(question, a)))
-    .map((t) => ({ id: t.id, title: t.title, text: t.answer }));
-  const scenario = SCENARIOS.filter((s) => [...namesOf(s), ...s.find].some((n) => matches(question, n))).map(aboutScenario);
-  return [...topic, ...scenario].slice(0, 2);
+  const asked = question.trim();
+  const found = [
+    ...TOPICS.map((t) => ({
+      score: asked === t.title.th || asked === t.title.en ? Infinity : fit(asked, t.ask),
+      make: (): Answer => ({ id: t.id, title: t.title, text: t.answer }),
+    })),
+    ...SCENARIOS.map((s) => ({ score: fit(asked, [...namesOf(s), ...s.find]), make: () => aboutScenario(s) })),
+  ];
+  return found
+    .filter((f) => f.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+    .map((f) => f.make());
 }
 
 export function askPrompt(question: string): string {

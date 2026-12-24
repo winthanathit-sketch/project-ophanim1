@@ -1,5 +1,7 @@
 /** Lays an assessment out as the ten-part note, in one language at a time. */
+import type { Chain } from "./chain";
 import type { Assessment, AuthFact, Bilingual, Confidence, Finding, NoteMeta, Verdict } from "./engine";
+import { STAGES } from "./chain";
 import { redactSecrets } from "./mask";
 import type { LogEvent } from "./parse";
 
@@ -55,6 +57,10 @@ function reason(a: Assessment, lang: Lang): { severity: string; confidence: stri
     return { severity: text, confidence: text };
   }
   const main = a.findings[0];
+  if (a.chain && main.outcome !== "succeeded" && !a.rules.some((r) => r.severity)) {
+    const text = pick(`พบ ${a.chain.stages.length} ขั้นของการโจมตีที่เกี่ยวข้องกัน`, `${a.chain.stages.length} related stages of an attack`);
+    return { severity: text, confidence: text };
+  }
   const byRule = a.rules.some((r) => r.severity);
   const confidence = a.parsed.statements.confirmed
     ? pick("มีผู้ยืนยันเหตุการณ์", "a person confirmed the event")
@@ -124,11 +130,20 @@ function evidence(a: Assessment, lang: Lang): string[] {
   return [...a.auth.map((f) => authLine(f, lang)), ...[...new Set(lines)].slice(0, 8).map(clip)];
 }
 
+/** The steps of one attack, in the order attacks usually run. */
+function chainLine({ link, stages, findings }: Chain, lang: Lang): string {
+  const path = stages.map((s) => `${STAGES[s][lang]} (${findings.filter((f) => f.scenario.stage === s).map((f) => f.scenario.name[lang]).join(", ")})`).join(" → ");
+  return lang === "th"
+    ? `เหตุการณ์เหล่านี้น่าจะเป็นการโจมตีเดียวกัน เพราะเกี่ยวข้องกับ ${link} และครอบคลุม ${stages.length} ขั้น: ${path}`
+    : `These events read as one attack: they share ${link} and cover ${stages.length} stages: ${path}`;
+}
+
 function analysis(a: Assessment, lang: Lang): string[] {
   const out = a.findings.slice(0, 5).map(({ scenario: s }) => {
     const ids = s.techniques.map((t) => `${t.id} ${t.name}`).join(", ");
     return `${s.analysis[lang]} (${ids})`;
   });
+  if (a.chain) out.unshift(chainLine(a.chain, lang));
   return [...out, ...a.rules.map((r) => r[lang]).filter(Boolean)];
 }
 

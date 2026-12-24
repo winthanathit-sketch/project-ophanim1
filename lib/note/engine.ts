@@ -8,6 +8,7 @@
  * training it cannot make the page run anything or hang on a bad pattern.
  */
 import knowledge from "@/note-ai/knowledge.json";
+import { findChain, type Chain, type Stage } from "./chain";
 import { parseLog, type LogEvent, type ParsedLog } from "./parse";
 import { renderNote } from "./render";
 
@@ -25,6 +26,8 @@ export interface Scenario {
   id: string;
   name: Bilingual;
   severity: Severity;
+  /** Where in an attack it belongs, for joining findings into one story. */
+  stage: Stage;
   /** The activity is an attack even with no sign that it worked. */
   attempt: boolean;
   /** Seeing it at all means it worked, unless every event was stopped. */
@@ -83,6 +86,8 @@ export interface Assessment {
   parsed: ParsedLog;
   findings: Finding[];
   auth: AuthFact[];
+  /** Set when several findings read as one attack. */
+  chain: Chain | null;
   verdict: Verdict;
   severity: Severity;
   confidence: Confidence;
@@ -179,7 +184,7 @@ const worst = (list: Severity[]): Severity =>
 
 type Judgement = Pick<Assessment, "verdict" | "severity" | "confidence">;
 
-function judge(parsed: ParsedLog, findings: Finding[]): Judgement {
+function judge(parsed: ParsedLog, findings: Finding[], chain: Chain | null): Judgement {
   const { confirmed, authorised, falseAlarm } = parsed.statements;
   if (findings.length === 0) return { verdict: "UNDETERMINED", severity: "Low", confidence: "Low" };
   if (falseAlarm && !confirmed) return { verdict: "FP", severity: "Low", confidence: "Medium" };
@@ -190,9 +195,13 @@ function judge(parsed: ParsedLog, findings: Finding[]): Judgement {
     const list = worked.length > 0 ? worked : findings;
     return {
       verdict: "TP",
-      severity: worst(list.map((f) => f.scenario.severity)),
+      severity: worst([...list, ...(chain?.findings ?? [])].map((f) => f.scenario.severity)),
       confidence: confirmed ? "High" : "Medium",
     };
+  }
+  // Each step alone proves little. Three stages on one user or machine do.
+  if (chain) {
+    return { verdict: "TP", severity: worst(["High", ...chain.findings.map((f) => f.scenario.severity)]), confidence: "Medium" };
   }
   if (findings.every((f) => f.outcome === "stopped")) {
     // A blocked call home still means something inside is infected.
@@ -215,12 +224,14 @@ export function assess(log: string, rules: TeamRule[] = [], learned: Phrase[] = 
   const auth = authFacts(parsed.events);
   const findings = findScenarios(parsed, auth, learned);
   const applied = rules.filter((r) => ruleMatches(r, log.split("\n")));
-  const judged = judge(parsed, findings);
+  const chain = findChain(findings, parsed.events);
+  const judged = judge(parsed, findings, chain);
   const forced = applied.map((r) => r.severity).filter((s): s is Severity => s !== "");
   return {
     parsed,
     findings,
     auth,
+    chain,
     ...judged,
     severity: forced.length > 0 ? worst(forced) : judged.severity,
     rules: applied,
