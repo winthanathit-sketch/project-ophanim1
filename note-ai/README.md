@@ -7,6 +7,7 @@ AI แบบกฎความรู้ (expert system) อ่าน alert ห�
 - `blind.json` ข้อสอบลับ ห้ามใช้ฝึก ใช้วัดความเก่งจริงที่หน้า `/note/brain`
 - `rules.json` กฎของ AI เจ้าของเท่านั้นที่แก้ได้
 - `topics.json` คำตอบของหน้าถามตอบ `/note/ask`
+- `kev.json` ช่องโหว่ที่ถูกใช้โจมตีจริงจาก CISA และ `attack.json` เทคนิคทั้งหมดของ MITRE ATT&CK สร้างจากไฟล์ทางการ อัปเดตด้วย `bun scripts/update-vulns.mjs` ห้ามแก้ด้วยมือ
 - [`AGENTS.md`](AGENTS.md) คู่มือให้ GPT หรือ Claude เข้ามาเทรน
 - [`NOTICE.md`](NOTICE.md) สิทธิ์การใช้ MITRE ATT&CK
 
@@ -58,6 +59,26 @@ flowchart LR
 ```
 
 key ฟรีใช้ได้เฉพาะการฝึกนี้ ระบบไม่ส่ง log จริงด้วย key ฟรี และไม่ส่งข้อสอบลับให้ Gemini
+
+## อัลกอริทึม
+
+| อัลกอริทึม | ใช้ทำอะไร | ไฟล์ |
+|---|---|---|
+| Phrase matching (AND/OR) | หาแบบการโจมตีใน log | `engine.ts` |
+| Concept matching (คิดขึ้นเอง) | เข้าใจความหมายแม้ใช้คำต่างไป เช่น "ลบ" ใกล้ "ข้อมูลสำรอง" | `concepts.ts`, `concepts.json` |
+| Decision list | ตัดสินทีละข้อ ข้อแรกที่ใช่คือคำตอบ | `engine.ts` |
+| Sliding window | นับล็อกอินผิดที่เกิดใกล้กัน | `signals.ts` |
+| ส่วนเบี่ยงเบนของช่วงเวลา | จับการติดต่อออกเป็นจังหวะ (beacon) | `signals.ts` |
+| Shannon entropy | จับชื่อสุ่มใน DNS | `signals.ts` |
+| Median + MAD | จับอัปโหลดที่ใหญ่ผิดปกติ | `signals.ts` |
+| Homoglyph + edit distance | จับโดเมนที่สะกดเลียนแบบแบรนด์ | `signals.ts` |
+| Union-Find | เชื่อมเหตุการณ์ข้ามผู้ใช้และเครื่อง | `chain.ts` |
+| Longest increasing subsequence | ดูว่าขั้นของการโจมตีเรียงตามเวลาไหม | `chain.ts` |
+| Damerau-Levenshtein | เข้าใจคำถามที่สะกดผิด | `ask.ts` |
+| BM25 | หาคำตอบที่ใกล้ที่สุด | `ask.ts` |
+| Luhn และ modulo 11 | ซ่อนเลขบัตรและเลขบัตรประชาชน | `mask.ts` |
+
+เคยลอง Naive Bayes แล้วไม่ใช้ เพราะไม่ช่วยข้อสอบลับเลยและเดาผิดกับเหตุการณ์ปกติ
 
 ## ทั้งเว็บ CHECK
 

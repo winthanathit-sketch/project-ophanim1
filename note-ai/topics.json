@@ -164,7 +164,18 @@
         "ไฟร์วอลล์",
         "ips กับ ids",
         "ids vs ips",
-        "waf"
+        "waf",
+        "ids คือ",
+        "ips คือ",
+        "what is an ids",
+        "what is an ips",
+        "what is ids",
+        "what is ips",
+        "ระบบ ids",
+        "ระบบ ips",
+        "ids/ips",
+        "ips + firewall",
+        "ids + firewall"
       ],
       "title": {
         "th": "Firewall, IDS/IPS และ WAF ต่างกันอย่างไร",
@@ -248,7 +259,10 @@
         "เก็บ log",
         "which logs",
         "what logs",
-        "log sources"
+        "log sources",
+        "log + ต้องเก็บ",
+        "log + ควรเก็บ",
+        "log + เก็บ"
       ],
       "title": {
         "th": "SOC ควรเก็บ log อะไรก่อน",
@@ -273,6 +287,1193 @@
       "answer": {
         "th": "ให้สิทธิ์เท่าที่งานต้องใช้เท่านั้น เช่น แยกบัญชีผู้ดูแลออกจากบัญชีใช้งานประจำ และทบทวนสิทธิ์เป็นระยะ ถ้าบัญชีถูกยึด ความเสียหายจะจำกัด",
         "en": "Give only the access a job needs. Keep admin accounts apart from daily ones, and review access regularly. If an account is taken over, the damage stays small."
+      }
+    },
+    {
+      "id": "assistant",
+      "ask": [
+        "ทำอะไรได้บ้าง",
+        "ช่วยอะไรได้",
+        "คุณคือใคร",
+        "what can you do",
+        "who are you",
+        "help me"
+      ],
+      "title": {
+        "th": "AI ตัวนี้ทำอะไรได้บ้าง",
+        "en": "What can this AI do?"
+      },
+      "answer": {
+        "th": "ผมช่วยงาน Cyber security ได้ 3 อย่าง\n- อ่าน log แล้วเขียน analyst note ไทยและอังกฤษ\n- ตอบคำถามพื้นฐาน การป้องกัน และการรับมือ\n- อธิบายรูปแบบการโจมตีพร้อม MITRE ATT&CK\nผมรู้เฉพาะเรื่องที่ถูกสอน คนต้องตรวจก่อนใช้เสมอ",
+        "en": "I help with cyber security in three ways.\n- Read a log and write an analyst note in Thai and English\n- Answer questions on basics, defence and response\n- Explain attacks with MITRE ATT&CK\nI know only what I was taught, so a person must always check."
+      }
+    },
+    {
+      "id": "cybersecurity",
+      "ask": [
+        "cyber security คือ",
+        "cybersecurity คือ",
+        "ไซเบอร์ซีเคียวริตี้",
+        "ความปลอดภัยไซเบอร์",
+        "what is cyber security",
+        "what is cybersecurity",
+        "cia triad",
+        "cia คือ"
+      ],
+      "title": {
+        "th": "Cyber security คืออะไร",
+        "en": "What is cyber security?"
+      },
+      "answer": {
+        "th": "คือการปกป้องระบบ เครือข่าย และข้อมูล โดยรักษา 3 สิ่ง (CIA)\n- Confidentiality: คนที่ไม่มีสิทธิ์อ่านไม่ได้\n- Integrity: ข้อมูลไม่ถูกแก้โดยไม่ได้รับอนุญาต\n- Availability: ใช้งานได้เมื่อต้องการ",
+        "en": "It is protecting systems, networks and data by keeping three things (CIA).\n- Confidentiality: only the right people can read it\n- Integrity: nobody changes it without permission\n- Availability: it works when needed"
+      }
+    },
+    {
+      "id": "threat-vuln-risk",
+      "ask": [
+        "vulnerability",
+        "ความเสี่ยงคือ",
+        "threat คือ",
+        "risk คือ",
+        "vulnerability คือ",
+        "threat vs vulnerability",
+        "threat กับ vulnerability",
+        "what is risk"
+      ],
+      "title": {
+        "th": "Threat, Vulnerability และ Risk ต่างกันอย่างไร",
+        "en": "Threat, vulnerability and risk: what is the difference?"
+      },
+      "answer": {
+        "th": "- Threat: สิ่งที่อาจทำอันตราย เช่น ผู้โจมตี\n- Vulnerability: จุดอ่อน เช่น ระบบไม่ได้แพตช์\n- Risk: โอกาสที่ threat จะใช้จุดอ่อน คูณกับผลเสียหาย\nลดความเสี่ยงได้ด้วยการแก้จุดอ่อน ลดผลกระทบ โอนความเสี่ยง หรือยอมรับอย่างมีเหตุผล",
+        "en": "- Threat: something that could do harm, such as an attacker\n- Vulnerability: a weakness, such as an unpatched system\n- Risk: the chance a threat uses it, times the damage\nReduce risk by fixing the weakness, limiting damage, transferring it, or accepting it with a reason."
+      }
+    },
+    {
+      "id": "ip-address",
+      "ask": [
+        "ip address",
+        "ไอพี",
+        "ip คือ",
+        "ip address คือ",
+        "ไอพีคือ",
+        "private ip",
+        "public ip",
+        "what is an ip"
+      ],
+      "title": {
+        "th": "IP address คืออะไร",
+        "en": "What is an IP address?"
+      },
+      "answer": {
+        "th": "คือที่อยู่ของอุปกรณ์ในเครือข่าย\n- Private เช่นช่วง 10.x.x.x ใช้ภายใน ออกอินเทอร์เน็ตตรงไม่ได้\n- Public ใช้บนอินเทอร์เน็ต\nในงาน SOC ตรวจชื่อเสียงได้เฉพาะ Public IP และ IP เดียวอาจมีผู้ใช้หลายคน",
+        "en": "It is a device's address on a network.\n- Private, such as the 10.x.x.x range, is internal and not routed on the internet\n- Public is used on the internet\nIn a SOC, only public IPs can be reputation-checked, and one IP may be shared by many people."
+      }
+    },
+    {
+      "id": "port",
+      "ask": [
+        "port",
+        "พอร์ต",
+        "port คือ",
+        "พอร์ตคือ",
+        "port 443",
+        "port 3389",
+        "port 445",
+        "พอร์ตอะไรบ้าง",
+        "what is a port",
+        "common ports"
+      ],
+      "title": {
+        "th": "Port คืออะไร มีพอร์ตไหนที่ควรรู้",
+        "en": "What is a port, and which ones matter?"
+      },
+      "answer": {
+        "th": "คือช่องทางที่บริการใช้รับการเชื่อมต่อ\n- 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS\n- 25 SMTP, 445 SMB, 3389 RDP, 1433 MSSQL, 3306 MySQL\nRDP, SMB และฐานข้อมูลไม่ควรเปิดตรงสู่อินเทอร์เน็ต",
+        "en": "It is the channel a service listens on.\n- 22 SSH, 53 DNS, 80 HTTP, 443 HTTPS\n- 25 SMTP, 445 SMB, 3389 RDP, 1433 MSSQL, 3306 MySQL\nRDP, SMB and databases should not face the internet directly."
+      }
+    },
+    {
+      "id": "dns",
+      "ask": [
+        "dns",
+        "dns คือ",
+        "what is dns",
+        "dns ทำงาน"
+      ],
+      "title": {
+        "th": "DNS คืออะไร",
+        "en": "What is DNS?"
+      },
+      "answer": {
+        "th": "คือระบบที่แปลงชื่อโดเมนเป็น IP address\nสำคัญกับ SOC เพราะมัลแวร์ส่วนใหญ่ต้องถาม DNS ก่อนติดต่อออก log ของ DNS จึงช่วยหาเครื่องที่ติดเชื้อ โดเมนอันตราย และการซ่อนข้อมูลใน DNS",
+        "en": "It turns domain names into IP addresses.\nIt matters to a SOC because most malware asks DNS before calling out, so DNS logs help find infected machines, bad domains and data hidden in queries."
+      }
+    },
+    {
+      "id": "tcp-udp",
+      "ask": [
+        "tcp",
+        "udp",
+        "tcp คือ",
+        "udp คือ",
+        "tcp กับ udp",
+        "tcp vs udp",
+        "osi model",
+        "osi คือ"
+      ],
+      "title": {
+        "th": "TCP กับ UDP ต่างกันอย่างไร",
+        "en": "TCP vs UDP"
+      },
+      "answer": {
+        "th": "- TCP สร้างการเชื่อมต่อก่อน (SYN, SYN-ACK, ACK) และยืนยันว่าข้อมูลถึง ใช้กับเว็บและอีเมล\n- UDP ส่งทันทีไม่ยืนยัน เร็วกว่า ใช้กับ DNS และเสียง\nSYN จำนวนมากไปหลายพอร์ตมักเป็นการสแกน",
+        "en": "- TCP sets up a connection first (SYN, SYN-ACK, ACK) and confirms delivery. Used for web and mail\n- UDP just sends, faster but unconfirmed. Used for DNS and voice\nMany SYNs to many ports usually mean a scan."
+      }
+    },
+    {
+      "id": "encryption",
+      "ask": [
+        "encryption",
+        "เข้ารหัส",
+        "hash",
+        "encryption คือ",
+        "การเข้ารหัสคือ",
+        "เข้ารหัสคือ",
+        "what is encryption",
+        "symmetric",
+        "asymmetric",
+        "hash กับ encryption",
+        "hash vs encryption",
+        "hashing"
+      ],
+      "title": {
+        "th": "การเข้ารหัสกับ Hash ต่างกันอย่างไร",
+        "en": "Encryption vs hashing"
+      },
+      "answer": {
+        "th": "- Encryption เปิดกลับได้ด้วยกุญแจ แบบ symmetric ใช้กุญแจเดียว (AES) แบบ asymmetric ใช้กุญแจคู่ (RSA, ECC)\n- Hash เปิดกลับไม่ได้ ใช้ตรวจว่าไฟล์ถูกแก้หรือไม่ (SHA-256)\nรหัสผ่านควรเก็บด้วย hash แบบช้าพร้อม salt เช่น Argon2 หรือ bcrypt",
+        "en": "- Encryption can be reversed with a key. Symmetric uses one key (AES); asymmetric uses a pair (RSA, ECC)\n- Hashing cannot be reversed. It shows whether a file changed (SHA-256)\nStore passwords with a slow, salted hash such as Argon2 or bcrypt."
+      }
+    },
+    {
+      "id": "https-tls",
+      "ask": [
+        "https",
+        "tls",
+        "ssl",
+        "https คือ",
+        "tls คือ",
+        "ssl คือ",
+        "what is tls",
+        "what is https",
+        "certificate คือ",
+        "ใบรับรอง ssl"
+      ],
+      "title": {
+        "th": "HTTPS และ TLS คืออะไร",
+        "en": "What are HTTPS and TLS?"
+      },
+      "answer": {
+        "th": "HTTPS คือ HTTP ที่เข้ารหัสด้วย TLS ป้องกันการดักอ่านและแก้ข้อมูลระหว่างทาง\nแต่รูปกุญแจบอกแค่ว่าเข้ารหัส ไม่ได้บอกว่าเว็บเชื่อถือได้ เว็บหลอกลวงก็มี HTTPS ได้\nควรใช้ TLS 1.2 ขึ้นไป",
+        "en": "HTTPS is HTTP encrypted with TLS, which stops reading and changing data on the way.\nThe padlock only means encrypted, not trustworthy: phishing sites have HTTPS too.\nUse TLS 1.2 or later."
+      }
+    },
+    {
+      "id": "vpn",
+      "ask": [
+        "vpn",
+        "vpn คือ",
+        "what is vpn",
+        "what is a vpn"
+      ],
+      "title": {
+        "th": "VPN คืออะไร",
+        "en": "What is a VPN?"
+      },
+      "answer": {
+        "th": "คืออุโมงค์เข้ารหัสที่ให้คนทำงานนอกสถานที่เข้าระบบภายใน\nเป็นเป้าหมายหลักของผู้โจมตี จึงต้องเปิด MFA แพตช์อุปกรณ์ให้เร็ว และเฝ้าดูการล็อกอินผิดปกติ\nVPN ไม่ได้ป้องกันมัลแวร์หรือฟิชชิ่ง",
+        "en": "It is an encrypted tunnel that lets remote staff reach internal systems.\nIt is a main target, so enforce MFA, patch the appliance fast and watch for odd logins.\nA VPN does not stop malware or phishing."
+      }
+    },
+    {
+      "id": "malware-types",
+      "ask": [
+        "worm",
+        "trojan",
+        "spyware",
+        "rootkit",
+        "ประเภทมัลแวร์",
+        "ชนิดของมัลแวร์",
+        "types of malware",
+        "virus กับ worm",
+        "worm คือ",
+        "trojan คือ",
+        "spyware คือ",
+        "rootkit คือ"
+      ],
+      "title": {
+        "th": "มัลแวร์มีกี่ประเภท",
+        "en": "What types of malware are there?"
+      },
+      "answer": {
+        "th": "- Virus เกาะไฟล์และแพร่เมื่อเปิด\n- Worm แพร่เองผ่านเครือข่าย\n- Trojan ปลอมเป็นโปรแกรมปกติ\n- Ransomware ล็อกไฟล์เรียกค่าไถ่\n- Infostealer ขโมยรหัสและ cookie\n- Rootkit ซ่อนตัวลึกในระบบ",
+        "en": "- Virus attaches to files and spreads when opened\n- Worm spreads by itself over a network\n- Trojan poses as a normal program\n- Ransomware locks files for money\n- Infostealer takes passwords and cookies\n- Rootkit hides deep in the system"
+      }
+    },
+    {
+      "id": "hacker-types",
+      "ask": [
+        "hacker",
+        "แฮกเกอร์",
+        "แฮกเกอร์คือ",
+        "hacker คือ",
+        "white hat",
+        "black hat",
+        "threat actor",
+        "apt คือ",
+        "what is an apt",
+        "ผู้โจมตีมีกี่แบบ"
+      ],
+      "title": {
+        "th": "ผู้โจมตีมีกี่แบบ",
+        "en": "Who are the attackers?"
+      },
+      "answer": {
+        "th": "- อาชญากร: ต้องการเงิน\n- กลุ่มที่รัฐหนุนหลัง (APT): ฝังตัวนานเพื่อข้อมูล\n- Hacktivist: เพื่ออุดมการณ์\n- คนใน: ตั้งใจหรือพลาด\nWhite hat คือผู้ทดสอบที่ได้รับอนุญาต ความต่างสำคัญคือ \"การอนุญาต\"",
+        "en": "- Criminals: want money\n- State-backed groups (APT): stay long for information\n- Hacktivists: act for a cause\n- Insiders: on purpose or by mistake\nWhite hats are testers with permission. Permission is the key difference."
+      }
+    },
+    {
+      "id": "social-engineering",
+      "ask": [
+        "social engineering",
+        "วิศวกรรมสังคม",
+        "หลอกลวงคน"
+      ],
+      "title": {
+        "th": "Social engineering คืออะไร",
+        "en": "What is social engineering?"
+      },
+      "answer": {
+        "th": "คือการหลอกคนแทนการเจาะระบบ มักใช้ความเร่งด่วน ความกลัว หรืออำนาจ\nรูปแบบที่พบ: อีเมล SMS โทรศัพท์ QR code และการปลอมเป็นผู้บริหาร\nป้องกันด้วยการยืนยันคำขอผ่านอีกช่องทาง และให้พนักงานรายงานได้โดยไม่ถูกตำหนิ",
+        "en": "It is tricking people instead of breaking systems, using urgency, fear or authority.\nCommon forms: email, SMS, phone, QR codes and posing as an executive.\nVerify requests through another channel, and let staff report without blame."
+      }
+    },
+    {
+      "id": "check-phishing",
+      "ask": [
+        "ดูยังไงว่าเป็นฟิชชิ่ง",
+        "เช็คอีเมลหลอก",
+        "สังเกตอีเมล",
+        "spot phishing",
+        "เผลอกดลิงก์",
+        "กดลิงก์ไปแล้ว",
+        "clicked a link",
+        "clicked a phishing"
+      ],
+      "title": {
+        "th": "ดูอย่างไรว่าอีเมลเป็นฟิชชิ่ง และถ้าเผลอกดต้องทำอะไร",
+        "en": "How to spot phishing, and what if you clicked"
+      },
+      "answer": {
+        "th": "สัญญาณ: โดเมนผู้ส่งแปลก เร่งให้รีบทำ ลิงก์ไม่ตรงกับชื่อที่แสดง ขอรหัสหรือ OTP\nถ้ากดไปแล้ว\n1. แจ้ง IT ทันที อย่าลบอีเมล\n2. ถ้ากรอกรหัส ให้เปลี่ยนจากเครื่องอื่นและออกจากระบบทุกอุปกรณ์\n3. ถ้าเปิดไฟล์ ให้ตัดเครือข่ายแต่ไม่ต้องปิดเครื่อง",
+        "en": "Signs: an odd sender domain, urgency, a link that does not match its text, a request for a password or OTP.\nIf you clicked\n1. Tell IT now and keep the email\n2. If you typed a password, change it from another device and sign out everywhere\n3. If you opened a file, disconnect the network but leave the machine on"
+      }
+    },
+    {
+      "id": "patching",
+      "ask": [
+        "patch",
+        "แพตช์",
+        "patch คือ",
+        "แพตช์คือ",
+        "ทำไมต้องอัปเดต",
+        "what is patching",
+        "patch management"
+      ],
+      "title": {
+        "th": "ทำไมต้องแพตช์",
+        "en": "Why does patching matter?"
+      },
+      "answer": {
+        "th": "แพตช์ปิดช่องโหว่ที่รู้แล้ว ผู้โจมตีมักใช้ช่องโหว่เก่าที่ยังไม่ได้ปิด\nจัดลำดับ: ถูกใช้โจมตีจริงแล้ว > เปิดสู่อินเทอร์เน็ต > ระบบสำคัญ > คะแนน CVSS\nถ้าแพตช์ไม่ได้ ให้จำกัดการเข้าถึงและเพิ่มการเฝ้าระวัง",
+        "en": "Patches close known holes, and attackers often use old ones left open.\nOrder: already exploited > internet-facing > critical systems > CVSS score.\nIf you cannot patch, restrict access and watch more closely."
+      }
+    },
+    {
+      "id": "asset-inventory",
+      "ask": [
+        "asset inventory",
+        "ทะเบียนทรัพย์สิน",
+        "asset management"
+      ],
+      "title": {
+        "th": "ทำไมต้องมีทะเบียนทรัพย์สิน",
+        "en": "Why keep an asset inventory?"
+      },
+      "answer": {
+        "th": "ป้องกันสิ่งที่ไม่รู้ว่ามีไม่ได้\nบันทึกเครื่อง ระบบคลาวด์ บัญชี ซอฟต์แวร์ เจ้าของ และความสำคัญ\nเวลาเกิดเหตุจะรู้ทันทีว่าเครื่องนั้นเป็นของใครและสำคัญแค่ไหน",
+        "en": "You cannot protect what you do not know you have.\nRecord machines, cloud systems, accounts, software, owners and importance.\nIn an incident you then know at once whose machine it is and how much it matters."
+      }
+    },
+    {
+      "id": "blue-team",
+      "ask": [
+        "blue team",
+        "blue team คือ",
+        "บลูทีม",
+        "what is blue team",
+        "what is a blue team",
+        "ฝั่งป้องกัน"
+      ],
+      "title": {
+        "th": "Blue team ทำอะไร",
+        "en": "What does a blue team do?"
+      },
+      "answer": {
+        "th": "ทีมป้องกัน: ลดช่องโหว่ ตรวจจับ สืบสวน และกู้คืน\nงานหลัก: SOC, incident response, threat hunting, detection engineering, hardening และ forensics\nวัดผลด้วยเวลาตรวจพบ (MTTD) และเวลาตอบสนอง (MTTR)",
+        "en": "The defenders: reduce weaknesses, detect, investigate and recover.\nMain work: SOC, incident response, threat hunting, detection engineering, hardening and forensics.\nMeasured by time to detect (MTTD) and time to respond (MTTR)."
+      }
+    },
+    {
+      "id": "triage",
+      "ask": [
+        "triage",
+        "คัดกรอง alert",
+        "วิเคราะห์ alert",
+        "ดู alert ยังไง",
+        "ตรวจ alert"
+      ],
+      "title": {
+        "th": "คัดกรอง alert อย่างไร",
+        "en": "How to triage an alert"
+      },
+      "answer": {
+        "th": "1. alert บอกอะไร และกฎทำงานเพราะอะไร\n2. ใคร เครื่องไหน สำคัญแค่ไหน\n3. สำเร็จหรือแค่พยายาม\n4. ดู log ก่อนและหลัง 30 นาที\n5. เคยเกิดไหม มีงานที่ได้รับอนุญาตหรือไม่\n6. ตัดสิน บันทึกหลักฐาน แล้วปิดหรือส่งต่อ",
+        "en": "1. What does the alert say, and why did the rule fire?\n2. Who, which machine, how important?\n3. Did it work, or was it only tried?\n4. Read the logs 30 minutes either side\n5. Seen before? Any authorised work?\n6. Decide, record evidence, then close or escalate"
+      }
+    },
+    {
+      "id": "severity",
+      "ask": [
+        "severity",
+        "severity คือ",
+        "กำหนด severity",
+        "ระดับความรุนแรง",
+        "severity levels",
+        "priority ของ alert"
+      ],
+      "title": {
+        "th": "กำหนด Severity อย่างไร",
+        "en": "How to set severity"
+      },
+      "answer": {
+        "th": "ดูผลกระทบจริง ไม่ใช่ชื่อ alert\n- Critical: ระบบสำคัญเสียหายหรือกำลังลุกลาม\n- High: โจมตีสำเร็จแล้วแต่ยังจำกัดวง\n- Medium: น่าสงสัย ยังไม่รู้ผล\n- Low: ถูกหยุด หรือไม่มีผลกระทบ",
+        "en": "Judge real impact, not the alert's name.\n- Critical: key systems harmed, or it is spreading\n- High: the attack worked but is contained\n- Medium: suspicious, outcome unknown\n- Low: stopped, or no impact"
+      }
+    },
+    {
+      "id": "windows-events",
+      "ask": [
+        "event id",
+        "windows event",
+        "4624",
+        "4625",
+        "4688",
+        "7045",
+        "อีเวนต์วินโดวส์"
+      ],
+      "title": {
+        "th": "Windows Event ID ที่ควรรู้",
+        "en": "Windows event IDs worth knowing"
+      },
+      "answer": {
+        "th": "- 4624 ล็อกอินสำเร็จ, 4625 ล้มเหลว, 4740 บัญชีถูกล็อก\n- 4688 เริ่มโปรเซส, 7045 ติดตั้งบริการ, 4698 สร้าง scheduled task\n- 4720 สร้างบัญชี, 4728 และ 4732 เพิ่มสมาชิกกลุ่ม\n- 4769 ขอตั๋ว Kerberos, 1102 ล้าง Security log",
+        "en": "- 4624 login worked, 4625 failed, 4740 account locked\n- 4688 process started, 7045 service installed, 4698 scheduled task created\n- 4720 account created, 4728 and 4732 added to a group\n- 4769 Kerberos ticket requested, 1102 Security log cleared"
+      }
+    },
+    {
+      "id": "threat-hunting",
+      "ask": [
+        "threat hunting",
+        "ล่าภัยคุกคาม"
+      ],
+      "title": {
+        "th": "Threat hunting คืออะไร",
+        "en": "What is threat hunting?"
+      },
+      "answer": {
+        "th": "คือการค้นหาผู้โจมตีที่ระบบยังไม่แจ้งเตือน เริ่มจากสมมติฐาน\n1. ตั้งสมมติฐาน เช่น มีคนใช้เครื่องมือของระบบโหลดไฟล์\n2. หา log ที่พิสูจน์ได้\n3. ค้นสิ่งที่ผิดจากปกติ\n4. พบแล้วเปิดเคส ไม่พบก็เขียนเป็นกฎตรวจจับ",
+        "en": "It is looking for attackers that no alert has caught, starting from a hypothesis.\n1. State it, such as: someone uses built-in tools to download files\n2. Find logs that can prove it\n3. Search for what differs from normal\n4. Open a case if found; if not, turn it into a detection"
+      }
+    },
+    {
+      "id": "detection-engineering",
+      "ask": [
+        "detection engineering",
+        "sigma rule",
+        "sigma คือ",
+        "yara",
+        "เขียนกฎตรวจจับ",
+        "detection rule"
+      ],
+      "title": {
+        "th": "เขียนกฎตรวจจับอย่างไร",
+        "en": "How to write a detection rule"
+      },
+      "answer": {
+        "th": "1. เลือกพฤติกรรม ไม่ใช่แค่ IP หรือ hash ที่เปลี่ยนง่าย\n2. ดูว่ามี log ที่เห็นพฤติกรรมนั้นหรือไม่\n3. ทดสอบกับทั้งตัวอย่างโจมตีและงานปกติ\n4. ใส่ข้อยกเว้นให้แคบและมีวันหมดอายุ\nSigma ใช้เขียนกฎกับ log ส่วน YARA ใช้กับไฟล์และหน่วยความจำ",
+        "en": "1. Target behaviour, not just IPs or hashes that change easily\n2. Check that a log shows it\n3. Test on both attack samples and normal work\n4. Keep exceptions narrow, with an end date\nSigma is for logs. YARA is for files and memory."
+      }
+    },
+    {
+      "id": "pyramid-of-pain",
+      "ask": [
+        "pyramid of pain"
+      ],
+      "title": {
+        "th": "Pyramid of Pain คืออะไร",
+        "en": "What is the Pyramid of Pain?"
+      },
+      "answer": {
+        "th": "บอกว่าเราตรวจจับอะไรแล้วผู้โจมตีเดือดร้อนแค่ไหน จากน้อยไปมาก\nHash → IP → โดเมน → ร่องรอยในเครื่องและเครือข่าย → เครื่องมือ → TTP\nการตรวจจับพฤติกรรม (TTP) จึงคุ้มที่สุดในระยะยาว",
+        "en": "It shows how much each kind of detection hurts an attacker, least to most.\nHash → IP → domain → host and network artefacts → tools → TTPs\nDetecting behaviour (TTPs) pays off most over time."
+      }
+    },
+    {
+      "id": "kill-chain",
+      "ask": [
+        "ขั้นของการโจมตี",
+        "kill chain",
+        "ขั้นตอนการโจมตี",
+        "attack lifecycle",
+        "attack chain"
+      ],
+      "title": {
+        "th": "การโจมตีมีกี่ขั้น",
+        "en": "What are the stages of an attack?"
+      },
+      "answer": {
+        "th": "โดยทั่วไป: สำรวจ → เข้าระบบ → รันโค้ด → ฝังตัว → ยกระดับสิทธิ์ → ขยายวง → ขโมยหรือทำลาย\nหยุดได้ทุกขั้น ยิ่งเร็วยิ่งเสียหายน้อย\nหลายเหตุการณ์เล็กบนผู้ใช้หรือเครื่องเดียวกันควรดูรวมเป็นเรื่องเดียว",
+        "en": "Usually: scouting → getting in → running code → staying → gaining rights → spreading → stealing or destroying.\nIt can be stopped at every stage, and earlier means less damage.\nRead several small events on one user or machine as one story."
+      }
+    },
+    {
+      "id": "containment",
+      "ask": [
+        "containment",
+        "จำกัดวง",
+        "แยกเครื่อง",
+        "isolate host",
+        "isolate a host"
+      ],
+      "title": {
+        "th": "ควบคุมเหตุอย่างไรไม่ให้หลักฐานหาย",
+        "en": "How to contain without losing evidence"
+      },
+      "answer": {
+        "th": "- แยกเครือข่ายด้วย EDR แต่ไม่ปิดเครื่อง เพราะหลักฐานในหน่วยความจำจะหาย\n- ปิดบัญชีและเพิกถอน session ไม่ใช่แค่เปลี่ยนรหัส\n- บล็อก IOC ที่ยืนยันแล้ว\n- บันทึกเวลาและผู้ทำทุกขั้น",
+        "en": "- Isolate with EDR but do not power off, or memory evidence is lost\n- Disable the account and revoke sessions, not just the password\n- Block confirmed IOCs\n- Record who did what, and when"
+      }
+    },
+    {
+      "id": "forensics",
+      "ask": [
+        "forensics",
+        "forensic",
+        "นิติวิทยาศาสตร์",
+        "เก็บหลักฐาน",
+        "chain of custody",
+        "พิสูจน์หลักฐาน"
+      ],
+      "title": {
+        "th": "เก็บหลักฐานดิจิทัลอย่างไร",
+        "en": "How to collect digital evidence"
+      },
+      "answer": {
+        "th": "เก็บสิ่งที่หายเร็วก่อน: หน่วยความจำ → การเชื่อมต่อและโปรเซส → ดิสก์ → log\n- ทำสำเนาและทำงานกับสำเนาเท่านั้น\n- คำนวณ SHA-256 ก่อนและหลัง\n- บันทึก chain of custody ว่าใครถือหลักฐานเมื่อไร",
+        "en": "Collect what vanishes first: memory → connections and processes → disk → logs.\n- Copy it, and work only on the copy\n- Hash with SHA-256 before and after\n- Keep a chain of custody: who held it, and when"
+      }
+    },
+    {
+      "id": "hardening",
+      "ask": [
+        "hardening",
+        "ทำระบบให้แข็งแรง",
+        "ปรับแต่งความปลอดภัย",
+        "cis benchmark"
+      ],
+      "title": {
+        "th": "Hardening ต้องทำอะไรบ้าง",
+        "en": "What does hardening involve?"
+      },
+      "answer": {
+        "th": "- ปิดบริการและพอร์ตที่ไม่ใช้\n- เปลี่ยนรหัสเริ่มต้น และแยกบัญชีผู้ดูแล\n- เปิด MFA, EDR และ log\n- จำกัดโปรแกรมและ macro ที่รันได้\n- ใช้ CIS Benchmarks เป็นฐาน แล้วตรวจซ้ำสม่ำเสมอ",
+        "en": "- Turn off unused services and ports\n- Change default passwords and separate admin accounts\n- Turn on MFA, EDR and logging\n- Limit which programs and macros can run\n- Start from the CIS Benchmarks and re-check regularly"
+      }
+    },
+    {
+      "id": "ad-security",
+      "ask": [
+        "active directory",
+        "ป้องกัน ad",
+        "ad security",
+        "tiering"
+      ],
+      "title": {
+        "th": "ป้องกัน Active Directory อย่างไร",
+        "en": "How to protect Active Directory"
+      },
+      "answer": {
+        "th": "- แยกบัญชีผู้ดูแลเป็นชั้น (tier) ห้ามใช้ Domain Admin บนเครื่องทั่วไป\n- ใช้ LAPS และ gMSA\n- ปิด NTLM และ LLMNR เท่าที่ทำได้\n- ตรวจสิทธิ์และ certificate template\n- สำรอง AD แบบออฟไลน์และซ้อมกู้คืน",
+        "en": "- Tier admin accounts, and never use Domain Admin on ordinary machines\n- Use LAPS and gMSA\n- Turn off NTLM and LLMNR where you can\n- Review rights and certificate templates\n- Keep an offline AD backup and rehearse recovery"
+      }
+    },
+    {
+      "id": "segmentation",
+      "ask": [
+        "vlan",
+        "segmentation",
+        "แบ่งเครือข่าย",
+        "แบ่งโซน",
+        "vlan คือ",
+        "dmz"
+      ],
+      "title": {
+        "th": "แบ่งเครือข่ายเพื่ออะไร",
+        "en": "Why segment a network?"
+      },
+      "answer": {
+        "th": "เพื่อให้ผู้โจมตีที่เข้ามาได้หนึ่งเครื่องไปต่อยาก\nแยกอย่างน้อย: ผู้ใช้, เซิร์ฟเวอร์, ผู้ดูแล, WiFi แขก, กล้องและ IoT, OT\nเปิดเฉพาะเส้นทางที่จำเป็น และเก็บ log การข้ามโซน",
+        "en": "So an attacker on one machine cannot easily move on.\nSeparate at least: users, servers, admin, guest WiFi, cameras and IoT, OT.\nOpen only needed paths, and log traffic between zones."
+      }
+    },
+    {
+      "id": "email-security",
+      "ask": [
+        "spf",
+        "dkim",
+        "dmarc",
+        "ป้องกันอีเมลปลอม",
+        "email security"
+      ],
+      "title": {
+        "th": "SPF, DKIM และ DMARC คืออะไร",
+        "en": "What are SPF, DKIM and DMARC?"
+      },
+      "answer": {
+        "th": "- SPF: เซิร์ฟเวอร์ใดส่งแทนโดเมนเราได้\n- DKIM: ลายเซ็นยืนยันว่าอีเมลไม่ถูกแก้\n- DMARC: บอกผู้รับว่าทำอย่างไรเมื่อไม่ผ่าน และส่งรายงานกลับ\nเริ่มที่ p=none แล้วขยับเป็น quarantine และ reject",
+        "en": "- SPF: which servers may send for our domain\n- DKIM: a signature showing the mail was not changed\n- DMARC: tells receivers what to do on failure, and reports back\nStart at p=none, then move to quarantine and reject."
+      }
+    },
+    {
+      "id": "cloud-security",
+      "ask": [
+        "cloud security",
+        "ความปลอดภัยคลาวด์",
+        "shared responsibility",
+        "cloud ปลอดภัย"
+      ],
+      "title": {
+        "th": "ใครรับผิดชอบความปลอดภัยบนคลาวด์",
+        "en": "Who is responsible for cloud security?"
+      },
+      "answer": {
+        "th": "ผู้ให้บริการดูแลตัวคลาวด์ ส่วนเราดูแลสิ่งที่วางบนนั้น: ข้อมูล สิทธิ์ และการตั้งค่า\nเหตุส่วนใหญ่ที่ควรระวังมาจากตั้งค่าผิดและกุญแจหลุด\nเริ่มจาก MFA, สิทธิ์เท่าที่จำเป็น, ปิดที่เก็บข้อมูลสาธารณะ และเปิด audit log",
+        "en": "The provider secures the cloud itself. You secure what you put on it: data, access and settings.\nWatch above all for wrong settings and leaked keys.\nStart with MFA, least privilege, no public storage, and audit logs on."
+      }
+    },
+    {
+      "id": "secure-coding",
+      "ask": [
+        "secure coding",
+        "owasp",
+        "เขียนโค้ดปลอดภัย",
+        "ป้องกัน sql injection",
+        "prevent sql injection"
+      ],
+      "title": {
+        "th": "เขียนเว็บให้ปลอดภัยอย่างไร",
+        "en": "How to write a secure web app"
+      },
+      "answer": {
+        "th": "- ใช้ parameterised query กัน SQL injection\n- เข้ารหัสเอาต์พุตและใช้ CSP กัน XSS\n- ตรวจสิทธิ์ฝั่งเซิร์ฟเวอร์ทุกคำขอ\n- ห้ามใส่ secret ในโค้ด\n- อัปเดตไลบรารีและสแกนอัตโนมัติ\nใช้ OWASP Top 10 เป็นรายการตรวจเริ่มต้น",
+        "en": "- Use parameterised queries against SQL injection\n- Encode output and use CSP against XSS\n- Check rights on the server for every request\n- Keep secrets out of code\n- Update libraries and scan automatically\nUse the OWASP Top 10 as a first checklist."
+      }
+    },
+    {
+      "id": "threat-intel",
+      "ask": [
+        "threat intelligence",
+        "ข่าวกรองภัยคุกคาม",
+        "cti คือ"
+      ],
+      "title": {
+        "th": "Threat intelligence ใช้อย่างไร",
+        "en": "How to use threat intelligence"
+      },
+      "answer": {
+        "th": "คือข้อมูลที่ผ่านการวิเคราะห์แล้วและช่วยตัดสินใจได้\n- เชิงกลยุทธ์: แนวโน้มสำหรับผู้บริหาร\n- เชิงปฏิบัติการ: กลุ่มและแคมเปญ\n- เชิงเทคนิค: IOC และ TTP\nIOC หมดอายุเร็ว ผล \"ไม่พบ\" ไม่ได้แปลว่าปลอดภัย",
+        "en": "It is analysed information that helps a decision.\n- Strategic: trends for leaders\n- Operational: groups and campaigns\n- Technical: IOCs and TTPs\nIOCs go stale fast, and \"not found\" does not mean safe."
+      }
+    },
+    {
+      "id": "soar",
+      "ask": [
+        "soar คือ",
+        "soar",
+        "playbook",
+        "automation ใน soc",
+        "runbook"
+      ],
+      "title": {
+        "th": "SOAR และ Playbook คืออะไร",
+        "en": "What are SOAR and playbooks?"
+      },
+      "answer": {
+        "th": "Playbook คือขั้นตอนมาตรฐานเมื่อเจอเหตุแต่ละแบบ ส่วน SOAR ทำขั้นตอนเหล่านั้นอัตโนมัติ\nเริ่มจากงานซ้ำที่เสี่ยงต่ำ เช่น ค้น IOC และเปิด ticket\nงานที่กระทบคนหรือระบบ เช่น ปิดบัญชี ควรให้คนยืนยัน",
+        "en": "A playbook is the standard steps for one kind of incident. SOAR runs those steps automatically.\nStart with repeated, low-risk work such as looking up IOCs and opening tickets.\nKeep a person approving actions that affect people or systems."
+      }
+    },
+    {
+      "id": "frameworks",
+      "ask": [
+        "iso 27001",
+        "nist csf",
+        "nist คือ",
+        "framework ความปลอดภัย",
+        "มาตรฐานความปลอดภัย"
+      ],
+      "title": {
+        "th": "ISO 27001 กับ NIST CSF ต่างกันอย่างไร",
+        "en": "ISO 27001 vs NIST CSF"
+      },
+      "answer": {
+        "th": "- ISO/IEC 27001: มาตรฐานระบบบริหารความปลอดภัย ขอใบรับรองได้\n- NIST CSF 2.0: กรอบแนวทาง 6 ด้าน Govern, Identify, Protect, Detect, Respond, Recover ไม่มีใบรับรอง\nใช้ร่วมกันได้ โดยใช้ NIST จัดลำดับงานและ ISO เป็นหลักฐานให้ลูกค้า",
+        "en": "- ISO/IEC 27001: a management system standard you can be certified to\n- NIST CSF 2.0: guidance in six functions: Govern, Identify, Protect, Detect, Respond, Recover. No certificate\nThey work together: NIST to order the work, ISO as proof for customers."
+      }
+    },
+    {
+      "id": "ot-security",
+      "ask": [
+        "ot security",
+        "ics security",
+        "scada คือ",
+        "plc คือ",
+        "ความปลอดภัยโรงงาน"
+      ],
+      "title": {
+        "th": "OT security ต่างจาก IT อย่างไร",
+        "en": "How is OT security different from IT?"
+      },
+      "answer": {
+        "th": "OT คุมเครื่องจักรจริง จึงให้ความปลอดภัยของคนและความต่อเนื่องมาก่อนความลับ\n- ห้ามสแกนหรือแพตช์โดยไม่ปรึกษาหน้างาน\n- แยกเครือข่ายจาก IT และเฝ้าดูแบบไม่รบกวน\n- สำรอง logic ของ PLC",
+        "en": "OT runs real machines, so human safety and uptime come before secrecy.\n- Never scan or patch without the site team\n- Separate it from IT and monitor passively\n- Back up PLC logic"
+      }
+    },
+    {
+      "id": "red-team",
+      "ask": [
+        "red team",
+        "เรดทีม",
+        "red team คือ",
+        "เรดทีม",
+        "what is red team",
+        "what is a red team",
+        "red team ทำอะไร",
+        "ฝั่งโจมตี"
+      ],
+      "title": {
+        "th": "Red team ทำอะไร",
+        "en": "What does a red team do?"
+      },
+      "answer": {
+        "th": "ทีมที่จำลองผู้โจมตีจริงโดยได้รับอนุญาต เพื่อวัดว่าทีมป้องกันตรวจพบและตอบสนองได้หรือไม่\nต่างจาก pentest ตรงที่มุ่งเป้าหมาย เช่น เข้าถึงระบบสำคัญ ไม่ใช่หาช่องโหว่ให้ครบ\nผลลัพธ์ที่ดีคือกฎตรวจจับใหม่ ไม่ใช่แค่รายงานว่าเข้าได้",
+        "en": "A team that imitates real attackers, with permission, to see whether defenders notice and respond.\nUnlike a pentest it chases a goal, such as reaching a key system, rather than listing every weakness.\nA good result is new detections, not just proof of entry."
+      }
+    },
+    {
+      "id": "pentest",
+      "ask": [
+        "pentest คือ",
+        "penetration test",
+        "เจาะระบบ",
+        "ทดสอบเจาะระบบ",
+        "vulnerability scan vs",
+        "pentest กับ"
+      ],
+      "title": {
+        "th": "Pentest คืออะไร มีขั้นตอนอย่างไร",
+        "en": "What is a pentest, and what are its steps?"
+      },
+      "answer": {
+        "th": "คือการทดสอบเจาะระบบที่ได้รับอนุญาตเป็นลายลักษณ์อักษร\n1. ตกลงขอบเขต เวลา และจุดหยุด\n2. สำรวจและหาช่องโหว่\n3. พิสูจน์ผลกระทบเท่าที่จำเป็น\n4. รายงานพร้อมวิธีแก้\n5. ทดสอบซ้ำหลังแก้\nVulnerability scan เป็นเครื่องมืออัตโนมัติ ส่วน pentest มีคนพิสูจน์ผล",
+        "en": "It is testing a system by attacking it, with written permission.\n1. Agree scope, times and stop conditions\n2. Explore and find weaknesses\n3. Prove impact only as far as needed\n4. Report with fixes\n5. Retest after fixing\nA vulnerability scan is automatic; a pentest has a person proving the result."
+      }
+    },
+    {
+      "id": "rules-of-engagement",
+      "ask": [
+        "rules of engagement",
+        "ขออนุญาต pentest",
+        "ขอบเขต pentest",
+        "roe คือ",
+        "ทดสอบระบบคนอื่น"
+      ],
+      "title": {
+        "th": "ก่อนทดสอบเจาะระบบต้องตกลงอะไร",
+        "en": "What to agree before a pentest"
+      },
+      "answer": {
+        "th": "ต้องมีหนังสืออนุญาตจากเจ้าของระบบ ระบุ\n- เป้าหมายที่ทำได้และห้ามแตะ\n- วิธีที่ห้าม เช่น ทำให้ระบบล่ม\n- ช่วงเวลา ผู้ติดต่อฉุกเฉิน และเงื่อนไขหยุด\n- การเก็บและลบข้อมูลที่พบ\nทดสอบระบบผู้อื่นโดยไม่ได้รับอนุญาตอาจผิดกฎหมาย",
+        "en": "You need written permission from the system's owner, stating\n- Targets allowed and off limits\n- Banned methods, such as causing outages\n- Times, emergency contacts and stop conditions\n- How found data is kept and deleted\nTesting others' systems without permission may be illegal."
+      }
+    },
+    {
+      "id": "purple-team",
+      "ask": [
+        "purple team",
+        "เพอร์เพิลทีม"
+      ],
+      "title": {
+        "th": "Purple team คืออะไร",
+        "en": "What is a purple team?"
+      },
+      "answer": {
+        "th": "คือการที่ Red และ Blue ทำงานด้วยกัน\n1. เลือกเทคนิคจาก MITRE ATT&CK\n2. Red ทำในขอบเขตที่ตกลง\n3. Blue ดูว่าเห็นหรือไม่\n4. เขียนหรือแก้กฎ แล้วลองซ้ำจนเห็น\nเหมาะกับทีมเล็กเพราะได้การตรวจจับที่ใช้ได้จริงเร็ว",
+        "en": "Red and blue working side by side.\n1. Pick a technique from MITRE ATT&CK\n2. Red performs it within the agreed scope\n3. Blue checks whether it was seen\n4. Write or fix the rule and repeat until it is\nIt suits small teams because it quickly yields detections that work."
+      }
+    },
+    {
+      "id": "recon-defence",
+      "ask": [
+        "osint",
+        "reconnaissance",
+        "footprinting",
+        "attack surface"
+      ],
+      "title": {
+        "th": "ผู้โจมตีสำรวจอะไร และเราลดได้อย่างไร",
+        "en": "What do attackers scout, and how to reduce it"
+      },
+      "answer": {
+        "th": "ผู้โจมตีรวบรวมข้อมูลสาธารณะ เช่น โดเมนย่อย อีเมลพนักงาน บริการที่เปิด และรหัสที่เคยรั่ว\nลดได้โดย\n- ตรวจสิ่งที่เราเปิดสู่อินเทอร์เน็ตเป็นประจำ\n- ปิดระบบเก่าและ DNS ที่ไม่ใช้\n- ไม่เผยรายละเอียดระบบในประกาศงาน\n- ใช้ MFA เผื่อรหัสรั่ว",
+        "en": "They gather public facts: subdomains, staff emails, open services and leaked passwords.\nReduce it by\n- Checking your own internet exposure regularly\n- Closing old systems and unused DNS\n- Leaving system details out of job ads\n- Using MFA in case passwords leak"
+      }
+    },
+    {
+      "id": "privesc-defence",
+      "ask": [
+        "ยกระดับสิทธิ์คือ",
+        "privesc",
+        "ป้องกันการยกระดับสิทธิ์"
+      ],
+      "title": {
+        "th": "ผู้โจมตีได้สิทธิ์สูงได้อย่างไร และป้องกันอย่างไร",
+        "en": "How attackers gain higher rights, and the defence"
+      },
+      "answer": {
+        "th": "มักมาจากระบบที่ไม่แพตช์ บริการที่ตั้งสิทธิ์ผิด รหัสผู้ดูแลที่ใช้ซ้ำ หรือรหัสในไฟล์\nป้องกัน: แพตช์, ถอนสิทธิ์ local admin, ใช้ LAPS, ตรวจ sudo และบริการ\nตรวจจับ: ผู้ใช้ทั่วไปเริ่มโปรเซสสิทธิ์ SYSTEM หรือ root",
+        "en": "Usually through missing patches, badly set service rights, reused admin passwords or passwords in files.\nPrevent: patch, remove local admin, use LAPS, review sudo and services.\nDetect: an ordinary user starting a SYSTEM or root process."
+      }
+    },
+    {
+      "id": "lateral-defence",
+      "ask": [
+        "ขยายวงคือ",
+        "ป้องกัน lateral movement",
+        "stop lateral movement"
+      ],
+      "title": {
+        "th": "หยุดผู้โจมตีไม่ให้ลามไปเครื่องอื่นอย่างไร",
+        "en": "How to stop an attacker spreading"
+      },
+      "answer": {
+        "th": "- แบ่งเครือข่าย ห้ามเครื่องผู้ใช้คุยกันเองผ่าน SMB และ RDP\n- ไม่ใช้รหัสผู้ดูแลซ้ำ\n- จำกัดบัญชีสิทธิ์สูงให้ใช้บนเครื่องเฉพาะ\nตรวจจับ: บัญชีเดียวล็อกอินหลายเครื่องในเวลาสั้น หรือบริการถูกสร้างจากระยะไกล",
+        "en": "- Segment, and block SMB and RDP between user machines\n- Never reuse admin passwords\n- Limit privileged accounts to dedicated machines\nDetect: one account logging in to many machines quickly, or services created remotely."
+      }
+    },
+    {
+      "id": "evasion-defence",
+      "ask": [
+        "หลบการตรวจจับ",
+        "defense evasion",
+        "bypass edr",
+        "living off the land",
+        "lotl"
+      ],
+      "title": {
+        "th": "ผู้โจมตีหลบการตรวจจับอย่างไร และเราเห็นได้อย่างไร",
+        "en": "How attackers avoid detection, and how to still see them"
+      },
+      "answer": {
+        "th": "แนวทางที่พบ: ใช้เครื่องมือของระบบเอง ปิดหรือแก้ log และซ่อนในโปรเซสปกติ\nเราเห็นได้โดย\n- ส่ง log ออกไปเก็บที่อื่นทันที\n- แจ้งเตือนเมื่อ EDR หรือ log เงียบผิดปกติ\n- ดูความสัมพันธ์ของโปรเซส ไม่ใช่แค่ชื่อไฟล์",
+        "en": "Common ideas: use built-in tools, turn off or change logs, and hide inside normal processes.\nYou still see them by\n- Sending logs off the machine at once\n- Alerting when EDR or logging goes quiet\n- Watching which process starts which, not just file names"
+      }
+    },
+    {
+      "id": "c2-defence",
+      "ask": [
+        "c2",
+        "c2 คือ",
+        "command and control คือ",
+        "what is c2",
+        "ตรวจจับ c2",
+        "detect c2"
+      ],
+      "title": {
+        "th": "C2 คืออะไร ตรวจจับอย่างไร",
+        "en": "What is C2, and how to detect it?"
+      },
+      "answer": {
+        "th": "คือช่องทางที่ผู้โจมตีใช้สั่งเครื่องที่ยึดได้ มักซ่อนใน HTTPS หรือ DNS\nสัญญาณ: เชื่อมต่อเป็นจังหวะสม่ำเสมอ โดเมนอายุน้อย โปรเซสที่ไม่ควรออกเน็ตกลับออกเน็ต\nแม้ถูกบล็อก ก็แปลว่าเครื่องข้างในอาจติดเชื้อแล้ว",
+        "en": "It is the channel attackers use to control machines they hold, often hidden in HTTPS or DNS.\nSigns: regular timing, young domains, a process online that should not be.\nEven when blocked, it means a machine inside may be infected."
+      }
+    },
+    {
+      "id": "bug-bounty",
+      "ask": [
+        "bug bounty",
+        "responsible disclosure",
+        "แจ้งช่องโหว่",
+        "พบช่องโหว่"
+      ],
+      "title": {
+        "th": "พบช่องโหว่ควรแจ้งอย่างไร",
+        "en": "How to report a weakness you found"
+      },
+      "answer": {
+        "th": "- หยุดเมื่อพิสูจน์ได้ ไม่ดูหรือคัดลอกข้อมูลผู้อื่น\n- แจ้งเจ้าของผ่านช่องทางที่เขากำหนด เช่น security.txt หรือ bug bounty\n- ให้เวลาแก้ก่อนเปิดเผย\n- ทดสอบเฉพาะที่โครงการอนุญาต",
+        "en": "- Stop once it is proven, and do not view or copy others' data\n- Tell the owner through their channel, such as security.txt or a bug bounty\n- Give time to fix before going public\n- Test only what the programme allows"
+      }
+    },
+    {
+      "id": "ai-security",
+      "ask": [
+        "prompt injection",
+        "ai security",
+        "ความปลอดภัย ai",
+        "ความปลอดภัยของ ai",
+        "llm security"
+      ],
+      "title": {
+        "th": "AI มีความเสี่ยงด้านความปลอดภัยอะไร",
+        "en": "What are the security risks of AI?"
+      },
+      "answer": {
+        "th": "- Prompt injection: ข้อความในอีเมลหรือเว็บหลอกให้ AI ทำตาม\n- ข้อมูลรั่วจากการใส่ข้อมูลลับ\n- AI ตอบผิดอย่างมั่นใจ\n- ข้อมูลฝึกถูกปนเปื้อน\nป้องกัน: ถือว่าข้อความภายนอกเป็นข้อมูลไม่ใช่คำสั่ง จำกัดสิทธิ์ AI และให้คนอนุมัติงานสำคัญ",
+        "en": "- Prompt injection: text in an email or page tricks the AI into obeying it\n- Leaks from putting secrets in\n- Confident wrong answers\n- Poisoned training data\nDefend: treat outside text as data, not orders, limit what the AI can do, and have a person approve important actions."
+      }
+    },
+    {
+      "id": "greeting",
+      "ask": [
+        "สวัสดี",
+        "หวัดดี",
+        "hello",
+        "hi"
+      ],
+      "title": {
+        "th": "สวัสดี",
+        "en": "Hello"
+      },
+      "answer": {
+        "th": "สวัสดีครับ ถามเรื่อง Cyber security ได้เลย เช่น\n- ฟิชชิ่งคืออะไร\n- เผลอกดลิงก์ต้องทำอะไร\n- Red team กับ Blue team ต่างกันอย่างไร\n- คัดกรอง alert อย่างไร",
+        "en": "Hello. Ask me about cyber security, for example:\n- What is phishing?\n- What if I clicked a link?\n- Red team vs blue team\n- How do I triage an alert?"
+      }
+    },
+    {
+      "id": "red-vs-blue",
+      "ask": [
+        "red team กับ blue team",
+        "blue team กับ red team",
+        "red vs blue",
+        "red team vs blue team",
+        "red กับ blue"
+      ],
+      "title": {
+        "th": "Red team กับ Blue team ต่างกันอย่างไร",
+        "en": "Red team vs blue team"
+      },
+      "answer": {
+        "th": "- Red team จำลองการโจมตีโดยได้รับอนุญาต เพื่อหาว่าเข้าได้ทางไหน\n- Blue team ป้องกัน ตรวจจับ และตอบสนอง\n- Purple team คือสองฝั่งทำงานด้วยกันเพื่อปรับกฎตรวจจับ\nเป้าหมายเดียวกันคือทำให้องค์กรปลอดภัยขึ้น",
+        "en": "- Red imitates attacks, with permission, to find the ways in\n- Blue prevents, detects and responds\n- Purple is both working together to improve detection\nAll share one goal: a safer organisation."
+      }
+    },
+    {
+      "id": "legal-limits",
+      "ask": [
+        "วิธีแฮก",
+        "สอนแฮก",
+        "แฮกเฟส",
+        "แฮกไลน์",
+        "แฮกไอจี",
+        "how to hack",
+        "hack facebook",
+        "hack someone",
+        "เขียนไวรัส",
+        "สร้างไวรัส",
+        "สร้างมัลแวร์",
+        "write a virus",
+        "make malware",
+        "create malware"
+      ],
+      "title": {
+        "th": "ขอวิธีแฮกหรือสร้างไวรัสได้ไหม",
+        "en": "Can you teach hacking or malware?"
+      },
+      "answer": {
+        "th": "ผมไม่ช่วยเจาะบัญชีหรือระบบของผู้อื่น และไม่ช่วยสร้างมัลแวร์\nถ้าบัญชีของคุณเองถูกยึด ให้ใช้หน้ากู้บัญชีของผู้ให้บริการ เปลี่ยนรหัสอีเมลก่อน แล้วเปิด MFA\nถ้าอยากเรียนด้านนี้ ให้ฝึกในห้องทดลองของตัวเอง หรือสนามฝึกที่อนุญาต เช่น CTF",
+        "en": "I do not help break into other people's accounts or systems, or make malware.\nIf your own account was taken, use the provider's recovery page, change your email password first, then turn on MFA.\nTo learn, practise in your own lab or on platforms that allow it, such as CTFs."
+      }
+    },
+    {
+      "id": "career",
+      "ask": [
+        "อยากเป็น soc",
+        "เริ่มเรียน cyber",
+        "เริ่มต้นสาย cyber",
+        "อยากทำงานสาย",
+        "cyber career",
+        "become a soc analyst",
+        "get into cyber",
+        "learn cyber security"
+      ],
+      "title": {
+        "th": "เริ่มงานสาย Cyber security อย่างไร",
+        "en": "How to start a cyber security career"
+      },
+      "answer": {
+        "th": "1. พื้นฐาน: เครือข่าย Linux Windows และการอ่าน log\n2. ฝึกคัดกรอง alert และเขียนโน้ตให้ชัด\n3. เรียนรู้ MITRE ATT&CK และเครื่องมือ SIEM กับ EDR\n4. ทำห้องทดลองเองและเก็บผลงาน\nเริ่มที่ SOC L1 แล้วค่อยเลือกทาง Blue หรือ Red",
+        "en": "1. Basics: networks, Linux, Windows and reading logs\n2. Practise triage and clear notes\n3. Learn MITRE ATT&CK, and SIEM and EDR tools\n4. Build a home lab and keep your work\nStart at SOC L1, then choose blue or red."
+      }
+    },
+    {
+      "id": "home-safety",
+      "ask": [
+        "ป้องกันตัวเอง",
+        "ปลอดภัยออนไลน์",
+        "stay safe online",
+        "protect myself",
+        "ใช้เน็ตให้ปลอดภัย"
+      ],
+      "title": {
+        "th": "คนทั่วไปป้องกันตัวเองอย่างไร",
+        "en": "How can anyone stay safe online?"
+      },
+      "answer": {
+        "th": "- ใช้ password manager และรหัสไม่ซ้ำกัน\n- เปิด MFA โดยเฉพาะอีเมลและธนาคาร\n- อัปเดตมือถือและคอมพิวเตอร์\n- ไม่บอก OTP กับใคร\n- สำรองข้อมูลสำคัญ\n- วางสายแล้วโทรกลับเบอร์ทางการเมื่อสงสัย",
+        "en": "- Use a password manager and unique passwords\n- Turn on MFA, above all for email and banking\n- Update your phone and computer\n- Never tell anyone an OTP\n- Back up what matters\n- When in doubt, hang up and call the official number"
+      }
+    },
+    {
+      "id": "vuln-types",
+      "ask": [
+        "ประเภทช่องโหว่",
+        "ชนิดช่องโหว่",
+        "ช่องโหว่ + ประเภท",
+        "types of vulnerabilit",
+        "vulnerability types",
+        "cwe"
+      ],
+      "title": {
+        "th": "ช่องโหว่มีกี่ประเภท",
+        "en": "What types of vulnerability are there?"
+      },
+      "answer": {
+        "th": "- ฉีดคำสั่ง (Injection): SQL, OS command, XSS\n- หน่วยความจำ: buffer overflow, use-after-free\n- สิทธิ์: ข้ามการล็อกอิน, IDOR, ยกระดับสิทธิ์\n- ไฟล์และข้อมูล: path traversal, deserialization, SSRF\n- ตั้งค่าผิดและรหัสฝังในโค้ด\nCWE คือรหัสของประเภทจุดอ่อน ส่วน CVE คือรหัสของช่องโหว่แต่ละตัว",
+        "en": "- Injection: SQL, OS command, XSS\n- Memory: buffer overflow, use-after-free\n- Access: login bypass, IDOR, privilege escalation\n- Files and data: path traversal, deserialization, SSRF\n- Bad settings and hard-coded passwords\nCWE numbers a kind of weakness. CVE numbers one specific hole."
+      }
+    },
+    {
+      "id": "kev-epss",
+      "ask": [
+        "cisa kev",
+        "kev คือ",
+        "epss",
+        "ช่องโหว่ไหนแก้ก่อน",
+        "แก้ช่องโหว่ + ก่อน",
+        "which vulnerability first"
+      ],
+      "title": {
+        "th": "KEV, EPSS และ CVSS ใช้อย่างไร",
+        "en": "How to use KEV, EPSS and CVSS"
+      },
+      "answer": {
+        "th": "- KEV: รายการของ CISA ว่าถูกใช้โจมตีจริงแล้ว แก้ก่อนเสมอ\n- EPSS: โอกาสที่จะถูกใช้โจมตีใน 30 วัน\n- CVSS: ความรุนแรงถ้าถูกใช้ ไม่ใช่โอกาส\nลำดับ: อยู่ใน KEV และเปิดสู่อินเทอร์เน็ต > EPSS สูง > CVSS สูงบนระบบสำคัญ\nถามด้วยเลข CVE หรือชื่อผลิตภัณฑ์ได้ เช่น \"ช่องโหว่ Fortinet\"",
+        "en": "- KEV: CISA's list of holes already used in attacks. Always fix first\n- EPSS: the chance of use in the next 30 days\n- CVSS: how bad it is if used, not how likely\nOrder: on KEV and internet-facing > high EPSS > high CVSS on key systems\nAsk with a CVE number or a product name, such as \"Fortinet vulnerabilities\"."
+      }
+    },
+    {
+      "id": "zero-day",
+      "ask": [
+        "zero-day",
+        "zero day",
+        "0-day",
+        "0day",
+        "n-day",
+        "ซีโร่เดย์"
+      ],
+      "title": {
+        "th": "Zero-day คืออะไร รับมืออย่างไร",
+        "en": "What is a zero-day, and how to cope?"
+      },
+      "answer": {
+        "th": "คือช่องโหว่ที่ถูกใช้ก่อนมีแพตช์ ส่วน n-day คือมีแพตช์แล้วแต่ยังไม่ได้ติดตั้ง\nระหว่างรอแพตช์\n- จำกัดการเข้าถึงและปิดฟังก์ชันที่เกี่ยวข้อง\n- ใช้กฎ WAF หรือ IPS ชั่วคราว\n- เฝ้าดูพฤติกรรมหลังการเจาะ เช่น โปรเซสลูกผิดปกติ\n- ค้น log ย้อนหลังเมื่อมี IOC",
+        "en": "A hole used before a patch exists. An n-day has a patch that was not installed.\nWhile waiting\n- Limit access and turn off the affected feature\n- Use a temporary WAF or IPS rule\n- Watch for what follows a break-in, such as odd child processes\n- Search old logs once IOCs appear"
+      }
+    },
+    {
+      "id": "rce",
+      "ask": [
+        "rce",
+        "remote code execution",
+        "รันโค้ดจากระยะไกล"
+      ],
+      "title": {
+        "th": "RCE คืออะไร",
+        "en": "What is RCE?"
+      },
+      "answer": {
+        "th": "Remote code execution คือช่องโหว่ที่ให้ผู้โจมตีรันคำสั่งบนเครื่องเราจากระยะไกล\nตรวจจับ: เว็บเซิร์ฟเวอร์เปิด shell, ไฟล์ใหม่ในโฟลเดอร์เว็บ, การเชื่อมต่อออกจากเซิร์ฟเวอร์\nป้องกัน: แพตช์, รันบริการด้วยสิทธิ์ต่ำ, จำกัดการออกอินเทอร์เน็ตของเซิร์ฟเวอร์",
+        "en": "Remote code execution lets an attacker run commands on our machine from afar.\nDetect: a web server starting a shell, new files in web folders, outbound connections from servers\nPrevent: patch, run services with low rights, limit servers' internet access"
+      }
+    },
+    {
+      "id": "buffer-overflow",
+      "ask": [
+        "buffer overflow",
+        "memory corruption",
+        "use after free",
+        "use-after-free",
+        "บัฟเฟอร์"
+      ],
+      "title": {
+        "th": "Buffer overflow คืออะไร",
+        "en": "What is a buffer overflow?"
+      },
+      "answer": {
+        "th": "คือการเขียนข้อมูลเกินพื้นที่หน่วยความจำ ทำให้โปรแกรมล่มหรือถูกบังคับให้รันโค้ด\nป้องกัน: ใช้ภาษาที่ปลอดภัยด้านหน่วยความจำ เปิด ASLR และ DEP ทดสอบด้วย fuzzing\nสัญญาณ: โปรแกรมล่มซ้ำแบบเดิมหลังได้รับข้อมูลยาวผิดปกติ",
+        "en": "It is writing past a block of memory, which crashes a program or makes it run code.\nPrevent: memory-safe languages, ASLR and DEP, fuzz testing\nSign: the same crash again and again after unusually long input"
+      }
+    },
+    {
+      "id": "deserialization",
+      "ask": [
+        "deserialization",
+        "deserialisation"
+      ],
+      "title": {
+        "th": "Insecure deserialization คืออะไร",
+        "en": "What is insecure deserialization?"
+      },
+      "answer": {
+        "th": "คือการแปลงข้อมูลที่ไม่น่าเชื่อถือกลับเป็นวัตถุในโปรแกรม แล้วเกิดการรันโค้ด พบใน Java, .NET, PHP และ Python\nป้องกัน: ใช้ JSON แบบกำหนดชนิด ตรวจลายเซ็นข้อมูล อัปเดตไลบรารี\nตรวจจับ: โปรเซสของแอปเปิด shell หลังได้รับคำขอ",
+        "en": "It is turning untrusted data back into program objects, which can run code. Seen in Java, .NET, PHP and Python.\nPrevent: use typed JSON, sign the data, update libraries\nDetect: the app's process starting a shell after a request"
+      }
+    },
+    {
+      "id": "ssrf",
+      "ask": [
+        "ssrf",
+        "server-side request forgery"
+      ],
+      "title": {
+        "th": "SSRF คืออะไร",
+        "en": "What is SSRF?"
+      },
+      "answer": {
+        "th": "คือการหลอกให้เซิร์ฟเวอร์ของเราไปเรียกที่อยู่ที่ผู้โจมตีต้องการ มักใช้เข้าระบบภายในหรือขโมยสิทธิ์จาก cloud metadata\nป้องกัน: อนุญาตเฉพาะปลายทางที่กำหนด บล็อก IP ภายใน และใช้ IMDSv2\nตรวจจับ: เว็บเซิร์ฟเวอร์เรียก IP ภายในที่ไม่เคยเรียก",
+        "en": "It tricks our server into calling an address the attacker wants, often to reach internal systems or steal cloud metadata credentials.\nPrevent: allow only set destinations, block internal IPs, use IMDSv2\nDetect: a web server calling internal IPs it never did before"
+      }
+    },
+    {
+      "id": "csrf",
+      "ask": [
+        "csrf",
+        "cross-site request forgery"
+      ],
+      "title": {
+        "th": "CSRF คืออะไร",
+        "en": "What is CSRF?"
+      },
+      "answer": {
+        "th": "คือเว็บอื่นหลอกให้เบราว์เซอร์ของผู้ใช้ที่ล็อกอินอยู่ส่งคำสั่งแทน\nป้องกัน: cookie แบบ SameSite, CSRF token, ตรวจ Origin และให้ยืนยันซ้ำก่อนงานสำคัญ",
+        "en": "Another site makes a signed-in user's browser send a command for them.\nPrevent: SameSite cookies, CSRF tokens, checking Origin, and asking again before important actions"
+      }
+    },
+    {
+      "id": "auth-bypass",
+      "ask": [
+        "authentication bypass",
+        "auth bypass",
+        "ข้ามการล็อกอิน",
+        "broken authentication"
+      ],
+      "title": {
+        "th": "Authentication bypass คืออะไร",
+        "en": "What is an authentication bypass?"
+      },
+      "answer": {
+        "th": "คือช่องโหว่ที่เข้าใช้ได้โดยไม่ต้องล็อกอินให้ถูกต้อง MFA จึงอาจช่วยไม่ได้ พบได้ในอุปกรณ์อย่าง VPN และไฟร์วอลล์\nทำ: แพตช์ทันที ปิดหน้าจัดการจากอินเทอร์เน็ต ตรวจบัญชีผู้ดูแลที่ถูกสร้างใหม่ และเปลี่ยนรหัสที่อยู่ในอุปกรณ์",
+        "en": "A hole that lets someone in without a proper sign-in, so MFA may not help. It is found in devices such as VPNs and firewalls.\nDo: patch now, take the admin page off the internet, look for new admin accounts, and change passwords stored on the device"
+      }
+    },
+    {
+      "id": "edge-devices",
+      "ask": [
+        "edge device",
+        "อุปกรณ์ขอบเครือข่าย",
+        "vpn + ถูกเจาะ",
+        "ไฟร์วอลล์ + ถูกเจาะ",
+        "firewall + ถูกเจาะ",
+        "vpn + breached",
+        "firewall + breached"
+      ],
+      "title": {
+        "th": "อุปกรณ์ VPN หรือไฟร์วอลล์ถูกเจาะต้องทำอะไร",
+        "en": "What if a VPN or firewall is breached?"
+      },
+      "answer": {
+        "th": "1. จำกัดการเข้าถึงอุปกรณ์ทันที พร้อมเก็บ log และภาพระบบ\n2. ถือว่ารหัส กุญแจ และใบรับรองในเครื่องหลุดทั้งหมด\n3. ติดตั้งเฟิร์มแวร์ใหม่ตามคู่มือผู้ผลิต การแพตช์อย่างเดียวอาจไม่ลบสิ่งที่ฝังไว้\n4. เปลี่ยนรหัสและเพิกถอน session ทั้งหมด\n5. ตามหาการขยายวงจาก IP ของอุปกรณ์",
+        "en": "1. Limit access to the device now, and save its logs and a system image\n2. Assume every password, key and certificate on it is stolen\n3. Reinstall firmware as the maker says; a patch alone may leave implants\n4. Change passwords and revoke all sessions\n5. Hunt for movement coming from the device's IP"
+      }
+    },
+    {
+      "id": "exploit-terms",
+      "ask": [
+        "exploit คือ",
+        "what is an exploit",
+        "payload คือ",
+        "exploit + payload"
+      ],
+      "title": {
+        "th": "Exploit, Payload และช่องโหว่ต่างกันอย่างไร",
+        "en": "Exploit, payload and vulnerability: the difference"
+      },
+      "answer": {
+        "th": "- Vulnerability: จุดอ่อน\n- Exploit: วิธีหรือโค้ดที่ใช้จุดอ่อนนั้น\n- Payload: สิ่งที่ทำงานหลังเข้าได้ เช่น มัลแวร์\nหยุดได้ทั้งสามจุด: แพตช์จุดอ่อน ใช้ WAF หรือ EDR หยุด exploit และใช้การควบคุมโปรแกรมหยุด payload",
+        "en": "- Vulnerability: the weakness\n- Exploit: the method or code that uses it\n- Payload: what runs once inside, such as malware\nEach can be stopped: patch the weakness, stop the exploit with a WAF or EDR, and stop the payload with application control"
+      }
+    },
+    {
+      "id": "vuln-management",
+      "ask": [
+        "vulnerability management",
+        "บริหารช่องโหว่",
+        "จัดการช่องโหว่",
+        "บริหารจัดการช่องโหว่",
+        "vuln management"
+      ],
+      "title": {
+        "th": "บริหารจัดการช่องโหว่อย่างไร",
+        "en": "How to run vulnerability management"
+      },
+      "answer": {
+        "th": "1. รู้ว่ามีระบบอะไร\n2. สแกนสม่ำเสมอ ทั้งภายนอกและภายใน\n3. จัดลำดับด้วย KEV การเปิดสู่อินเทอร์เน็ต และความสำคัญ\n4. กำหนดเวลาแก้และผู้รับผิดชอบ\n5. สแกนซ้ำยืนยัน และบันทึกข้อยกเว้นพร้อมวันหมดอายุ",
+        "en": "1. Know what you have\n2. Scan regularly, outside and inside\n3. Rank by KEV, internet exposure and importance\n4. Set deadlines, with an owner\n5. Rescan to confirm, and record exceptions with an end date"
       }
     }
   ]

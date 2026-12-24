@@ -8,8 +8,12 @@
  * training it cannot make the page run anything or hang on a bad pattern.
  */
 import knowledge from "@/note-ai/knowledge.json";
+import { findChain, type Chain, type Stage } from "./chain";
+import { conceptsIn } from "./concepts";
 import { parseLog, type LogEvent, type ParsedLog } from "./parse";
 import { renderNote } from "./render";
+import { findSignals, looksGuessed, type Signal } from "./signals";
+import { cvesIn } from "./vulns";
 
 export interface Bilingual {
   th: string;
@@ -25,6 +29,8 @@ export interface Scenario {
   id: string;
   name: Bilingual;
   severity: Severity;
+  /** Where in an attack it belongs, for joining findings into one story. */
+  stage: Stage;
   /** The activity is an attack even with no sign that it worked. */
   attempt: boolean;
   /** Seeing it at all means it worked, unless every event was stopped. */
@@ -72,6 +78,8 @@ export interface Finding {
   scenario: Scenario;
   outcome: Outcome;
   lines: string[];
+  /** Understood from its meaning, with no phrase or measurement behind it. */
+  meant: boolean;
 }
 export interface AuthFact {
   source: string;
@@ -83,6 +91,12 @@ export interface Assessment {
   parsed: ParsedLog;
   findings: Finding[];
   auth: AuthFact[];
+  /** Set when several findings read as one attack. */
+  chain: Chain | null;
+  /** What was measured rather than read: rhythm, randomness, size, spelling. */
+  signals: Signal[];
+  /** CVE numbers written in the log. */
+  cves: string[];
   verdict: Verdict;
   severity: Severity;
   confidence: Confidence;
@@ -139,7 +153,7 @@ function authFacts(events: LogEvent[]): AuthFact[] {
       fact.success ??= event;
     }
   }
-  return [...bySource.values()].filter((f) => f.failures.length >= MIN_FAILURES);
+  return [...bySource.values()].filter((f) => f.failures.length >= MIN_FAILURES && looksGuessed(f.failures, MIN_FAILURES));
 }
 
 function outcomeOf(scenario: Scenario, events: LogEvent[]): Outcome {
@@ -150,15 +164,24 @@ function outcomeOf(scenario: Scenario, events: LogEvent[]): Outcome {
   return "unclear";
 }
 
-function findScenarios(parsed: ParsedLog, auth: AuthFact[], learned: Phrase[]): Finding[] {
+function findScenarios(parsed: ParsedLog, auth: AuthFact[], learned: Phrase[], signals: Signal[]): Finding[] {
   const found = new Map<string, Finding>();
-  const add = (id: string, outcome: Outcome, lines: string[]) => {
+  const add = (id: string, outcome: Outcome, lines: string[], meant = false) => {
     const scenario = SCENARIOS.find((s) => s.id === id);
-    if (scenario) found.set(id, { scenario, outcome, lines });
+    if (scenario) found.set(id, { scenario, outcome, lines, meant });
   };
   for (const scenario of SCENARIOS) {
-    const hits = parsed.events.filter((e) => shows(scenario, e.raw, learned));
+    const measured = new Set(signals.filter((s) => s.scenario === scenario.id).flatMap((s) => s.events));
+    const hits = parsed.events.filter((e) => measured.has(e) || shows(scenario, e.raw, learned));
     if (hits.length > 0) add(scenario.id, outcomeOf(scenario, hits), hits.map((e) => e.raw));
+  }
+  // Meaning is weaker proof than a known phrase, so it never replaces one, and
+  // never says by itself that something worked.
+  const meant = parsed.events.map((e) => ({ e, ids: conceptsIn(e.raw) }));
+  for (const id of new Set(meant.flatMap((m) => m.ids))) {
+    const hits = meant.filter((m) => m.ids.includes(id)).map((m) => m.e);
+    const scenario = SCENARIOS.find((s) => s.id === id);
+    if (scenario && !found.has(id)) add(id, outcomeOf({ ...scenario, certain: false }, hits), hits.map((e) => e.raw), true);
   }
   for (const fact of auth) {
     const lines = fact.failures.map((e) => e.raw);
@@ -179,20 +202,11 @@ const worst = (list: Severity[]): Severity =>
 
 type Judgement = Pick<Assessment, "verdict" | "severity" | "confidence">;
 
-function judge(parsed: ParsedLog, findings: Finding[]): Judgement {
-  const { confirmed, authorised, falseAlarm } = parsed.statements;
-  if (findings.length === 0) return { verdict: "UNDETERMINED", severity: "Low", confidence: "Low" };
-  if (falseAlarm && !confirmed) return { verdict: "FP", severity: "Low", confidence: "Medium" };
-  if (authorised && !confirmed) return { verdict: "BTP", severity: "Low", confidence: "Medium" };
-
-  const worked = findings.filter((f) => f.outcome === "succeeded");
-  if (worked.length > 0 || confirmed) {
-    const list = worked.length > 0 ? worked : findings;
-    return {
-      verdict: "TP",
-      severity: worst(list.map((f) => f.scenario.severity)),
-      confidence: confirmed ? "High" : "Medium",
-    };
+/** When nothing is known to have worked and the events are not one attack. */
+function judgeAttempts(findings: Finding[]): Judgement {
+  if (findings.every((f) => f.meant)) {
+    const stopped = findings.every((f) => f.outcome === "stopped");
+    return { verdict: "UNDETERMINED", severity: stopped ? "Low" : "Medium", confidence: "Low" };
   }
   if (findings.every((f) => f.outcome === "stopped")) {
     // A blocked call home still means something inside is infected.
@@ -205,6 +219,28 @@ function judge(parsed: ParsedLog, findings: Finding[]): Judgement {
   return { verdict: "UNDETERMINED", severity: "Medium", confidence: "Low" };
 }
 
+function judge(parsed: ParsedLog, findings: Finding[], chain: Chain | null): Judgement {
+  const { confirmed, authorised, falseAlarm } = parsed.statements;
+  if (findings.length === 0) return { verdict: "UNDETERMINED", severity: "Low", confidence: "Low" };
+  if (falseAlarm && !confirmed) return { verdict: "FP", severity: "Low", confidence: "Medium" };
+  if (authorised && !confirmed) return { verdict: "BTP", severity: "Low", confidence: "Medium" };
+
+  const worked = findings.filter((f) => f.outcome === "succeeded");
+  if (worked.length > 0 || confirmed) {
+    const list = worked.length > 0 ? worked : findings;
+    return {
+      verdict: "TP",
+      severity: worst([...list, ...(chain?.findings ?? [])].map((f) => f.scenario.severity)),
+      confidence: confirmed ? "High" : "Medium",
+    };
+  }
+  // Each step alone proves little. Three stages on one user or machine do.
+  if (chain) {
+    return { verdict: "TP", severity: worst(["High", ...chain.findings.map((f) => f.scenario.severity)]), confidence: chain.inOrder ? "High" : "Medium" };
+  }
+  return judgeAttempts(findings);
+}
+
 const ruleMatches = (rule: TeamRule, raw: string[]) => {
   const phrases = rule.find.split(",").map((p) => p.trim()).filter(Boolean);
   return raw.some((line) => phrases.some((p) => matches(line, p)));
@@ -213,14 +249,19 @@ const ruleMatches = (rule: TeamRule, raw: string[]) => {
 export function assess(log: string, rules: TeamRule[] = [], learned: Phrase[] = []): Assessment {
   const parsed = parseLog(log);
   const auth = authFacts(parsed.events);
-  const findings = findScenarios(parsed, auth, learned);
+  const signals = findSignals(parsed.events);
+  const findings = findScenarios(parsed, auth, learned, signals);
   const applied = rules.filter((r) => ruleMatches(r, log.split("\n")));
-  const judged = judge(parsed, findings);
+  const chain = findChain(findings, parsed.events);
+  const judged = judge(parsed, findings, chain);
   const forced = applied.map((r) => r.severity).filter((s): s is Severity => s !== "");
   return {
     parsed,
     findings,
     auth,
+    chain,
+    signals,
+    cves: cvesIn(log),
     ...judged,
     severity: forced.length > 0 ? worst(forced) : judged.severity,
     rules: applied,

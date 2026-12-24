@@ -27,12 +27,13 @@ export interface Area {
 }
 
 const AREAS: { id: string; name: Bilingual; members: string[] }[] = [
-  { id: "before", name: { th: "สำรวจและหลอกล่อ", en: "Scouting and lures" }, members: ["port-scan", "phishing", "payment-fraud"] },
-  { id: "identity", name: { th: "บัญชีและรหัสผ่าน", en: "Accounts and passwords" }, members: ["brute-force", "password-spray", "account-compromise", "impossible-travel", "mfa-fatigue", "credential-dump", "kerberoasting", "dcsync", "token-theft"] },
-  { id: "web", name: { th: "เว็บและแอป", en: "Web and apps" }, members: ["sql-injection", "web-exploit", "web-shell"] },
-  { id: "malware", name: { th: "มัลแวร์และการควบคุม", en: "Malware and control" }, members: ["malware", "powershell", "lolbin", "c2", "dns-tunnel", "cryptomining"] },
-  { id: "hiding", name: { th: "ฝังตัวและซ่อนตัว", en: "Staying and hiding" }, members: ["persistence", "new-admin", "defense-disabled", "log-cleared", "lateral-movement", "mail-forwarding"] },
-  { id: "impact", name: { th: "ความเสียหาย", en: "Damage" }, members: ["ransomware", "inhibit-recovery", "exfiltration", "data-destruction", "ddos"] },
+  { id: "before", name: { th: "สำรวจและหลอกล่อ", en: "Scouting and lures" }, members: ["port-scan", "web-scan", "phishing", "voice-phishing", "payment-fraud", "rogue-wifi", "arp-spoofing", "usb-threat", "exposed-service"] },
+  { id: "identity", name: { th: "บัญชีและรหัสผ่าน", en: "Accounts and passwords" }, members: ["brute-force", "password-spray", "account-compromise", "impossible-travel", "mfa-fatigue", "credential-dump", "kerberoasting", "dcsync", "token-theft", "credential-stuffing", "ad-recon", "forged-ticket", "adcs-abuse", "ntlm-relay", "decoy-touched"] },
+  { id: "web", name: { th: "เว็บและแอป", en: "Web and apps" }, members: ["sql-injection", "web-exploit", "web-shell", "xss", "api-abuse", "supply-chain"] },
+  { id: "cloud", name: { th: "คลาวด์และคอนเทนเนอร์", en: "Cloud and containers" }, members: ["container-escape", "k8s-abuse", "cloud-credentials", "cloud-exposure"] },
+  { id: "malware", name: { th: "มัลแวร์และการควบคุม", en: "Malware and control" }, members: ["malware", "powershell", "lolbin", "c2", "dns-tunnel", "cryptomining", "click-to-run", "privilege-escalation", "process-injection", "dll-sideloading"] },
+  { id: "hiding", name: { th: "ฝังตัวและซ่อนตัว", en: "Staying and hiding" }, members: ["persistence", "new-admin", "defense-disabled", "log-cleared", "lateral-movement", "mail-forwarding", "remote-tool"] },
+  { id: "impact", name: { th: "ความเสียหาย", en: "Damage" }, members: ["ransomware", "inhibit-recovery", "exfiltration", "data-destruction", "ddos", "insider-collection", "ot-command"] },
 ];
 
 /** Every scenario by area. One that training adds lands in "other". */

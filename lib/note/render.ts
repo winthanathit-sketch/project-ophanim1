@@ -1,7 +1,10 @@
 /** Lays an assessment out as the ten-part note, in one language at a time. */
+import type { Chain } from "./chain";
 import type { Assessment, AuthFact, Bilingual, Confidence, Finding, NoteMeta, Verdict } from "./engine";
+import { STAGES } from "./chain";
 import { redactSecrets } from "./mask";
 import type { LogEvent } from "./parse";
+import { cveFact } from "./vulns";
 
 type Lang = keyof Bilingual;
 
@@ -55,6 +58,10 @@ function reason(a: Assessment, lang: Lang): { severity: string; confidence: stri
     return { severity: text, confidence: text };
   }
   const main = a.findings[0];
+  if (a.chain && main.outcome !== "succeeded" && !a.rules.some((r) => r.severity)) {
+    const text = pick(`พบ ${a.chain.stages.length} ขั้นของการโจมตีที่เกี่ยวข้องกัน`, `${a.chain.stages.length} related stages of an attack`);
+    return { severity: text, confidence: text };
+  }
   const byRule = a.rules.some((r) => r.severity);
   const confidence = a.parsed.statements.confirmed
     ? pick("มีผู้ยืนยันเหตุการณ์", "a person confirmed the event")
@@ -121,7 +128,17 @@ function authLine(f: AuthFact, lang: Lang): string {
 function evidence(a: Assessment, lang: Lang): string[] {
   const covered = new Set(a.auth.flatMap((f) => f.failures.map((e) => e.raw)));
   const lines = a.findings.flatMap((f) => f.lines).filter((l) => !covered.has(l));
-  return [...a.auth.map((f) => authLine(f, lang)), ...[...new Set(lines)].slice(0, 8).map(clip)];
+  return [...a.auth.map((f) => authLine(f, lang)), ...a.signals.map((s) => s.fact[lang]), ...a.cves.map((id) => cveFact(id)[lang]), ...[...new Set(lines)].slice(0, 8).map(clip)];
+}
+
+/** The steps of one attack, in the order attacks usually run. */
+function chainLine({ links, stages, findings, inOrder }: Chain, lang: Lang): string {
+  const path = stages.map((s) => `${STAGES[s][lang]} (${findings.filter((f) => f.scenario.stage === s).map((f) => f.scenario.name[lang]).join(", ")})`).join(" → ");
+  const link = links.join(", ");
+  const order = inOrder ? { th: " เรียงตามเวลาจริง", en: ", in the order attacks run" }[lang] : "";
+  return lang === "th"
+    ? `เหตุการณ์เหล่านี้น่าจะเป็นการโจมตีเดียวกัน เพราะเชื่อมกันด้วย ${link} และครอบคลุม ${stages.length} ขั้น${order}: ${path}`
+    : `These events read as one attack: they are joined by ${link} and cover ${stages.length} stages${order}: ${path}`;
 }
 
 function analysis(a: Assessment, lang: Lang): string[] {
@@ -129,11 +146,15 @@ function analysis(a: Assessment, lang: Lang): string[] {
     const ids = s.techniques.map((t) => `${t.id} ${t.name}`).join(", ");
     return `${s.analysis[lang]} (${ids})`;
   });
+  if (a.chain) out.unshift(chainLine(a.chain, lang));
   return [...out, ...a.rules.map((r) => r[lang]).filter(Boolean)];
 }
 
 function unknowns(a: Assessment, lang: Lang): string[] {
   const out = a.findings.slice(0, 4).flatMap((f) => f.scenario.unknowns.map((u) => u[lang]));
+  if (a.cves.length > 0) {
+    out.push(lang === "th" ? "ระบบปลายทางใช้เวอร์ชันที่มีช่องโหว่ตาม CVE นี้หรือไม่" : "Whether the target runs a version this CVE affects");
+  }
   if (a.parsed.timezone === "unknown" && a.parsed.events.some((e) => e.time)) {
     out.push(lang === "th" ? "Timezone ของ log จึงแสดงเวลาตามต้นฉบับ" : "The log's timezone, so times are shown as written");
   }

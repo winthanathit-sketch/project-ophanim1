@@ -10,6 +10,7 @@ Read `note-ai/rules.json`. Rule 1: nothing entered on the site may train any AI.
 
 - `note-ai/orders.json`: what Gemini should teach next.
 - `note-ai/knowledge.json`: what it knows. One entry per attack scenario.
+- `note-ai/concepts.json`: words by idea, and which ideas together mean a scenario. Prefer adding a word here to adding a phrase in `knowledge.json`: one word widens every rule that uses the idea.
 - `note-ai/cases.json`: the exam. A made-up log and the correct answer.
 - `note-ai/topics.json`: answers for the question page. `ask` holds phrases a person would type. Keep answers defensive, in both languages, and leave out laws, figures or versions you have not checked.
 

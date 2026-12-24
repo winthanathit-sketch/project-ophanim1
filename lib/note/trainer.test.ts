@@ -4,7 +4,7 @@ import { assess, SCENARIOS } from "./engine";
 import { cleanPhrase, judge, readLesson, scenarioById, trainingPrompt } from "./trainer";
 
 const lesson = {
-  attacks: ["FILE03 4,812 files renamed to .locked", "FILE04 restore note dropped in every folder"],
+  attacks: ["FILE03 4,812 documents renamed to .locked", "FILE04 restore note dropped in every folder"],
   normals: ["Photos renamed by user", "Quarterly report on ransomware", "Printer restarted"],
   phrases: ["renamed to + .locked", "renamed", "never seen anywhere", "restore note dropped"],
 };

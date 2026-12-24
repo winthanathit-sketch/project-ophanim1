@@ -4,6 +4,8 @@
  */
 import topics from "@/note-ai/topics.json";
 import { matches, SCENARIOS, type Bilingual, type Scenario } from "./engine";
+import { editDistance } from "./text";
+import { lookUp } from "./vulns";
 
 export interface Answer {
   id: string;
@@ -35,12 +37,85 @@ function namesOf(s: Scenario): string[] {
   });
 }
 
-/** What the AI itself knows about a question, the best two answers. */
+/** The longest of these phrases in the question. A longer one says more about
+ *  what is being asked, so "red team" beats "team". */
+const fit = (question: string, phrases: string[]) =>
+  Math.max(0, ...phrases.filter((p) => matches(question, p)).map((p) => p.length));
+
+const ENGLISH = /[a-z][a-z0-9]+/g;
+const NEAR_MIN = 5;
+/** Every English word the AI answers to, for repairing a misspelt one. */
+const KNOWN = [...new Set([...TOPICS.flatMap((t) => t.ask), ...SCENARIOS.flatMap((s) => [...namesOf(s), ...s.find])]
+  .flatMap((p) => p.toLowerCase().match(ENGLISH) ?? []))].filter((w) => w.length >= NEAR_MIN);
+
+/** Repair misspelt words: one slip, or two in a long word. */
+function repair(question: string): string {
+  return question.toLowerCase().replace(ENGLISH, (word) => {
+    if (word.length < NEAR_MIN || KNOWN.includes(word)) return word;
+    const limit = word.length >= 8 ? 2 : 1;
+    const near = KNOWN.map((k) => ({ k, d: editDistance(word, k, limit) })).filter((n) => n.d <= limit).sort((a, b) => a.d - b.d);
+    return near[0]?.k ?? word;
+  });
+}
+
+const FILLER = new Set(["what", "how", "the", "and", "for", "are", "does", "should", "can", "you", "with", "why", "when", "this", "that", "from", "our", "about", "which", "there", "have", "will", "into", "best", "way", "today", "make", "use", "get"]);
+const termsOf = (text: string) => (text.toLowerCase().match(ENGLISH) ?? []).filter((w) => w.length > 2 && !FILLER.has(w));
+
+/** BM25, as search engines use: rare words count more, long texts count less. */
+const DOCS = [
+  ...TOPICS.map((t) => ({ terms: termsOf(`${t.title.en} ${t.title.en} ${t.answer.en} ${t.answer.th}`), make: (): Answer => ({ id: t.id, title: t.title, text: t.answer }) })),
+  ...SCENARIOS.map((s) => ({ terms: termsOf(`${s.name.en} ${s.name.en} ${s.analysis.en} ${s.steps.map((x) => x.en).join(" ")}`), make: () => aboutScenario(s) })),
+];
+const LENGTH = DOCS.reduce((n, d) => n + d.terms.length, 0) / DOCS.length;
+const [K1, B] = [1.2, 0.75];
+
+function search(question: string): Answer[] {
+  const terms = [...new Set(termsOf(question))];
+  const weight = (term: string) => {
+    const n = DOCS.filter((d) => d.terms.includes(term)).length;
+    return n === 0 ? 0 : Math.log(1 + (DOCS.length - n + 0.5) / (n + 0.5));
+  };
+  const known = terms.filter((t) => weight(t) > 0);
+  // Two words that mean something here, and most of the question. A stray
+  // shared word is not an answer.
+  if (known.length < 2 || known.length / terms.length < 0.6) return [];
+  const best = DOCS.map((d) => {
+    const hits = known.filter((t) => d.terms.includes(t));
+    const score = hits.reduce((sum, t) => {
+      const f = d.terms.filter((w) => w === t).length;
+      return sum + (weight(t) * f * (K1 + 1)) / (f + K1 * (1 - B + (B * d.terms.length) / LENGTH));
+    }, 0);
+    return { score, all: hits.length >= Math.min(known.length, 2), make: d.make };
+  });
+  return best.filter((d) => d.all).sort((a, b) => b.score - a.score).slice(0, 1).map((d) => d.make());
+}
+
+function byPhrase(asked: string): Answer[] {
+  const found = [
+    ...TOPICS.map((t) => ({
+      score: asked === t.title.th || asked === t.title.en ? Infinity : fit(asked, t.ask),
+      make: (): Answer => ({ id: t.id, title: t.title, text: t.answer }),
+    })),
+    ...SCENARIOS.map((s) => ({ score: fit(asked, [...namesOf(s), ...s.find]), make: () => aboutScenario(s) })),
+  ];
+  return found
+    .filter((f) => f.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+    .map((f) => f.make());
+}
+
+/** What the AI itself knows about a question, the best two answers: a CVE,
+ *  technique or product it names, then by phrase, then with misspellings repaired, then the closest text. */
 export function answer(question: string): Answer[] {
-  const topic = TOPICS.filter((t) => question === t.title.th || question === t.title.en || t.ask.some((a) => matches(question, a)))
-    .map((t) => ({ id: t.id, title: t.title, text: t.answer }));
-  const scenario = SCENARIOS.filter((s) => [...namesOf(s), ...s.find].some((n) => matches(question, n))).map(aboutScenario);
-  return [...topic, ...scenario].slice(0, 2);
+  const asked = question.trim();
+  const named = lookUp(asked);
+  if (named.length > 0) return named;
+  const direct = byPhrase(asked);
+  if (direct.length > 0) return direct;
+  const fixed = repair(asked);
+  const repaired = byPhrase(fixed);
+  return repaired.length > 0 ? repaired : search(fixed);
 }
 
 export function askPrompt(question: string): string {

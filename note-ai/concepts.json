@@ -1,0 +1,849 @@
+{
+  "version": 1,
+  "concepts": {
+    "delete": [
+      "delete",
+      "deleted",
+      "deletes",
+      "deleting",
+      "remove",
+      "removed",
+      "wipe",
+      "wiped",
+      "erase",
+      "erased",
+      "destroyed",
+      "purged",
+      "ลบ"
+    ],
+    "backup": [
+      "backup",
+      "backups",
+      "shadow copy",
+      "shadow copies",
+      "restore point",
+      "restore points",
+      "recovery point",
+      "recovery points",
+      "snapshot",
+      "snapshots",
+      "vss",
+      "ข้อมูลสำรอง",
+      "จุดกู้คืน"
+    ],
+    "disable": [
+      "disabled",
+      "disable",
+      "turned off",
+      "turn off",
+      "switched off",
+      "stopped",
+      "killed",
+      "uninstalled",
+      "unloaded",
+      "suspended",
+      "terminated",
+      "ปิดการทำงาน",
+      "ถูกปิด",
+      "ถอนการติดตั้ง",
+      "ถูกปิดโดย"
+    ],
+    "protection": [
+      "antivirus",
+      "anti-virus",
+      "edr",
+      "defender",
+      "endpoint protection",
+      "security sensor",
+      "security agent",
+      "real-time protection",
+      "host firewall",
+      "security service",
+      "ระบบป้องกัน",
+      "แอนติไวรัส"
+    ],
+    "logs": [
+      "audit log",
+      "audit logs",
+      "event log",
+      "event logs",
+      "security log",
+      "security logs",
+      "audit logging",
+      "logging",
+      "audit trail",
+      "log files",
+      "บันทึกเหตุการณ์",
+      "ไฟล์ log"
+    ],
+    "encrypt": [
+      "encrypted",
+      "encrypting",
+      "encrypts",
+      "scrambled",
+      "made unreadable",
+      "ถูกเข้ารหัส",
+      "เปิดไม่ได้"
+    ],
+    "files": [
+      "files",
+      "documents",
+      "file shares",
+      "shared folders",
+      "shared drive",
+      "ไฟล์",
+      "เอกสาร"
+    ],
+    "many": [
+      "thousands",
+      "hundreds",
+      "mass",
+      "bulk",
+      "large number",
+      "large volume",
+      "huge",
+      "repeated",
+      "repeatedly",
+      "multiple",
+      "many",
+      "dozens",
+      "within seconds",
+      "within minutes",
+      "in a row",
+      "gb",
+      "tb",
+      "จำนวนมาก",
+      "หลายครั้ง",
+      "หลายร้อย",
+      "หลายพัน",
+      "ติดกัน"
+    ],
+    "outward": [
+      "uploaded",
+      "upload",
+      "uploading",
+      "sent",
+      "sending",
+      "transferred",
+      "transfer",
+      "copied",
+      "pushed",
+      "ส่งออก",
+      "อัปโหลด",
+      "ส่งข้อมูล"
+    ],
+    "outside": [
+      "external",
+      "outside the company",
+      "personal cloud",
+      "personal email",
+      "personal drive",
+      "dropbox",
+      "google drive",
+      "file sharing site",
+      "unknown server",
+      "foreign server",
+      "ภายนอก",
+      "อีเมลส่วนตัว",
+      "คลาวด์ส่วนตัว"
+    ],
+    "grant": [
+      "granted",
+      "added",
+      "promoted",
+      "assigned",
+      "elevated",
+      "given",
+      "gave",
+      "ถูกเพิ่ม",
+      "ให้สิทธิ์",
+      "เพิ่มเข้า"
+    ],
+    "privileged": [
+      "domain admin",
+      "domain admins",
+      "administrators",
+      "administrator rights",
+      "admin rights",
+      "global admin",
+      "global administrator",
+      "owner role",
+      "root access",
+      "superuser",
+      "full control",
+      "กลุ่มผู้ดูแล",
+      "สิทธิ์ผู้ดูแล"
+    ],
+    "failed": [
+      "failed",
+      "failure",
+      "failures",
+      "invalid",
+      "wrong",
+      "incorrect",
+      "rejected",
+      "unsuccessful",
+      "ผิด",
+      "ไม่สำเร็จ",
+      "ล้มเหลว"
+    ],
+    "login": [
+      "login",
+      "logins",
+      "log in",
+      "logon",
+      "logons",
+      "sign-in",
+      "sign-ins",
+      "sign in",
+      "password",
+      "passwords",
+      "authentication",
+      "ล็อกอิน",
+      "เข้าสู่ระบบ",
+      "รหัสผ่าน"
+    ],
+    "loggedin": [
+      "logged in",
+      "logged on",
+      "signed in",
+      "login",
+      "logon",
+      "sign-in",
+      "ล็อกอิน",
+      "เข้าสู่ระบบ"
+    ],
+    "manyaccounts": [
+      "different accounts",
+      "several accounts",
+      "many accounts",
+      "multiple accounts",
+      "many users",
+      "multiple users",
+      "different users",
+      "across accounts",
+      "every account",
+      "หลายบัญชี",
+      "หลายผู้ใช้"
+    ],
+    "faraway": [
+      "two countries",
+      "different countries",
+      "new country",
+      "another country",
+      "foreign country",
+      "never seen country",
+      "another continent",
+      "คนละประเทศ",
+      "ต่างประเทศ"
+    ],
+    "prompt": [
+      "mfa",
+      "push notification",
+      "push notifications",
+      "push prompt",
+      "push prompts",
+      "authenticator",
+      "approval requests",
+      "otp",
+      "คำขออนุมัติ"
+    ],
+    "email": [
+      "email",
+      "emails",
+      "e-mail",
+      "mail",
+      "message",
+      "attachment",
+      "อีเมล",
+      "ข้อความ"
+    ],
+    "fake": [
+      "fake",
+      "spoofed",
+      "impersonating",
+      "impersonates",
+      "lookalike",
+      "look-alike",
+      "pretending",
+      "bogus",
+      "counterfeit",
+      "ปลอม",
+      "แอบอ้าง",
+      "หลอก"
+    ],
+    "read": [
+      "read",
+      "reading",
+      "dumped",
+      "dump",
+      "accessed",
+      "extracted",
+      "copied",
+      "exported",
+      "harvested",
+      "อ่าน",
+      "คัดลอก",
+      "ดึง"
+    ],
+    "secretstore": [
+      "lsass",
+      "sam database",
+      "sam hive",
+      "credential store",
+      "credential manager",
+      "ntds",
+      "browser passwords",
+      "saved passwords",
+      "password hashes",
+      "password vault",
+      "รหัสผ่านที่บันทึก"
+    ],
+    "run": [
+      "executed",
+      "started",
+      "created",
+      "launched",
+      "ran",
+      "spawned",
+      "installed",
+      "child process",
+      "สั่งรัน",
+      "เปิดโปรแกรม"
+    ],
+    "otherhosts": [
+      "another host",
+      "other hosts",
+      "another machine",
+      "other machines",
+      "multiple hosts",
+      "multiple machines",
+      "many machines",
+      "several servers",
+      "neighbouring host",
+      "หลายเครื่อง",
+      "เครื่องอื่น"
+    ],
+    "remote": [
+      "remote",
+      "remotely",
+      "over smb",
+      "over the network",
+      "over winrm",
+      "over rdp",
+      "จากระยะไกล",
+      "ผ่านเครือข่าย"
+    ],
+    "autostart": [
+      "startup folder",
+      "autorun",
+      "run key",
+      "scheduled task",
+      "cron job",
+      "at boot",
+      "at startup",
+      "every reboot",
+      "launch agent",
+      "startup item",
+      "ตอนเปิดเครื่อง"
+    ],
+    "oddplace": [
+      "temp folder",
+      "temp directory",
+      "\\temp\\",
+      "appdata",
+      "/tmp/",
+      "hidden folder",
+      "public folder",
+      "unknown program",
+      "unknown file",
+      "unsigned program",
+      "โฟลเดอร์ชั่วคราว",
+      "โปรแกรมไม่รู้จัก"
+    ],
+    "webserver": [
+      "web server",
+      "iis",
+      "apache",
+      "nginx",
+      "tomcat",
+      "w3wp",
+      "httpd",
+      "เว็บเซิร์ฟเวอร์"
+    ],
+    "shell": [
+      "shell",
+      "cmd.exe",
+      "bash",
+      "/bin/sh",
+      "powershell",
+      "powershell.exe",
+      "command prompt",
+      "command line"
+    ],
+    "office": [
+      "microsoft word",
+      "ms word",
+      "excel",
+      "outlook",
+      "winword",
+      "word document",
+      "spreadsheet",
+      "macro",
+      "pdf reader",
+      "ไฟล์ word",
+      "ไฟล์ excel"
+    ],
+    "outbound": [
+      "outbound",
+      "connecting",
+      "connects",
+      "connected",
+      "connection",
+      "connections",
+      "contacting",
+      "contacted",
+      "calls out",
+      "called out",
+      "traffic to",
+      "ติดต่อ",
+      "เชื่อมต่อ"
+    ],
+    "badhost": [
+      "rare domain",
+      "newly registered domain",
+      "new domain",
+      "suspicious domain",
+      "malicious ip",
+      "malicious domain",
+      "known bad",
+      "low reputation",
+      "bad reputation",
+      "threat feed",
+      "tor exit",
+      "tor node",
+      "โดเมนน่าสงสัย",
+      "ip อันตราย"
+    ],
+    "dns": [
+      "dns"
+    ],
+    "oddname": [
+      "long subdomains",
+      "long subdomain",
+      "encoded",
+      "unusually long",
+      "txt records",
+      "random subdomains",
+      "ชื่อยาวผิดปกติ"
+    ],
+    "probe": [
+      "probed",
+      "probing",
+      "scanned",
+      "scanning",
+      "swept",
+      "enumerated",
+      "enumerating",
+      "connection attempts",
+      "สแกน"
+    ],
+    "ports": [
+      "ports",
+      "hosts",
+      "services",
+      "addresses",
+      "พอร์ต"
+    ],
+    "bank": [
+      "bank account",
+      "account number",
+      "payment details",
+      "bank details",
+      "payee",
+      "บัญชีธนาคาร",
+      "เลขบัญชี",
+      "บัญชีรับเงิน"
+    ],
+    "change": [
+      "changed",
+      "change",
+      "new",
+      "updated",
+      "different",
+      "replace",
+      "เปลี่ยน",
+      "แก้ไข"
+    ],
+    "business": [
+      "supplier",
+      "vendor",
+      "invoice",
+      "executive",
+      "ceo",
+      "finance",
+      "คู่ค้า",
+      "ผู้บริหาร",
+      "ใบแจ้งหนี้",
+      "ฝ่ายบัญชี"
+    ],
+    "data": [
+      "database",
+      "databases",
+      "tables",
+      "virtual machines",
+      "vms",
+      "storage",
+      "buckets",
+      "volumes",
+      "servers",
+      "ฐานข้อมูล"
+    ],
+    "token": [
+      "session token",
+      "access token",
+      "session cookie",
+      "session cookies",
+      "api key",
+      "api keys",
+      "access key",
+      "access keys",
+      "secret key",
+      "credentials",
+      "โทเคน"
+    ],
+    "leaked": [
+      "leaked",
+      "stolen",
+      "exposed",
+      "public repository",
+      "public repo",
+      "replayed",
+      "reused from",
+      "posted online",
+      "หลุด",
+      "ถูกขโมย"
+    ],
+    "mailrule": [
+      "mail rule",
+      "inbox rule",
+      "mailbox rule",
+      "forwarding",
+      "forwards",
+      "forwarded automatically",
+      "กฎกล่องจดหมาย",
+      "ส่งต่ออัตโนมัติ"
+    ],
+    "gained": [
+      "gained",
+      "obtained",
+      "escalated",
+      "elevated",
+      "became",
+      "ได้สิทธิ์"
+    ],
+    "cloudstore": [
+      "bucket",
+      "blob",
+      "cloud storage",
+      "storage container",
+      "storage account",
+      "file share"
+    ],
+    "public": [
+      "public",
+      "publicly",
+      "anonymous",
+      "everyone",
+      "anyone",
+      "open to the internet",
+      "สาธารณะ"
+    ],
+    "collected": [
+      "downloaded",
+      "copied",
+      "exported",
+      "collected",
+      "ดาวน์โหลด",
+      "คัดลอก"
+    ],
+    "sensitive": [
+      "customer",
+      "customers",
+      "confidential",
+      "hr records",
+      "payroll",
+      "source code",
+      "personal data",
+      "ลูกค้า",
+      "ความลับ",
+      "เงินเดือน"
+    ],
+    "routine": [
+      "retention",
+      "rotation",
+      "rotated",
+      "scheduled",
+      "schedule",
+      "maintenance",
+      "policy",
+      "planned",
+      "lifecycle",
+      "expired",
+      "approved",
+      "ticket",
+      "upgrade",
+      "update",
+      "updated",
+      "patch",
+      "patched",
+      "drill",
+      "training",
+      "course",
+      "lesson",
+      "report",
+      "article",
+      "newsletter",
+      "documentation",
+      "guide",
+      "reminder",
+      "webinar",
+      "by it team",
+      "help desk",
+      "helpdesk",
+      "onboarding",
+      "ตามกำหนด",
+      "บำรุงรักษา",
+      "อบรม",
+      "นโยบาย",
+      "รายงาน",
+      "คู่มือ",
+      "อนุมัติ",
+      "unused",
+      "test project",
+      "class",
+      "classroom",
+      "invitation",
+      "invitations"
+    ],
+    "negation": [
+      "no",
+      "not",
+      "never",
+      "without",
+      "0",
+      "zero",
+      "none",
+      "ไม่มี",
+      "ไม่ได้",
+      "ไม่พบ",
+      "nothing",
+      "nobody",
+      "neither",
+      "unable to",
+      "failed to"
+    ]
+  },
+  "rules": [
+    {
+      "scenario": "inhibit-recovery",
+      "all": [
+        "delete",
+        "backup"
+      ]
+    },
+    {
+      "scenario": "defense-disabled",
+      "all": [
+        "disable",
+        "protection"
+      ]
+    },
+    {
+      "scenario": "defense-disabled",
+      "all": [
+        "disable",
+        "logs"
+      ]
+    },
+    {
+      "scenario": "log-cleared",
+      "all": [
+        "delete",
+        "logs"
+      ]
+    },
+    {
+      "scenario": "ransomware",
+      "all": [
+        "encrypt",
+        "files",
+        "many"
+      ]
+    },
+    {
+      "scenario": "exfiltration",
+      "all": [
+        "outward",
+        "outside",
+        "many"
+      ]
+    },
+    {
+      "scenario": "new-admin",
+      "all": [
+        "grant",
+        "privileged"
+      ]
+    },
+    {
+      "scenario": "brute-force",
+      "all": [
+        "failed",
+        "login",
+        "many"
+      ]
+    },
+    {
+      "scenario": "password-spray",
+      "all": [
+        "failed",
+        "login",
+        "manyaccounts"
+      ]
+    },
+    {
+      "scenario": "impossible-travel",
+      "all": [
+        "loggedin",
+        "faraway"
+      ]
+    },
+    {
+      "scenario": "mfa-fatigue",
+      "all": [
+        "prompt",
+        "many"
+      ]
+    },
+    {
+      "scenario": "phishing",
+      "all": [
+        "email",
+        "fake"
+      ]
+    },
+    {
+      "scenario": "credential-dump",
+      "all": [
+        "read",
+        "secretstore"
+      ]
+    },
+    {
+      "scenario": "lateral-movement",
+      "all": [
+        "remote",
+        "run",
+        "otherhosts"
+      ]
+    },
+    {
+      "scenario": "persistence",
+      "all": [
+        "autostart",
+        "oddplace"
+      ]
+    },
+    {
+      "scenario": "web-shell",
+      "all": [
+        "webserver",
+        "run",
+        "shell"
+      ]
+    },
+    {
+      "scenario": "malware",
+      "all": [
+        "office",
+        "run",
+        "shell"
+      ]
+    },
+    {
+      "scenario": "c2",
+      "all": [
+        "outbound",
+        "badhost"
+      ]
+    },
+    {
+      "scenario": "dns-tunnel",
+      "all": [
+        "dns",
+        "oddname"
+      ]
+    },
+    {
+      "scenario": "port-scan",
+      "all": [
+        "probe",
+        "ports",
+        "many"
+      ]
+    },
+    {
+      "scenario": "payment-fraud",
+      "all": [
+        "bank",
+        "change",
+        "business"
+      ]
+    },
+    {
+      "scenario": "data-destruction",
+      "all": [
+        "delete",
+        "data",
+        "many"
+      ]
+    },
+    {
+      "scenario": "token-theft",
+      "all": [
+        "token",
+        "leaked"
+      ]
+    },
+    {
+      "scenario": "mail-forwarding",
+      "all": [
+        "mailrule",
+        "outside"
+      ]
+    },
+    {
+      "scenario": "privilege-escalation",
+      "all": [
+        "gained",
+        "privileged"
+      ]
+    },
+    {
+      "scenario": "cloud-exposure",
+      "all": [
+        "cloudstore",
+        "public"
+      ]
+    },
+    {
+      "scenario": "insider-collection",
+      "all": [
+        "collected",
+        "sensitive",
+        "many"
+      ]
+    }
+  ]
+}
