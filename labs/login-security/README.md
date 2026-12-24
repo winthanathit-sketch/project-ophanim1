@@ -26,6 +26,10 @@
 
 ตัวจัดประเภทเทคนิคใช้ตัวอย่างที่แต่งขึ้นใน security-learning.mjs เท่านั้น หากสัญญาณไม่ชัดจะไม่จัดประเภท การตรวจสอบนี้จำกัดเฉพาะเว็บทดลองที่สร้างชั่วคราวในเครื่อง
 
+เมื่ออยู่ใน repository ให้ใช้ `bun labs/login-security/project-runner.ts` เพื่อเรียก AI จาก `lib/note/engine.ts` โดยตรง ตัววิเคราะห์เลือกการตรวจต่อจากชุดที่กำหนดไว้บน 127.0.0.1 ผลที่ไม่ตรงหรือไม่สามารถวิเคราะห์ได้ต้องให้คนตรวจ บททดสอบนี้ไม่มีเป้าหมายภายนอก
+
+ดูบันทึกข้อค้นพบและผลแก้ใน `findings.md` การฝึกของโครงการผ่าน `note-ai/` ต้องผ่านการตรวจและอนุมัติตามกติกาของโครงการ
+
 แนวทางอ้างอิงจาก OWASP [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), [Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) และ [CSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
 
 ## ขอบเขต
