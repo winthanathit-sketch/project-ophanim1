@@ -3798,6 +3798,50 @@
         "severity": "Low",
         "scenarios": []
       }
+    },
+    {
+      "id": "shared-gateway-three-users",
+      "log": [
+        "2026-12-24 09:00:00 login failed user=alice src=198.51.100.12",
+        "2026-12-24 09:00:01 login failed user=bob src=198.51.100.12",
+        "2026-12-24 09:00:02 login failed user=carol src=198.51.100.12"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "unrelated-login-after-failures",
+      "log": [
+        "2026-12-24 09:01:00 login failed user=alice src=198.51.100.13",
+        "2026-12-24 09:01:01 login failed user=alice src=198.51.100.13",
+        "2026-12-24 09:01:02 login failed user=alice src=198.51.100.13",
+        "2026-12-24 09:01:03 login accepted user=bob src=198.51.100.13"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "brute-force"
+        ]
+      }
+    },
+    {
+      "id": "same-user-repeated-failures",
+      "log": [
+        "2026-12-24 09:02:00 login failed user=student src=198.51.100.14",
+        "2026-12-24 09:02:01 login failed user=student src=198.51.100.14",
+        "2026-12-24 09:02:02 login failed user=student src=198.51.100.14"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "brute-force"
+        ]
+      }
     }
   ]
 }

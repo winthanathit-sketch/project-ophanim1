@@ -149,11 +149,20 @@ function authFacts(events: LogEvent[]): AuthFact[] {
     if (event.outcome === "failed") {
       fact.failures.push(event);
       if (event.user && !fact.users.includes(event.user)) fact.users.push(event.user);
-    } else if (event.outcome === "ok" && fact.failures.length >= MIN_FAILURES) {
+    } else if (event.outcome === "ok" && fact.failures.length >= MIN_FAILURES && event.user && fact.users.includes(event.user)) {
       fact.success ??= event;
     }
   }
-  return [...bySource.values()].filter((f) => f.failures.length >= MIN_FAILURES && looksGuessed(f.failures, MIN_FAILURES));
+  return [...bySource.values()].filter((f) => {
+    if (f.failures.length < MIN_FAILURES || !looksGuessed(f.failures, MIN_FAILURES)) return false;
+    if (f.users.length >= SPRAY_USERS) return true;
+    // Several users behind a shared gateway do not establish guessing against
+    // one account. Require repeated failures for the same identified account.
+    return f.users.some((user) => {
+      const attempts = f.failures.filter((event) => event.user === user);
+      return attempts.length >= MIN_FAILURES && looksGuessed(attempts, MIN_FAILURES);
+    });
+  });
 }
 
 function outcomeOf(scenario: Scenario, events: LogEvent[]): Outcome {
