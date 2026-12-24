@@ -9,6 +9,7 @@
  */
 import knowledge from "@/note-ai/knowledge.json";
 import { findChain, type Chain, type Stage } from "./chain";
+import { conceptsIn } from "./concepts";
 import { parseLog, type LogEvent, type ParsedLog } from "./parse";
 import { renderNote } from "./render";
 import { findSignals, looksGuessed, type Signal } from "./signals";
@@ -76,6 +77,8 @@ export interface Finding {
   scenario: Scenario;
   outcome: Outcome;
   lines: string[];
+  /** Understood from its meaning, with no phrase or measurement behind it. */
+  meant: boolean;
 }
 export interface AuthFact {
   source: string;
@@ -160,14 +163,22 @@ function outcomeOf(scenario: Scenario, events: LogEvent[]): Outcome {
 
 function findScenarios(parsed: ParsedLog, auth: AuthFact[], learned: Phrase[], signals: Signal[]): Finding[] {
   const found = new Map<string, Finding>();
-  const add = (id: string, outcome: Outcome, lines: string[]) => {
+  const add = (id: string, outcome: Outcome, lines: string[], meant = false) => {
     const scenario = SCENARIOS.find((s) => s.id === id);
-    if (scenario) found.set(id, { scenario, outcome, lines });
+    if (scenario) found.set(id, { scenario, outcome, lines, meant });
   };
   for (const scenario of SCENARIOS) {
     const measured = new Set(signals.filter((s) => s.scenario === scenario.id).flatMap((s) => s.events));
     const hits = parsed.events.filter((e) => measured.has(e) || shows(scenario, e.raw, learned));
     if (hits.length > 0) add(scenario.id, outcomeOf(scenario, hits), hits.map((e) => e.raw));
+  }
+  // Meaning is weaker proof than a known phrase, so it fills gaps only, and
+  // never says by itself that something worked.
+  const meant = parsed.events.map((e) => ({ e, ids: found.size > 0 && [...found.values()].some((f) => f.lines.includes(e.raw)) ? [] : conceptsIn(e.raw) }));
+  for (const id of new Set(meant.flatMap((m) => m.ids))) {
+    const hits = meant.filter((m) => m.ids.includes(id)).map((m) => m.e);
+    const scenario = SCENARIOS.find((s) => s.id === id);
+    if (scenario && !found.has(id)) add(id, outcomeOf({ ...scenario, certain: false }, hits), hits.map((e) => e.raw), true);
   }
   for (const fact of auth) {
     const lines = fact.failures.map((e) => e.raw);
@@ -190,6 +201,10 @@ type Judgement = Pick<Assessment, "verdict" | "severity" | "confidence">;
 
 /** When nothing is known to have worked and the events are not one attack. */
 function judgeAttempts(findings: Finding[]): Judgement {
+  if (findings.every((f) => f.meant)) {
+    const stopped = findings.every((f) => f.outcome === "stopped");
+    return { verdict: "UNDETERMINED", severity: stopped ? "Low" : "Medium", confidence: "Low" };
+  }
   if (findings.every((f) => f.outcome === "stopped")) {
     // A blocked call home still means something inside is infected.
     const inside = findings.some((f) => f.scenario.id === "c2" || f.scenario.id === "dns-tunnel");
