@@ -8,19 +8,19 @@
         "en": "Nothing entered on this site may train any AI: not logs, notes, questions, team instructions or IOCs."
       },
       "how": {
-        "th": "การฝึกส่งเฉพาะรหัสเรื่อง และรับเฉพาะคำที่ Gemini แต่งจากความรู้สาธารณะ ระบบไม่เรียนจากการแก้โน้ต และไม่ส่งข้อความผู้ใช้ด้วย key ฟรี",
-        "en": "Training sends only a topic id and accepts only phrases Gemini made from public knowledge. The AI does not learn from edits, and no user text goes out with a free key."
+        "th": "การฝึกส่งเฉพาะความรู้และใบสั่งฝึกที่เปิดเผยใน git และรับเฉพาะคำที่ Gemini แต่งขึ้น ระบบไม่เรียนจากการแก้โน้ต และไม่ส่งข้อความผู้ใช้ด้วย key ฟรี",
+        "en": "Training sends only the knowledge and orders published in git and accepts only phrases Gemini made up. The AI does not learn from edits, and no user text goes out with a free key."
       }
     },
     {
       "id": "no-silent-sending",
       "rule": {
-        "th": "ห้ามส่งข้อมูลออกโดยที่ผู้ใช้ไม่ได้กด และต้องซ่อนข้อมูลภายในก่อนส่งให้ Gemini",
-        "en": "Never send data out unless the user presses a button, and hide internal data before sending it to Gemini."
+        "th": "ห้ามส่งข้อมูลของผู้ใช้ออกโดยที่ผู้ใช้ไม่ได้กด และต้องซ่อนข้อมูลภายในก่อนส่งให้ Gemini",
+        "en": "Never send a user's data out unless they press a button, and hide internal data before sending it to Gemini."
       },
       "how": {
-        "th": "log ถูกวิเคราะห์ในเบราว์เซอร์ การซ่อนทำก่อนออกจากเครื่อง",
-        "en": "Logs are analysed in the browser, and hiding happens before anything leaves it."
+        "th": "log ถูกวิเคราะห์ในเบราว์เซอร์ การซ่อนทำก่อนออกจากเครื่อง ส่วนการฝึกอัตโนมัติไม่มีข้อมูลผู้ใช้",
+        "en": "Logs are analysed in the browser, and hiding happens before anything leaves it. Automatic training holds no user data."
       }
     },
     {

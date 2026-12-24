@@ -9,6 +9,7 @@
  * /note/brain stays honest.
  */
 import training from "@/note-ai/cases.json";
+import type { Order } from "./orders";
 import { assess, SCENARIOS, type Phrase, type Scenario } from "./engine";
 
 export interface Lesson {
@@ -23,11 +24,12 @@ export interface Judged {
   rejected: number;
 }
 
-export function trainingPrompt(s: Scenario, known: string[]): string {
+export function trainingPrompt(s: Scenario, known: string[], order?: Order): string {
+  const lesson = order ? `\n\nThis lesson, set by a teacher: ${order.teach}` : "";
   return `You are a senior cyber security specialist training a rule-based SOC log analyser to think like one. It finds a scenario by looking for phrases in a log line. Scenario: ${s.name.en}. Meaning: ${s.analysis.en}
 
 It already knows these phrases:
-${known.map((k) => `- ${k}`).join("\n")}
+${known.map((k) => `- ${k}`).join("\n")}${lesson}
 
 Return only JSON: {"attacks": [string], "normals": [string], "phrases": [string]}
 - attacks: 8 varied made-up log lines or alerts that show this scenario in ways the known phrases miss. Use realistic wording from different kinds of product: firewall, EDR, Windows, Linux, cloud, email. Include one or two in Thai.

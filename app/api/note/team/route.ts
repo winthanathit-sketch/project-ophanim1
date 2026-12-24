@@ -1,8 +1,7 @@
 import type { NextRequest } from "next/server";
 import { noteCaller, readBody, refuse, textField } from "@/lib/note/access";
-import { SCENARIOS, SEVERITIES, type Severity } from "@/lib/note/engine";
-import { cleanPhrase } from "@/lib/note/trainer";
-import { addPhrases, addRule, addWording, forget, readTeam, wasOffered, type NoteStore } from "@/lib/note/store";
+import { SEVERITIES, type Severity } from "@/lib/note/engine";
+import { addPhrases, addRule, addWording, forget, readTeam, takeWaiting, type NoteStore } from "@/lib/note/store";
 import { getRedis } from "@/lib/ti/cache";
 
 export const runtime = "nodejs";
@@ -36,18 +35,13 @@ async function teachWording(store: NoteStore, body: Body): Promise<Response> {
   return Response.json(await addWording(store, { from, to }));
 }
 
-async function teachPhrases(store: NoteStore, body: Body): Promise<Response> {
-  const given = Array.isArray(body.phrases) ? (body.phrases as Body[]) : [];
-  const phrases = given.slice(0, 100).flatMap((p) => {
-    const find = cleanPhrase(p?.find);
-    const known = SCENARIOS.some((s) => s.id === p?.scenario);
-    return find && known ? [{ scenario: p.scenario as string, find }] : [];
-  });
-  if (phrases.length === 0) return refuse("bad_input", 400);
-  const offered = await Promise.all(phrases.map((p) => wasOffered(store, p.scenario, p.find)));
-  return offered.every(Boolean)
-    ? Response.json(await addPhrases(store, phrases))
-    : refuse("not_from_training", 409);
+/** Accept or drop phrases on the waiting list. Only ids come in, never text. */
+async function decidePhrases(store: NoteStore, body: Body): Promise<Response> {
+  const ids = Array.isArray(body.ids) ? body.ids.filter((v): v is string => typeof v === "string") : [];
+  const taken = await takeWaiting(store, ids);
+  if (taken.length === 0) return refuse("not_from_training", 409);
+  if (body.accept !== true) return Response.json(await readTeam(store));
+  return Response.json(await addPhrases(store, taken.map(({ scenario, find }) => ({ scenario, find }))));
 }
 
 /** Teach a rule or a wording. Admin only, since it changes everyone's notes. */
@@ -59,7 +53,7 @@ export async function POST(request: NextRequest): Promise<Response> {
   if (!store) return refuse("no_store", 503);
   const body = await readBody(request);
   if (body?.kind === "rule") return teachRule(store, body);
-  if (body?.kind === "phrases") return teachPhrases(store, body);
+  if (body?.kind === "phrases") return decidePhrases(store, body);
   if (body?.kind === "wording") return teachWording(store, body);
   return refuse("bad_input", 400);
 }

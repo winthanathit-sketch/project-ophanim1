@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Nav } from "@/components/NoteWriter/Nav";
 import { api, type Lang, type T } from "@/components/NoteWriter/shared";
@@ -65,7 +65,7 @@ function Answers({ results, t, lang }: Readonly<{ results: BlindResult[]; t: T; 
 }
 
 export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean }>) {
-  const t: T = (th, en) => (lang === "th" ? th : en);
+  const t: T = useCallback((th, en) => (lang === "th" ? th : en), [lang]);
   const [team, setTeam] = useState<TeamKnowledge>({ rules: [], wording: [], phrases: [] });
   const before = useMemo(() => scoreOf(sitBlindExam()), []);
   const results = useMemo(() => sitBlindExam(team.phrases), [team]);
