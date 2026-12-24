@@ -486,7 +486,8 @@
         "' or 1=1",
         "or '1'='1",
         "attack= + sql.injection",
-        "threatid= + sql.injection"
+        "threatid= + inline cloud analyzed sql injection traffic detection",
+        "threatid= + 99950"
       ],
       "analysis": {
         "th": "คำขอมีคำสั่ง SQL แทรกอยู่ เพื่ออ่านหรือแก้ฐานข้อมูลผ่านเว็บ",
