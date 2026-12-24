@@ -1,4 +1,5 @@
 import { request } from "node:http";
+import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import { createLab } from "./server.mjs";
 import { classify, evaluateSecurityLearner } from "./security-learning.mjs";
@@ -80,6 +81,12 @@ export async function runAudit() {
     record("reflection", "Input reflection", "server.mjs login response",
       !(await reflected.text()).includes(marker), "Untrusted marker absent from response checked.",
       "Keep errors generic and encode any displayed input.", "input reflection checked in response");
+    const duplicate = await normal.post("/login", [["username", "student"], ["username", "other"], ["password", "synthetic-wrong-value"]]);
+    assert.equal(duplicate.status, 400);
+    const oversized = await normal.post("/login", { username: "student", password: "x".repeat(5000) });
+    assert.equal(oversized.status, 413);
+    const wrongType = await normal.post("/login", invalid, { "Content-Type": "application/x-www-form-urlencoded-extra" });
+    assert.equal(wrongType.status, 415);
   } finally { await normal.close(); }
   const aiCorrect = findings.filter((f) => f.ai?.label === f.id).length;
   return { passed: findings.filter((f) => f.passed).length, total: findings.length, aiCorrect, findings, learning: evaluateSecurityLearner() };

@@ -43,7 +43,7 @@ function readForm(req) {
 }
 
 // The caller must bind to 127.0.0.1. This lab deliberately has no proxy or public deployment mode.
-export async function createLab({ username = "student", password, maxAttempts = 5, windowMs = 60000, idleMs = 900000, absoluteMs = 3600000, onEvent = () => {}, rateClock = Date.now } = {}) {
+export async function createLab({ username = "student", password, maxAttempts = 5, windowMs = 60000, idleMs = 900000, absoluteMs = 3600000, onEvent = () => {}, rateClock = () => performance.now() } = {}) {
   if (!password || password.length < 12) throw new Error("Use a synthetic password of at least 12 characters");
   if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 1000 || !Number.isFinite(windowMs) || windowMs < 1) throw new Error("Invalid rate limit");
   const salt = randomBytes(16);
@@ -113,7 +113,7 @@ export async function createLab({ username = "student", password, maxAttempts = 
       bucket.until = rateNow + windowMs;
     }
     let form;
-    try { form = await readForm(req); } catch { if (!res.destroyed) send(413, "Invalid request", "text/plain"); return; }
+    try { form = await readForm(req); } catch { if (!res.destroyed) rejectEarly(413, "Invalid request"); return; }
     const fields = path === "/login" ? ["username", "password"] : ["csrf"];
     if ([...form.keys()].some((key) => !fields.includes(key)) || fields.some((key) => form.getAll(key).length !== 1)) return send(400, "Invalid form", "text/plain");
     const checkedAt = Date.now();
