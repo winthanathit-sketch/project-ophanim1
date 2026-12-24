@@ -864,6 +864,158 @@
           "c2"
         ]
       }
+    },
+    {
+      "id": "fortigate-config-edit-normal",
+      "log": [
+        "date=2026-12-23 time=08:16:02 devname=FGT-EDGE type=event subtype=system level=information logdesc=\"Attribute configured\" user=admin ui=\"ssh(10.20.0.5)\" action=Edit cfgpath=\"ips.sensor\" cfgattr=\"signature-filter[enable->disable]\" msg=\"Edit IPS signature settings\""
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "fortiguard-sqli-signature-update-normal",
+      "log": [
+        "FortiGuard IPS signature update: SQL.Injection definition package installed successfully"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "fortigate-sqli-dropped",
+      "log": [
+        "date=2026-12-23 time=08:17:02 devname=FGT-EDGE type=utm subtype=ips eventtype=signature srcip=198.51.100.45 dstip=10.20.0.12 service=HTTPS attack=\"SQL.Injection\" action=dropped"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "sql-injection"
+        ],
+        "contains": [
+          "198[.]51[.]100[.]45",
+          "T1190"
+        ]
+      }
+    },
+    {
+      "id": "fortigate-sqli-detected-outcome-unclear",
+      "log": [
+        "date=2026-12-23 time=08:18:02 devname=FGT-EDGE type=utm subtype=ips eventtype=signature srcip=198.51.100.46 dstip=10.20.0.12 service=HTTPS attack=\"SQL.Injection\" action=detected"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "sql-injection"
+        ]
+      }
+    },
+    {
+      "id": "paloalto-sqli-threat-dropped",
+      "log": [
+        "date=2026-12-23 time=08:20:00 devname=PA-EDGE type=THREAT subtype=vulnerability src=198.51.100.47 dst=10.20.0.12 threatid=\"Inline Cloud Analyzed SQL Injection Traffic Detection (99950)\" action=drop"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "sql-injection"
+        ],
+        "contains": [
+          "198[.]51[.]100[.]47",
+          "T1190"
+        ]
+      }
+    },
+    {
+      "id": "paloalto-sqli-threat-alert-outcome-unclear",
+      "log": [
+        "date=2026-12-23 time=08:21:00 devname=PA-EDGE type=THREAT subtype=vulnerability src=198.51.100.48 dst=10.20.0.12 threatid=\"Inline Cloud Analyzed SQL Injection Traffic Detection (99950)\" action=alert"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "sql-injection"
+        ]
+      }
+    },
+    {
+      "id": "paloalto-signature-config-edit-normal",
+      "log": [
+        "date=2026-12-23 time=08:22:00 devname=PA-EDGE type=CONFIG subtype=unused command=edit admin=ops1 result=Succeeded configpath=\"profiles/vulnerability\" afterchangedetail=\"SQL.Injection signature settings changed\""
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "virustotal-trojan-quarantined",
+      "log": [
+        "2026-12-24 09:05:00 PC-08 VirusTotal file report sha256=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb last_analysis_stats={\"malicious\":14,\"suspicious\":1,\"undetected\":57} last_analysis_results={\"EngineA\":{\"category\":\"malicious\",\"result\":\"Trojan.Test\"}} EDR action=quarantined"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "malware"
+        ],
+        "contains": [
+          "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ]
+      }
+    },
+    {
+      "id": "virustotal-zero-detections",
+      "log": [
+        "2026-12-24 09:06:00 PC-08 VirusTotal file report sha256=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc last_analysis_stats={\"malicious\":0,\"suspicious\":0,\"undetected\":72}"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
+    },
+    {
+      "id": "virustotal-trojan-outcome-unknown",
+      "log": [
+        "2026-12-24 09:07:00 PC-08 VirusTotal file report sha256=dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd last_analysis_stats={\"malicious\":14,\"suspicious\":1,\"undetected\":57} last_analysis_results={\"EngineA\":{\"category\":\"malicious\",\"result\":\"Trojan.Test\"}}"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Medium",
+        "scenarios": [
+          "malware"
+        ],
+        "contains": [
+          "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        ]
+      }
+    },
+    {
+      "id": "virustotal-trojan-allowed",
+      "log": [
+        "2026-12-24 09:08:00 PC-08 VirusTotal file report sha256=eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee last_analysis_stats={\"malicious\":14,\"suspicious\":1,\"undetected\":57} last_analysis_results={\"EngineA\":{\"category\":\"malicious\",\"result\":\"Trojan.Test\"}} EDR action=allowed"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "High",
+        "scenarios": [
+          "malware"
+        ],
+        "contains": [
+          "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        ]
+      }
     }
   ]
 }
