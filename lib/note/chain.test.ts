@@ -18,6 +18,19 @@ it("reads three stages on one user as one attack, and says so in both notes", ()
   expect(note.th).toContain("เชื่อมกันด้วย dao, PC-31 และครอบคลุม 3 ขั้น");
 });
 
+it("does not take a shared target for a shared attacker", () => {
+  const target = ["PC-1 phishing link opened user=a1 dst=10.1.9.9", "PC-2 uac bypass detected user=b2 dst=10.1.9.9", "PC-3 schtasks /create user=c3 dst=10.1.9.9"];
+  expect(assess(log(...target)).chain).toBeNull();
+});
+
+it("orders the steps by the clock, not by where they were pasted", () => {
+  const steps = [...STEPS, "PC-31 lsass dump by procdump user=dao"];
+  const lines = log(...steps).split("\n");
+  expect(assess([...lines].reverse().join("\n")).chain?.inOrder).toBe(true);
+  const backwards = log(...[...steps].reverse());
+  expect(assess(backwards).chain?.inOrder).toBe(false);
+});
+
 it("keeps apart what only looks joined", () => {
   const apart = [
     STEPS.slice(0, 2),
