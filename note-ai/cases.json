@@ -655,6 +655,33 @@
         "severity": "Low",
         "scenarios": []
       }
+    },
+    {
+      "id": "virustotal-trojan-quarantined",
+      "log": [
+        "2026-12-24 09:05:00 PC-08 VirusTotal file report sha256=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb last_analysis_stats={\"malicious\":14,\"suspicious\":1,\"undetected\":57} last_analysis_results={\"EngineA\":{\"category\":\"malicious\",\"result\":\"Trojan.Test\"}} EDR action=quarantined"
+      ],
+      "expect": {
+        "verdict": "TP",
+        "severity": "Low",
+        "scenarios": [
+          "malware"
+        ],
+        "contains": [
+          "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ]
+      }
+    },
+    {
+      "id": "virustotal-zero-detections",
+      "log": [
+        "2026-12-24 09:06:00 PC-08 VirusTotal file report sha256=cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc last_analysis_stats={\"malicious\":0,\"suspicious\":0,\"undetected\":72}"
+      ],
+      "expect": {
+        "verdict": "UNDETERMINED",
+        "severity": "Low",
+        "scenarios": []
+      }
     }
   ]
 }
