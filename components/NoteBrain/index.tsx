@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Nav } from "@/components/NoteWriter/Nav";
 import { api, type Lang, type T } from "@/components/NoteWriter/shared";
 import type { TeamKnowledge } from "@/lib/note/engine";
 import {
   areas, practice, scoreOf, sitBlindExam, sitTrainingExam, type BlindResult, type Mark,
 } from "@/lib/note/brain";
-import { Brain3D } from "./Brain3D";
+import { Specialist3D } from "./Specialist3D";
 import { Network } from "./Network";
 import { Trainer } from "./Trainer";
 
@@ -92,8 +92,8 @@ export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean
   return (
     <main data-no-translate className="mx-auto w-full max-w-7xl flex-1 space-y-8 px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("สมอง AI ตอนนี้", "The AI's brain today")}</h1>
-        <Link href="/note" className="text-sm text-brand hover:underline">{t("กลับไปเขียนโน้ต", "Back to the note")}</Link>
+        <h1 className="text-2xl font-semibold tracking-tight">{t("ผู้เชี่ยวชาญ AI ตอนนี้", "The AI specialist today")}</h1>
+        <Nav t={t} here="brain" />
       </div>
 
       <section className="space-y-3">
@@ -107,7 +107,7 @@ export function NoteBrain({ lang, admin }: Readonly<{ lang: Lang; admin: boolean
               : t("เขียว = จับได้ แดง = มองไม่เห็น เทา = ข้อสอบลับยังไม่มีเรื่องนี้ จุดใหญ่ = ฝึกมามาก ลากเพื่อหมุน", "Green = caught. Red = missed. Grey = not in the blind exam yet. Bigger dot = more practice. Drag to turn.")}
           </p>
         </div>
-        <Brain3D groups={groups} lessons={lessons} seen={seen} current={current} lang={lang} />
+        <Specialist3D groups={groups} lessons={lessons} seen={seen} current={current} lang={lang} />
         <details className="rounded-lg border border-border bg-card">
           <summary className="cursor-pointer px-4 py-3 text-sm font-medium">{t("ดูเป็นแผนผัง", "See it as a map")}</summary>
           <div className="px-4 pb-4">

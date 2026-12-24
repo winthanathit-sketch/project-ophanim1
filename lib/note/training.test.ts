@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import blind from "@/note-ai/blind.json";
 import training from "@/note-ai/cases.json";
 import knowledge from "@/note-ai/knowledge.json";
+import topics from "@/note-ai/topics.json";
 import { assess, proposeWording, writeNote, type TeamKnowledge } from "./engine";
 
 const meta = { caseId: "C-1", analyst: "A", now: new Date(0) };
@@ -28,7 +29,7 @@ describe("training cases", () => {
 });
 
 describe("training files are safe to publish", () => {
-  const all = JSON.stringify([training, blind, knowledge]);
+  const all = JSON.stringify([training, blind, knowledge, topics]);
 
   it("uses only example addresses, domains and secrets", () => {
     const ips = all.match(/(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])/g) ?? [];

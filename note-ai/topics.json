@@ -1,0 +1,279 @@
+{
+  "version": 1,
+  "topics": [
+    {
+      "id": "soc",
+      "ask": [
+        "soc คือ",
+        "what is soc",
+        "what is a soc",
+        "security operations center",
+        "soc analyst"
+      ],
+      "title": {
+        "th": "SOC คืออะไร",
+        "en": "What is a SOC?"
+      },
+      "answer": {
+        "th": "SOC (Security Operations Center) คือทีมที่เฝ้าระวัง ตรวจจับ และตอบสนองเหตุการณ์ความปลอดภัย\n- L1 คัดกรอง alert ว่าจริงหรือไม่\n- L2 สืบสวนและควบคุมเหตุ\n- L3 ล่าภัยคุกคามและปรับปรุงการตรวจจับ",
+        "en": "A SOC (security operations centre) is the team that monitors, detects and responds to security events.\n- L1 triages alerts\n- L2 investigates and contains\n- L3 hunts threats and improves detection"
+      }
+    },
+    {
+      "id": "siem",
+      "ask": [
+        "siem"
+      ],
+      "title": {
+        "th": "SIEM คืออะไร",
+        "en": "What is a SIEM?"
+      },
+      "answer": {
+        "th": "SIEM รวม log จากหลายระบบมาไว้ที่เดียว แล้วเชื่อมโยงเหตุการณ์เพื่อสร้าง alert คุณภาพขึ้นกับ log ที่ส่งเข้าและกฎที่ตั้ง ถ้าไม่ได้ส่ง log สำคัญ SIEM ก็มองไม่เห็น",
+        "en": "A SIEM collects logs from many systems and links events to raise alerts. It is only as good as the logs it gets and the rules it runs. It cannot see what is not sent to it."
+      }
+    },
+    {
+      "id": "edr",
+      "ask": [
+        "edr",
+        "xdr",
+        "antivirus vs"
+      ],
+      "title": {
+        "th": "EDR ต่างจากแอนติไวรัสอย่างไร",
+        "en": "How does EDR differ from antivirus?"
+      },
+      "answer": {
+        "th": "แอนติไวรัสเน้นบล็อกไฟล์ที่รู้ว่าอันตราย ส่วน EDR บันทึกพฤติกรรมบนเครื่อง ตรวจจับสิ่งผิดปกติ และแยกเครื่องจากระยะไกลได้ XDR ขยายการมองเห็นไปถึงอีเมล เครือข่าย และคลาวด์",
+        "en": "Antivirus mainly blocks files known to be bad. EDR records behaviour on the host, spots what is unusual and can isolate the host remotely. XDR widens that view to email, network and cloud."
+      }
+    },
+    {
+      "id": "mfa",
+      "ask": [
+        "mfa",
+        "2fa",
+        "otp",
+        "ยืนยันตัวตนหลายปัจจัย"
+      ],
+      "title": {
+        "th": "MFA ช่วยอะไร และแบบไหนดีสุด",
+        "en": "What does MFA do, and which kind is best?"
+      },
+      "answer": {
+        "th": "MFA ทำให้รหัสผ่านที่รั่วอย่างเดียวเข้าระบบไม่ได้ เรียงจากแข็งแรงไปอ่อน:\n- Passkey หรือ FIDO2 (กันเว็บปลอมได้)\n- แอปแบบจับคู่ตัวเลข\n- รหัส OTP ในแอป\n- SMS (อ่อนสุด แต่ดีกว่าไม่มี)",
+        "en": "MFA means a leaked password alone is not enough. From strongest to weakest:\n- Passkeys or FIDO2, which resist fake sites\n- App with number matching\n- OTP from an app\n- SMS, the weakest but better than nothing"
+      }
+    },
+    {
+      "id": "true-false-positive",
+      "ask": [
+        "true positive",
+        "false positive",
+        "tp กับ fp",
+        "benign true positive"
+      ],
+      "title": {
+        "th": "True positive กับ False positive",
+        "en": "True and false positives"
+      },
+      "answer": {
+        "th": "- True positive: แจ้งเตือนถูก และเป็นภัยจริง\n- Benign true positive: กฎจับถูก แต่เป็นงานที่ได้รับอนุญาต\n- False positive: กฎจับผิด เหตุการณ์ไม่ได้เกิดจริง\nการแยกสองข้อหลังสำคัญ เพราะข้อที่สองให้เพิ่มข้อยกเว้น ส่วนข้อที่สามให้แก้กฎ",
+        "en": "- True positive: the alert is right and it is a threat\n- Benign true positive: the rule was right but the activity was authorised\n- False positive: the rule was wrong and it did not happen\nThe last two need different fixes: an exception for one, a better rule for the other."
+      }
+    },
+    {
+      "id": "incident-response",
+      "ask": [
+        "incident response",
+        "รับมือเหตุ",
+        "ขั้นตอนรับมือ",
+        "ถูกแฮกต้องทำ",
+        "โดนแฮก",
+        "got hacked",
+        "been hacked"
+      ],
+      "title": {
+        "th": "ขั้นตอนรับมือเหตุการณ์",
+        "en": "Steps of incident response"
+      },
+      "answer": {
+        "th": "1. เตรียมพร้อม: แผน ผู้ติดต่อ และข้อมูลสำรอง\n2. ตรวจจับและวิเคราะห์: เกิดอะไร กระทบใคร\n3. ควบคุม: แยกเครื่อง ปิดบัญชี บล็อกปลายทาง\n4. กำจัด: ลบมัลแวร์ ปิดช่องทางที่เข้ามา\n5. กู้คืน: นำระบบกลับและเฝ้าดู\n6. สรุปบทเรียน\nเก็บหลักฐานก่อนลบหรือปิดเครื่องเสมอ",
+        "en": "1. Prepare: plan, contacts and backups\n2. Detect and analyse: what happened and who is affected\n3. Contain: isolate hosts, disable accounts, block destinations\n4. Eradicate: remove malware and close the way in\n5. Recover: bring systems back and watch them\n6. Learn from it\nAlways save evidence before deleting anything or powering off."
+      }
+    },
+    {
+      "id": "ioc",
+      "ask": [
+        "ioc คือ",
+        "what is ioc",
+        "what is an ioc",
+        "indicator of compromise",
+        "defang"
+      ],
+      "title": {
+        "th": "IOC คืออะไร",
+        "en": "What is an IOC?"
+      },
+      "answer": {
+        "th": "IOC คือร่องรอยที่บอกว่าอาจถูกโจมตี เช่น IP โดเมน URL และ hash ของไฟล์ เวลาเขียนให้ defang เช่น 203[.]0[.]113[.]5 เพื่อกันการกดพลาด IP เปลี่ยนง่าย ส่วนพฤติกรรม (TTP) เปลี่ยนยากกว่า จึงใช้ตรวจจับได้ยั่งยืนกว่า",
+        "en": "An IOC is a trace that suggests an attack, such as an IP, domain, URL or file hash. Write it defanged, like 203[.]0[.]113[.]5, so nobody clicks it. IPs change easily. Behaviour (TTPs) does not, so detecting it lasts longer."
+      }
+    },
+    {
+      "id": "mitre",
+      "ask": [
+        "mitre",
+        "att&ck",
+        "ttp"
+      ],
+      "title": {
+        "th": "MITRE ATT&CK คืออะไร",
+        "en": "What is MITRE ATT&CK?"
+      },
+      "answer": {
+        "th": "ATT&CK คือฐานความรู้วิธีที่ผู้โจมตีใช้จริง แบ่งเป็นเป้าหมาย (tactic) และวิธี (technique) เช่น T1110 คือ Brute Force ใช้เพื่อพูดภาษาเดียวกันในโน้ต และดูว่าการตรวจจับของเรายังขาดตรงไหน",
+        "en": "ATT&CK is a knowledge base of how attackers really work, split into goals (tactics) and methods (techniques), such as T1110 Brute Force. It gives notes a common language and shows where detection is missing."
+      }
+    },
+    {
+      "id": "cve",
+      "ask": [
+        "cve คือ",
+        "what is cve",
+        "what is a cve",
+        "cvss",
+        "ช่องโหว่คือ",
+        "จัดลำดับแพตช์",
+        "patch priority"
+      ],
+      "title": {
+        "th": "CVE, CVSS และการเลือกแพตช์ก่อนหลัง",
+        "en": "CVE, CVSS and what to patch first"
+      },
+      "answer": {
+        "th": "CVE คือหมายเลขช่องโหว่ ส่วน CVSS คือคะแนนความรุนแรง 0–10 อย่าใช้คะแนนอย่างเดียว ให้แพตช์ก่อนเมื่อ:\n- มีการโจมตีจริงแล้ว\n- ระบบเปิดออกอินเทอร์เน็ต\n- เป็นระบบสำคัญ",
+        "en": "A CVE is a vulnerability's number. CVSS scores how severe it is, 0 to 10. Do not go by score alone. Patch first when:\n- it is already being exploited\n- the system faces the internet\n- the system matters most"
+      }
+    },
+    {
+      "id": "firewall",
+      "ask": [
+        "firewall",
+        "ไฟร์วอลล์",
+        "ips กับ ids",
+        "ids vs ips",
+        "waf"
+      ],
+      "title": {
+        "th": "Firewall, IDS/IPS และ WAF ต่างกันอย่างไร",
+        "en": "Firewall, IDS/IPS and WAF"
+      },
+      "answer": {
+        "th": "- Firewall: อนุญาตหรือบล็อกตาม IP พอร์ต และแอป\n- IDS: ตรวจพบแล้วแจ้งเตือน\n- IPS: ตรวจพบแล้วบล็อก\n- WAF: ป้องกันเว็บโดยเฉพาะ เช่น SQL injection\nใช้ร่วมกันได้ ไม่ได้แทนกัน",
+        "en": "- Firewall: allows or blocks by address, port and application\n- IDS: detects and alerts\n- IPS: detects and blocks\n- WAF: protects websites, for example from SQL injection\nThey work together and do not replace each other."
+      }
+    },
+    {
+      "id": "zero-trust",
+      "ask": [
+        "zero trust"
+      ],
+      "title": {
+        "th": "Zero Trust คืออะไร",
+        "en": "What is Zero Trust?"
+      },
+      "answer": {
+        "th": "แนวคิดที่ไม่เชื่อใจใครเพียงเพราะอยู่ในเครือข่ายเดียวกัน หลักคือ ยืนยันตัวตนทุกครั้ง ให้สิทธิ์เท่าที่จำเป็น และคิดเสมอว่าอาจถูกเจาะแล้ว เริ่มจาก MFA และการแบ่งเครือข่ายก่อน",
+        "en": "The idea that being on the network earns no trust. Verify every request, give the least access needed, and assume a breach has happened. Start with MFA and network segmentation."
+      }
+    },
+    {
+      "id": "backup",
+      "ask": [
+        "backup",
+        "สำรองข้อมูล",
+        "3-2-1"
+      ],
+      "title": {
+        "th": "สำรองข้อมูลอย่างไรให้รอดแรนซัมแวร์",
+        "en": "Backups that survive ransomware"
+      },
+      "answer": {
+        "th": "ใช้หลัก 3-2-1: ข้อมูล 3 ชุด บนสื่อ 2 แบบ และ 1 ชุดอยู่นอกสถานที่ ควรมี 1 ชุดที่แก้ไขไม่ได้หรือไม่ต่อเครือข่าย ใช้บัญชีแยกจากโดเมน และทดลองกู้คืนเป็นประจำ เพราะข้อมูลสำรองที่ไม่เคยลองกู้ถือว่ายังไม่มี",
+        "en": "Follow 3-2-1: three copies, two kinds of media, one off site. Keep one that cannot be changed or is offline, use accounts outside the domain, and test restores often. A backup never restored cannot be relied on."
+      }
+    },
+    {
+      "id": "password",
+      "ask": [
+        "รหัสผ่านที่ดี",
+        "ตั้งรหัสผ่าน",
+        "password policy",
+        "strong password",
+        "password manager"
+      ],
+      "title": {
+        "th": "ตั้งรหัสผ่านอย่างไรให้ปลอดภัย",
+        "en": "How to choose safe passwords"
+      },
+      "answer": {
+        "th": "- ยาวสำคัญกว่าซับซ้อน ใช้อย่างน้อย 14 ตัว หรือวลีหลายคำ\n- ไม่ใช้ซ้ำกันข้ามเว็บ ให้ใช้ password manager\n- เปิด MFA\n- เปลี่ยนเมื่อสงสัยว่ารั่ว ไม่จำเป็นต้องเปลี่ยนตามรอบ",
+        "en": "- Length beats complexity: at least 14 characters, or several words\n- Never reuse one across sites. Use a password manager\n- Turn on MFA\n- Change it when it may have leaked, not on a fixed schedule"
+      }
+    },
+    {
+      "id": "pdpa",
+      "ask": [
+        "pdpa",
+        "ข้อมูลส่วนบุคคล",
+        "ข้อมูลรั่วต้องแจ้ง",
+        "72 ชั่วโมง",
+        "72 hours"
+      ],
+      "title": {
+        "th": "ข้อมูลส่วนบุคคลรั่ว ต้องแจ้งใคร (PDPA)",
+        "en": "Personal data breach under Thailand's PDPA"
+      },
+      "answer": {
+        "th": "ผู้ควบคุมข้อมูลต้องแจ้งสำนักงาน PDPC โดยไม่ชักช้าภายใน 72 ชั่วโมงนับแต่ทราบเหตุ เท่าที่ทำได้ เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล ถ้าเสี่ยงสูงต้องแจ้งเจ้าของข้อมูลด้วย ควรให้ DPO หรือนักกฎหมายยืนยันเสมอ คำตอบนี้ไม่ใช่คำปรึกษากฎหมาย",
+        "en": "The data controller must tell the PDPC office without delay, within 72 hours of learning of it where feasible, unless there is no risk to the people concerned. If the risk is high, they must be told too. Have the DPO or a lawyer confirm. This is not legal advice."
+      }
+    },
+    {
+      "id": "log-sources",
+      "ask": [
+        "log อะไรบ้าง",
+        "เก็บ log",
+        "which logs",
+        "what logs",
+        "log sources"
+      ],
+      "title": {
+        "th": "SOC ควรเก็บ log อะไรก่อน",
+        "en": "Which logs should a SOC collect first?"
+      },
+      "answer": {
+        "th": "เรียงตามความคุ้มค่า:\n1. การล็อกอิน: AD, Microsoft 365, VPN\n2. EDR บนเครื่องและเซิร์ฟเวอร์\n3. Firewall, proxy และ DNS\n4. อีเมล\n5. เว็บเซิร์ฟเวอร์และ WAF\nตั้งเวลาให้ตรงกันด้วย NTP ไม่เช่นนั้น Timeline จะเชื่อถือไม่ได้",
+        "en": "In order of value:\n1. Sign-ins: AD, Microsoft 365, VPN\n2. EDR on hosts and servers\n3. Firewall, proxy and DNS\n4. Email\n5. Web servers and WAF\nKeep clocks in step with NTP, or the timeline cannot be trusted."
+      }
+    },
+    {
+      "id": "least-privilege",
+      "ask": [
+        "least privilege",
+        "สิทธิ์เท่าที่จำเป็น",
+        "admin rights"
+      ],
+      "title": {
+        "th": "Least privilege คืออะไร",
+        "en": "What is least privilege?"
+      },
+      "answer": {
+        "th": "ให้สิทธิ์เท่าที่งานต้องใช้เท่านั้น เช่น แยกบัญชีผู้ดูแลออกจากบัญชีใช้งานประจำ และทบทวนสิทธิ์เป็นระยะ ถ้าบัญชีถูกยึด ความเสียหายจะจำกัด",
+        "en": "Give only the access a job needs. Keep admin accounts apart from daily ones, and review access regularly. If an account is taken over, the damage stays small."
+      }
+    }
+  ]
+}

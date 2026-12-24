@@ -1162,6 +1162,399 @@
           "en": "How long the service was down or slow"
         }
       ]
+    },
+    {
+      "id": "kerberoasting",
+      "name": {
+        "th": "ขอตั๋ว Kerberos ไปถอดรหัส (Kerberoasting)",
+        "en": "Kerberoasting"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1558.003",
+          "name": "Kerberoasting"
+        }
+      ],
+      "find": [
+        "kerberoast",
+        "kerberoasting",
+        "rubeus",
+        "getuserspns",
+        "eventid=4769 + 0x17",
+        "event id 4769 + 0x17",
+        "eventid=4769 + rc4"
+      ],
+      "analysis": {
+        "th": "มีการขอตั๋วบริการแบบเข้ารหัสอ่อน ซึ่งนำไปเดารหัสผ่านบัญชีบริการนอกระบบได้ ระบบเก่าบางตัวก็ยังขอแบบนี้",
+        "en": "Service tickets were requested with weak encryption, so the service account's password can be guessed offline. Some old systems still ask this way"
+      },
+      "steps": [
+        {
+          "th": "ตรวจว่าบัญชีเดียวขอตั๋วหลายบริการในเวลาสั้นหรือไม่",
+          "en": "Check whether one account asked for many services in a short time"
+        },
+        {
+          "th": "เปลี่ยนรหัสผ่านบัญชีบริการให้ยาว หรือใช้ gMSA",
+          "en": "Give service accounts long passwords, or use gMSA"
+        },
+        {
+          "th": "ปิดการใช้ RC4 ใน Kerberos",
+          "en": "Turn off RC4 in Kerberos"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "บัญชีบริการใดถูกขอตั๋ว",
+          "en": "Which service accounts were targeted"
+        }
+      ]
+    },
+    {
+      "id": "dcsync",
+      "name": {
+        "th": "คัดลอกรหัสทั้งโดเมน (DCSync)",
+        "en": "DCSync"
+      },
+      "severity": "Critical",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1003.006",
+          "name": "DCSync"
+        }
+      ],
+      "find": [
+        "dcsync",
+        "ds-replication-get-changes",
+        "eventid=4662 + replication"
+      ],
+      "analysis": {
+        "th": "มีบัญชีขอทำสำเนาข้อมูลโดเมน ถ้าไม่ใช่ Domain Controller แปลว่ารหัสผ่านทั้งโดเมนอาจรั่ว",
+        "en": "An account asked to replicate the domain. Unless it is a domain controller, every password in the domain may be leaked"
+      },
+      "steps": [
+        {
+          "th": "แยกเครื่องต้นทางและปิดบัญชีที่ใช้",
+          "en": "Isolate the source host and disable the account"
+        },
+        {
+          "th": "ถอนสิทธิ์ replication ที่ไม่จำเป็น",
+          "en": "Remove replication rights that are not needed"
+        },
+        {
+          "th": "วางแผนรีเซ็ต krbtgt สองครั้งและรหัสผู้ดูแล",
+          "en": "Plan to reset krbtgt twice, and administrator passwords"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ต้นทางเป็น Domain Controller หรือไม่",
+          "en": "Whether the source is a domain controller"
+        }
+      ]
+    },
+    {
+      "id": "cryptomining",
+      "name": {
+        "th": "แอบขุดเหรียญ",
+        "en": "Cryptomining"
+      },
+      "severity": "Medium",
+      "attempt": false,
+      "certain": true,
+      "techniques": [
+        {
+          "id": "T1496.001",
+          "name": "Compute Hijacking"
+        }
+      ],
+      "find": [
+        "cryptominer",
+        "cryptomining",
+        "coinminer",
+        "xmrig",
+        "stratum+tcp",
+        "mining pool",
+        "ขุดเหรียญ",
+        "ขุดคริปโต"
+      ],
+      "analysis": {
+        "th": "มีโปรแกรมขุดเหรียญใช้เครื่องขององค์กร ผู้ที่ติดตั้งได้ก็อาจติดตั้งสิ่งอื่นได้ด้วย",
+        "en": "A miner is using the organisation's machine. Whoever installed it could have installed other things"
+      },
+      "steps": [
+        {
+          "th": "หาช่องทางที่ใช้ติดตั้งก่อนลบโปรแกรม",
+          "en": "Find how it was installed before removing it"
+        },
+        {
+          "th": "บล็อกปลายทาง mining pool",
+          "en": "Block the mining pool"
+        },
+        {
+          "th": "ตรวจงานตั้งเวลาและบัญชีใหม่บนเครื่อง",
+          "en": "Check the host for new scheduled tasks and accounts"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ติดตั้งโดยผู้ใช้เองหรือผ่านช่องโหว่",
+          "en": "Whether a user installed it or a vulnerability was used"
+        }
+      ]
+    },
+    {
+      "id": "mail-forwarding",
+      "name": {
+        "th": "ตั้งกฎส่งต่ออีเมลออกนอก",
+        "en": "Outside mail forwarding rule"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1114.003",
+          "name": "Email Forwarding Rule"
+        }
+      ],
+      "find": [
+        "new-inboxrule + forward",
+        "set-mailbox + forward",
+        "inbox rule + forward",
+        "forwarding rule",
+        "forwardto",
+        "forwardingsmtpaddress"
+      ],
+      "analysis": {
+        "th": "มีการตั้งกฎส่งต่ออีเมลอัตโนมัติ ผู้ที่ยึดบัญชีมักทำเพื่ออ่านเมลต่อแม้เปลี่ยนรหัสแล้ว ผู้ใช้เองก็อาจตั้งได้",
+        "en": "A rule forwards mail automatically. People who take over an account do this to keep reading after a password change, though users set such rules too"
+      },
+      "steps": [
+        {
+          "th": "ถามเจ้าของว่าตั้งกฎเองหรือไม่ แล้วลบถ้าไม่ใช่",
+          "en": "Ask the owner whether they set it, and remove it if not"
+        },
+        {
+          "th": "ตัด session และรีเซ็ตรหัสผ่าน",
+          "en": "End sessions and reset the password"
+        },
+        {
+          "th": "ปิดการส่งต่ออีเมลออกนอกองค์กรเป็นค่าเริ่มต้น",
+          "en": "Block outside forwarding by default"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "อีเมลใดถูกส่งต่อออกไปแล้ว",
+          "en": "Which messages have already been forwarded"
+        }
+      ]
+    },
+    {
+      "id": "lolbin",
+      "name": {
+        "th": "ใช้เครื่องมือของระบบดาวน์โหลดหรือรันไฟล์",
+        "en": "Built-in tool misused to fetch or run files"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1218",
+          "name": "System Binary Proxy Execution"
+        },
+        {
+          "id": "T1105",
+          "name": "Ingress Tool Transfer"
+        }
+      ],
+      "find": [
+        "certutil + urlcache",
+        "certutil + -decode",
+        "bitsadmin + /transfer",
+        "mshta + http",
+        "regsvr32 + scrobj",
+        "rundll32 + javascript",
+        "lolbin"
+      ],
+      "analysis": {
+        "th": "เครื่องมือที่มากับ Windows ถูกใช้ดาวน์โหลดหรือรันไฟล์ ซึ่งช่วยเลี่ยงระบบป้องกัน สคริปต์ของผู้ดูแลบางตัวก็ใช้",
+        "en": "A tool that comes with Windows was used to fetch or run a file, which helps avoid protection. Some admin scripts do it too"
+      },
+      "steps": [
+        {
+          "th": "ตรวจไฟล์ปลายทางและ hash",
+          "en": "Check the file it fetched and its hash"
+        },
+        {
+          "th": "ดู process แม่ว่าอะไรเรียก",
+          "en": "See which parent process started it"
+        },
+        {
+          "th": "จำกัดเครื่องมือเหล่านี้สำหรับผู้ใช้ทั่วไป",
+          "en": "Restrict these tools for ordinary users"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ไฟล์ที่ได้มาถูกเปิดหรือไม่",
+          "en": "Whether the fetched file ran"
+        }
+      ]
+    },
+    {
+      "id": "payment-fraud",
+      "name": {
+        "th": "หลอกให้โอนเงินทางอีเมล (BEC)",
+        "en": "Business email compromise"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1566",
+          "name": "Phishing"
+        }
+      ],
+      "find": [
+        "business email compromise",
+        "bec attempt",
+        "ceo fraud",
+        "invoice fraud",
+        "change + bank account + supplier",
+        "changed bank details",
+        "เปลี่ยนเลขบัญชี",
+        "หลอกโอนเงิน"
+      ],
+      "analysis": {
+        "th": "มีคำขอเปลี่ยนบัญชีรับเงินหรือเร่งโอนเงินโดยอ้างเป็นผู้บริหารหรือคู่ค้า",
+        "en": "A message asks to change payment details or pay urgently while claiming to be a manager or supplier"
+      },
+      "steps": [
+        {
+          "th": "หยุดการโอนและโทรยืนยันด้วยเบอร์ที่มีอยู่เดิม",
+          "en": "Stop the payment and call back on a number already on file"
+        },
+        {
+          "th": "ถ้าโอนแล้วให้ติดต่อธนาคารทันที",
+          "en": "If it was paid, call the bank at once"
+        },
+        {
+          "th": "ตรวจว่ากล่องอีเมลฝ่ายใดถูกยึด",
+          "en": "Check whether a mailbox on either side was taken over"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "มีการโอนเงินไปแล้วหรือไม่",
+          "en": "Whether any money has been sent"
+        }
+      ]
+    },
+    {
+      "id": "data-destruction",
+      "name": {
+        "th": "ลบหรือทำลายข้อมูล",
+        "en": "Data destruction"
+      },
+      "severity": "Critical",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1485",
+          "name": "Data Destruction"
+        }
+      ],
+      "find": [
+        "wiper",
+        "mass deletion",
+        "mass file deletion",
+        "drop database",
+        "sdelete",
+        "ลบข้อมูลจำนวนมาก"
+      ],
+      "analysis": {
+        "th": "มีการลบข้อมูลจำนวนมาก อาจเป็นการทำลายโดยตั้งใจ หรืองานล้างข้อมูลที่วางแผนไว้",
+        "en": "A large amount of data was deleted, either on purpose to do harm or as planned clean-up"
+      },
+      "steps": [
+        {
+          "th": "หยุดบัญชีหรือ process ที่กำลังลบ",
+          "en": "Stop the account or process that is deleting"
+        },
+        {
+          "th": "ป้องกันข้อมูลสำรองและตรวจว่ากู้คืนได้",
+          "en": "Protect the backups and check they restore"
+        },
+        {
+          "th": "ตรวจว่ามีใบคำขอรองรับหรือไม่",
+          "en": "Check for a matching change request"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "ข้อมูลใดหายและกู้คืนได้ครบหรือไม่",
+          "en": "What was lost, and whether all of it can be restored"
+        }
+      ]
+    },
+    {
+      "id": "token-theft",
+      "name": {
+        "th": "แอปขอสิทธิ์เข้าถึงบัญชี (OAuth)",
+        "en": "Risky app consent or stolen token"
+      },
+      "severity": "High",
+      "attempt": false,
+      "certain": false,
+      "techniques": [
+        {
+          "id": "T1528",
+          "name": "Steal Application Access Token"
+        }
+      ],
+      "find": [
+        "illicit consent",
+        "consent to application",
+        "oauth + suspicious",
+        "risky oauth app",
+        "stolen token",
+        "token theft",
+        "leaked access key",
+        "exposed api key"
+      ],
+      "analysis": {
+        "th": "มีการให้สิทธิ์แอปหรือใช้ token ที่อาจถูกขโมย ผู้โจมตีเข้าข้อมูลได้โดยไม่ต้องใช้รหัสผ่านหรือ MFA",
+        "en": "An app was given access, or a token may be stolen. An attacker can then reach data with no password or MFA"
+      },
+      "steps": [
+        {
+          "th": "ถอนสิทธิ์แอปและยกเลิก token หรือ key",
+          "en": "Revoke the app's access and the token or key"
+        },
+        {
+          "th": "ตรวจสิ่งที่แอปหรือ key เข้าถึงไปแล้ว",
+          "en": "Review what the app or key has accessed"
+        },
+        {
+          "th": "ให้ผู้ดูแลอนุมัติก่อนผู้ใช้ให้สิทธิ์แอป",
+          "en": "Require admin approval for app consent"
+        }
+      ],
+      "unknowns": [
+        {
+          "th": "สิทธิ์ที่ให้ไปครอบคลุมข้อมูลใด",
+          "en": "What data the access covers"
+        }
+      ]
     }
   ]
 }

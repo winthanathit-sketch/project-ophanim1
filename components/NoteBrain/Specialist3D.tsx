@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { Lang } from "@/components/NoteWriter/shared";
 import type { Area, BlindResult } from "@/lib/note/brain";
-import { buildBrain } from "@/lib/note/brain3d";
+import { buildSpecialist } from "@/lib/note/specialist3d";
 import { paint, type Spot, type View } from "./paint";
 import { stateOf } from "./state";
 
 const HEIGHT = 520;
-const SPIN = 0.22;
+const SWAY = 0.5;
+const SWAY_SPEED = 0.45;
 const MAX_PITCH = 0.9;
 
 interface Props {
@@ -19,12 +20,13 @@ interface Props {
   lang: Lang;
 }
 
-/** The AI's knowledge as a brain that turns by itself, or when dragged. The
+/** The AI as a security specialist with its knowledge floating round it. It
+ *  sways by itself and can be dragged. The
  *  flat map below it says the same thing in words. */
-export function Brain3D({ groups, lessons, seen, current, lang }: Readonly<Props>) {
+export function Specialist3D({ groups, lessons, seen, current, lang }: Readonly<Props>) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scenarios = useMemo(() => groups.flatMap((g) => g.scenarios), [groups]);
-  const shape = useMemo(() => buildBrain(scenarios.length), [scenarios]);
+  const shape = useMemo(() => buildSpecialist(scenarios.length), [scenarios]);
   const active = current ? [...current.should, ...current.saw] : [];
   const spots: Spot[] = scenarios.map((s) => ({
     label: s.name[lang].replace(/\s*\(.*\)$/, ""),
@@ -45,9 +47,11 @@ export function Brain3D({ groups, lessons, seen, current, lang }: Readonly<Props
     const c = el?.getContext("2d");
     if (!el || !c) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
-    const view: View = { yaw: 0.7, pitch: 0.18, width: 0, height: HEIGHT, time: 0 };
+    const view: View = { yaw: 0.25, pitch: 0.05, width: 0, height: HEIGHT, time: 0 };
     let frame = 0;
     let last = 0;
+    // Turned by hand. The sway is added on top, so the face keeps coming back.
+    let turned = 0;
     let visible = true;
     let drag: { x: number; y: number } | null = null;
 
@@ -58,7 +62,7 @@ export function Brain3D({ groups, lessons, seen, current, lang }: Readonly<Props
       const step = Math.min(0.05, (now - last) / 1000);
       last = now;
       view.time += step;
-      if (!drag) view.yaw += step * SPIN;
+      view.yaw = turned + SWAY * Math.sin(view.time * SWAY_SPEED);
       draw();
       frame = requestAnimationFrame(tick);
     };
@@ -93,10 +97,13 @@ export function Brain3D({ groups, lessons, seen, current, lang }: Readonly<Props
     };
     const move = (e: PointerEvent) => {
       if (!drag) return;
-      view.yaw += (e.clientX - drag.x) * 0.008;
+      turned += (e.clientX - drag.x) * 0.008;
       view.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, view.pitch + (e.clientY - drag.y) * 0.006));
       drag = { x: e.clientX, y: e.clientY };
-      if (still.matches) draw();
+      if (still.matches) {
+        view.yaw = turned;
+        draw();
+      }
     };
     const up = () => {
       drag = null;
@@ -124,7 +131,7 @@ export function Brain3D({ groups, lessons, seen, current, lang }: Readonly<Props
     <canvas
       ref={canvas}
       role="img"
-      aria-label={lang === "th" ? "สมอง AI แบบสามมิติ ลากเพื่อหมุน" : "The AI's brain in 3D. Drag to turn it"}
+      aria-label={lang === "th" ? "ผู้เชี่ยวชาญ AI แบบสามมิติ ลากเพื่อหมุน" : "The AI specialist in 3D. Drag to turn it"}
       className="block w-full cursor-grab touch-pan-y rounded-lg border border-border bg-[#060a16] active:cursor-grabbing"
       style={{ height: HEIGHT }}
     />

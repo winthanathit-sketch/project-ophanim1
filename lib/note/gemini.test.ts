@@ -25,6 +25,7 @@ vi.mock("@/lib/ti/cache", () => ({
 }));
 
 import { DELETE, GET, POST, PUT } from "@/app/api/note/gemini/route";
+import { POST as ask } from "@/app/api/note/ask/route";
 import { POST as train } from "@/app/api/note/train/route";
 import { seal, unseal } from "./gemini";
 
@@ -120,6 +121,27 @@ it("never sends a note with a free key, but lets it train", async () => {
   expect((await train(req({ scenario: "ransomware" }))).status).toBe(409);
   state.email = "staff@gmail.com";
   expect((await train(req({ scenario: "ransomware" }))).status).toBe(403);
+});
+
+it("answers security questions, keeping private ones from a free key", async () => {
+  expect((await ask(req({ question: "What is SIEM" }))).status).toBe(409);
+  await PUT(req({ key: "k" }));
+  expect((await ask(req({}))).status).toBe(400);
+  expect(await (await ask(req({ question: "is 10.1.2.3 safe" }))).json()).toEqual({ error: "general_only" });
+  expect(sent).toEqual([]);
+  reply = () => say('{"onTopic":true,"th":"ก","en":"a"}');
+  expect(await (await ask(req({ question: "What is SIEM" }))).json()).toEqual({ th: "ก", en: "a" });
+  reply = () => say('{"onTopic":false}');
+  expect((await ask(req({ question: "best pizza" }))).status).toBe(422);
+  reply = () => say("?");
+  expect((await ask(req({ question: "What is SIEM" }))).status).toBe(502);
+  reply = () => new Response("", { status: 500 });
+  expect((await ask(req({ question: "What is SIEM" }))).status).toBe(502);
+  await PUT(req({ paid: true }));
+  reply = () => say('{"onTopic":true,"th":"ก","en":"a"}');
+  expect((await ask(req({ question: "is 10.1.2.3 safe" }))).status).toBe(200);
+  await ask(req({ question: "What is SIEM" }));
+  expect((await ask(req({ question: "What is SIEM" }))).status).toBe(429);
 });
 
 it("reports each way Gemini can fail", async () => {

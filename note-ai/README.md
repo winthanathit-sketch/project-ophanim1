@@ -5,6 +5,7 @@ AI แบบกฎความรู้ (expert system) อ่าน alert ห�
 - `knowledge.json` ความรู้ (ฐานข้อมูลของ AI)
 - `cases.json` ข้อสอบฝึก ต้องผ่านครบก่อนขึ้นเว็บ
 - `blind.json` ข้อสอบลับ ห้ามใช้ฝึก ใช้วัดความเก่งจริงที่หน้า `/note/brain`
+- `topics.json` คำตอบของหน้าถามตอบ `/note/ask`
 - [`AGENTS.md`](AGENTS.md) คู่มือให้ GPT หรือ Claude เข้ามาเทรน
 - [`NOTICE.md`](NOTICE.md) สิทธิ์การใช้ MITRE ATT&CK
 
