@@ -62,3 +62,6 @@ ds-bundle/
 
 # turborepo cache and logs
 .turbo/
+/dist/
+.vinext/
+.wrangler/
