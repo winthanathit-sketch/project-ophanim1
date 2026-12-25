@@ -1,4 +1,15 @@
-# Threat Intelligence
+# CHECK • Threat Intelligence
+
+## Maintenance map
+
+| Change | Entry point | Read first |
+| --- | --- | --- |
+| Indicator results | `app/check/[ioc]/page.tsx` | [Data flow](docs/WORKFLOW.md) |
+| Scan view | `app/scan/[indicator]/page.tsx` | [Current constraints](docs/ROADMAP.md) |
+| Analyst notes | `app/note/page.tsx` | [Local guidance](note-ai/AGENTS.md) and [status](note-ai/STATUS.md) |
+| Access requests | `app/request-access/page.tsx` and `app/admin/approve/page.tsx` | [Repository guidance](AGENTS.md) |
+
+Use [the documentation index](docs/README.md) to distinguish design history from current behavior. Run `bun run typecheck`, `bun run lint` and `bun run test` after changes. Keep sample indicators and logs synthetic.
 
 Check an **IPv4 address, domain, or file hash** (MD5/SHA-1/SHA-256) against many
 threat-intelligence sources and get a single normalized risk verdict (0-100).

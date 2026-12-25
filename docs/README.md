@@ -1,9 +1,6 @@
 # What is in here
 
-Three of these documents are hand-written and describe intent. The other
-fifty-four are session artifacts: a spec and a plan are written before each
-piece of work and are not revised afterwards, so they record what was believed
-at the time rather than what is true now.
+Start with [the system workflow](WORKFLOW.md) for the data flow and the three reviews below for design intent. Session notes capture earlier decisions and may describe superseded implementations.
 
 Telling those apart was the problem this file exists to solve. Nothing here is
 read by the app, by CI, or by `CLAUDE.md`; the documents that are load-bearing
@@ -20,8 +17,7 @@ the repo root.
 
 ## Session artifacts
 
-`superpowers/specs/` (30) and `superpowers/plans/` (24), one pair per piece of
-work, named by the date the work started.
+[Specifications](superpowers/specs/) and [plans](superpowers/plans/) are dated working notes. Search by topic and date. Some specifications have no matching plan.
 
 They are kept because a spec records *why* a decision was made, and that
 reasoning outlives the code it produced. They are not maintained: a spec written
